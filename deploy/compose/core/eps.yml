@@ -17,8 +17,11 @@
 # Optional overrides:
 #   EPS_IMAGE                           — image name (default: entity-persistence-service)
 #   EPS_IMAGE_TAG                       — image tag to deploy         (default: latest)
+#   EPS_NODE_ENV                        — Node.js environment         (default: production)
 #   EPS_PORT                            — internal container port     (default: 3000)
 #   EPS_LOG_LEVEL                       — log verbosity               (default: info)
+#   EPS_LOG_FORMAT                      — log format                  (default: json)
+#   EPS_LOG_SERVICE                     — service name in log output  (default: entity-persistence-service)
 #   EPS_AUTOAPPROVE_ENTITY              — auto-approve entities        (default: true)
 #   EPS_AUTOAPPROVE_LIST                — auto-approve lists           (default: true)
 #   EPS_AUTOAPPROVE_ENTITY_REACTION     — auto-approve entity reactions (default: true)
@@ -46,38 +49,41 @@ services:
       - full
 
     # -------------------------------------------------------------------------
-    # Environment — all values driven from the shared .env / sizing files.
-    # MONGODB_URL is assembled here using Compose variable interpolation so the
-    # resolved URI is passed to the container as a single atomic string.
+    # Behaviour defaults — loaded from env.d/core/eps.env (tracked, no secrets).
+    # Any variable can be overridden by setting it in .env, which is loaded last.
+    # -------------------------------------------------------------------------
+    env_file:
+      - path: ../env.d/core/eps.env
+        required: true
+
+    # -------------------------------------------------------------------------
+    # Environment — secrets and assembled values that cannot live in a tracked
+    # file.  MONGODB_URL is built here via Compose interpolation so the full
+    # resolved URI is injected into the container as a single string.
     # -------------------------------------------------------------------------
     environment:
-      NODE_ENV: production
-      LOG_LEVEL: "${EPS_LOG_LEVEL:-info}"
-      LOG_FORMAT: json
+      NODE_ENV: "${EPS_NODE_ENV:-production}"
+      LOG_FORMAT: "${EPS_LOG_FORMAT:-json}"
       LOG_TIMESTAMP: "true"
-      LOG_SERVICE: entity-persistence-service
-
+      LOG_SERVICE: "${EPS_LOG_SERVICE:-entity-persistence-service}"
       HOST: "0.0.0.0"
-      PORT: "${EPS_PORT:-3000}"
 
-      # MongoDB connection — assembled from atomic infra variables so downstream
-      # consumers always get a fully-resolved URL with the correct replica set.
+      # MongoDB connection — assembled from infra variables in .env so the
+      # resolved URI includes credentials and the replica set name.
       MONGODB_URL: "mongodb://${MONGODB_ROOT_USERNAME}:${MONGODB_ROOT_PASSWORD}@${MONGODB_HOST:-mongodb}:${MONGODB_PORT:-27017}/${MONGODB_DB:-eps}?authSource=admin&replicaSet=rs0"
 
-      # Auto-approve — override per resource type via EPS_AUTOAPPROVE_* variables.
+      # Behaviour vars — forwarded from EPS_* loaded via env_file above.
+      PORT: "${EPS_PORT:-3000}"
+      LOG_LEVEL: "${EPS_LOG_LEVEL:-info}"
       AUTOAPPROVE_ENTITY: "${EPS_AUTOAPPROVE_ENTITY:-true}"
       AUTOAPPROVE_LIST: "${EPS_AUTOAPPROVE_LIST:-true}"
       AUTOAPPROVE_ENTITY_REACTION: "${EPS_AUTOAPPROVE_ENTITY_REACTION:-true}"
       AUTOAPPROVE_LIST_REACTION: "${EPS_AUTOAPPROVE_LIST_REACTION:-true}"
       AUTOAPPROVE_LIST_ENTITY_RELATIONS: "${EPS_AUTOAPPROVE_LIST_ENTITY_RELATIONS:-true}"
-
-      # Default visibility — override per resource type via EPS_VISIBILITY_* variables.
       VISIBILITY_ENTITY: "${EPS_VISIBILITY_ENTITY:-public}"
       VISIBILITY_LIST: "${EPS_VISIBILITY_LIST:-public}"
       VISIBILITY_ENTITY_REACTION: "${EPS_VISIBILITY_ENTITY_REACTION:-public}"
       VISIBILITY_LIST_REACTION: "${EPS_VISIBILITY_LIST_REACTION:-public}"
-
-      # Response limits — override per resource type via EPS_RESPONSE_LIMIT_* variables.
       RESPONSE_LIMIT_ENTITY: "${EPS_RESPONSE_LIMIT_ENTITY:-100}"
       RESPONSE_LIMIT_LIST: "${EPS_RESPONSE_LIMIT_LIST:-100}"
       RESPONSE_LIMIT_LIST_ENTITY_REL: "${EPS_RESPONSE_LIMIT_LIST_ENTITY_REL:-100}"

@@ -58,8 +58,16 @@ services:
       - "${MONGODB_WIREDTIGER_CACHE_SIZE_GB:-0.5}"
 
     # -------------------------------------------------------------------------
-    # Authentication — root credentials are injected via environment so they
-    # are never stored in a tracked config file.
+    # Non-secret defaults — host, port and db name loaded from env.d (tracked).
+    # Credentials (MONGODB_ROOT_USERNAME, MONGODB_ROOT_PASSWORD,
+    # MONGODB_KEYFILE_SECRET) must be set in .env.
+    # -------------------------------------------------------------------------
+    env_file:
+      - path: ../env.d/infra/mongodb.env
+        required: true
+
+    # -------------------------------------------------------------------------
+    # Authentication — root credentials injected from .env, never tracked.
     # -------------------------------------------------------------------------
     environment:
       MONGO_INITDB_ROOT_USERNAME: "${MONGODB_ROOT_USERNAME}"

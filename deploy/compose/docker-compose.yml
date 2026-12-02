@@ -1,11 +1,21 @@
 # =============================================================================
 # tarcinapp-suite — Compose root entrypoint
 #
+# Env-file layout:
+#   .env                        — secrets + image tags (copy from .env.example, never commit)
+#   env.d/infra/redis-for-epg.env  — redis-for-epg non-secret defaults  (tracked)
+#   env.d/infra/mongodb.env        — mongodb non-secret defaults         (tracked)
+#   env.d/core/eps.env             — EPS behaviour defaults              (tracked)
+#   sizing/4x16/infra.env          — infra CPU/memory limits             (tracked)
+#   sizing/4x16/core.env           — core CPU/memory limits              (tracked)
+#
 # Usage:
 #   docker compose \
+#     -f deploy/compose/docker-compose.yml \
 #     --env-file deploy/compose/.env \
 #     --env-file deploy/compose/sizing/4x16/infra.env \
-#     --profile infra \
+#     --env-file deploy/compose/sizing/4x16/core.env \
+#     --profile full \
 #     up -d
 #
 # Available profiles:
