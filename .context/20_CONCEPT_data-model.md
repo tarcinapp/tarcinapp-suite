@@ -1,5 +1,7 @@
 # 20_CONCEPT_data-model.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 Tarcinapp uses a **polymorphic data model**: all business data maps onto five generic record types stored in MongoDB. A single deployment stores books, shelves, reviews, and user follows — all using the same five types, differentiated by the `_kind` field.

@@ -1,5 +1,7 @@
 # 22_CONCEPT_domain-projection.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 Domain projection is the mechanism by which the Gateway transforms the generic Tarcinapp API (`/entities`, `/lists`, etc.) into a domain-specific API (`/books`, `/shelves`, `/book-reviews`, etc.) — entirely through configuration, without writing any backend code. It is one part of Tarcinapp's tiered development model: domain modeling, API shaping, validation, and security are configuration-driven; complex business logic that goes beyond what configuration can express is handled in the Orchestration Layer (see `24_CONCEPT_orchestration-layer.md`).

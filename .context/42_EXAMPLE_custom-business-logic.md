@@ -1,5 +1,7 @@
 # 42_EXAMPLE_custom-business-logic.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 This guide demonstrates how to add custom business logic to a Tarcinapp deployment using the `entity-persistence-universal-orchestrator`. The example extends the books application from `40_EXAMPLE_books-app.md` with a real-world use case:

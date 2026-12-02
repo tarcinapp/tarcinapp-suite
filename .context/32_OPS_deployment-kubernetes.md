@@ -1,5 +1,7 @@
 # 32_OPS_deployment-kubernetes.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 This document describes the Kubernetes deployment layout for the Tarcinapp suite: workloads, ConfigMaps, Secrets, Service definitions, Ingress, health checks, autoscaling, and production data store guidance.

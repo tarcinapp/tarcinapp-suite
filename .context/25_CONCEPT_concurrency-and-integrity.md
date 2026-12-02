@@ -1,5 +1,7 @@
 # 25_CONCEPT_concurrency-and-integrity.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 Tarcinapp is designed for multi-user, multi-tenant, multi-instance environments. Several of its integrity features — uniqueness constraints, record limits, and idempotency — involve a **read-then-write** pattern that is inherently susceptible to race conditions under concurrent load. This document explains where those races exist, what each layer of the stack does to mitigate them, and what the remaining known limitations are.
@@ -152,9 +154,14 @@ EPC must be deployed and inserted between the Gateway/Orchestrator and EPS for t
 
 EPS must never be exposed directly to clients (this is a core architectural constraint; see `21_CONCEPT_security-and-authorization.md`). If EPS is accessed directly — e.g. from an internal migration script or a mis-configured service — no gateway or EPC locks apply and all TOCTOU risks are present.
 
-### 4. Idempotency is client-supplied
+### 4. Idempotency coverage is complete for sequential retries
 
-Idempotency is a client responsibility. Callers supply an `X-Idempotency-Key` request header; the Gateway's `AcquireLockForCreation` filter uses this value as the distributed lock key (instead of the payload hash), serialising concurrent requests with the same key. If the header is absent, the Gateway falls back to a SHA-256 hash of the raw request body — identical bodies are serialised, but logically equivalent bodies with minor differences are not.
+Idempotency is enforced across two layers:
+
+- **Layer 1 (EPG):** The `AcquireLockForCreation` filter uses `X-Idempotency-Key` as the distributed lock key when the header is present, serialising concurrent in-flight requests with the same key. Without the header it falls back to a SHA-256 hash of the raw request body — identical bodies are serialised, but logically equivalent bodies with minor differences are not.
+- **Layer 4 (EPS):** On every POST create, EPS checks whether a record already exists with the supplied `_idempotencyKey`. If found, the existing record is returned (HTTP 200) without creating a duplicate. The key is written onto new records and is hidden from API responses. This covers the most common case: a retry that arrives after the first request completed and the EPG lock was released.
+
+If the header is absent, both layers behave as before — no idempotency check, no key stored.
 
 ---
 
@@ -166,7 +173,8 @@ Idempotency is a client responsibility. Callers supply an `X-Idempotency-Key` re
 | Different-payload same-key duplicate create | ⚠️ partial | — | ✅ `enforceSerialisation:true` (EPC required) | ✅ | ✅ (with index) |
 | Concurrent updates to same record | — | ✅ | — | — | — |
 | Any record limit race (per-user or global) | — | — | ✅ `enforceSerialisation:true` · ⚠️ best-effort otherwise | ✅ (best-effort) | — |
-| Client-supplied idempotency key collision | ✅ (header lock) | — | — | — | — |
+| Idempotent retry (key supplied, in-flight) | ✅ (header lock) | — | — | — | — |
+| Idempotent retry (key supplied, post-completion) | — | — | — | ✅ (EPS key check) | — |
 
 Legend: ✅ Covered · ⚠️ Partial · ❌ Not covered by design · — Not applicable
 

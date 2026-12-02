@@ -1,5 +1,7 @@
 # 14_COMPONENT_tarcinapp-base-gui.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Component Identity
 
 **Repository:** `tarcinapp-base-gui`  

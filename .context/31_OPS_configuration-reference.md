@@ -1,5 +1,7 @@
 # 31_OPS_configuration-reference.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 This is the master configuration reference for all Tarcinapp services. Variables are grouped by service. For each variable, the table shows the key name, type, default, and a brief description.

@@ -1,5 +1,7 @@
 # 16_COMPONENT_entity-persistence-base-orchestrator.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Component Identity
 
 **Repository:** `entity-persistence-base-orchestrator`

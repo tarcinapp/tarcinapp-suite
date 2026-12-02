@@ -1,5 +1,7 @@
 # 15_COMPONENT_entity-persistence-cache.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Component Identity
 
 **Repository:** `entity-persistence-cache`

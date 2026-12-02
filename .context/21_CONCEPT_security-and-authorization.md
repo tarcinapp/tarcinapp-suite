@@ -1,5 +1,7 @@
 # 21_CONCEPT_security-and-authorization.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 Security in Tarcinapp is a multi-layer, end-to-end chain. No single component owns all of it:

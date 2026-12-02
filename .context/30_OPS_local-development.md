@@ -1,5 +1,7 @@
 # 30_OPS_local-development.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 This guide explains how to run the Tarcinapp stack locally for development. It covers the full runtime chain (EPG → EPBO → EPC → EPS) and how to connect the GUI.

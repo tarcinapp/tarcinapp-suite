@@ -1,5 +1,7 @@
 # 10_COMPONENT_entity-persistence-service.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Component Identity
 
 **Repository:** `entity-persistence-service`  
@@ -198,7 +200,7 @@ LIST_REACTION_KINDS=like,comment,rating,flag,review
 
 > **Normalization is EPBO's responsibility.** Default `_kind`, default `_visibility`, `_validFromDateTime` auto-approve, `_validUntilDateTime` null-coercion, and `_slug` derivation are all computed by `entity-persistence-base-orchestrator` (EPBO) before the request reaches EPS. See [`16_COMPONENT_entity-persistence-base-orchestrator.md`](./16_COMPONENT_entity-persistence-base-orchestrator.md) and [`31_OPS_configuration-reference.md`](./31_OPS_configuration-reference.md) for the EPBO configuration schema. EPS is a pure schema-validating persistence store — it does not inject or compute these fields.
 
-> **Idempotency is client-supplied.** There is no stack-level `_idempotencyKey` computation. Callers supply an `X-Idempotency-Key` request header; the Gateway uses it as the distributed lock key.
+> **Idempotency is enforced by EPS.** If `X-Idempotency-Key` is present on a POST request, EPS checks for an existing record with that key. If found, the existing record is returned (200). If not found, the new record is created and the key is stored on it. The key is hidden from API responses and cannot be set or modified by users.
 
 ### Uniqueness Constraints
 

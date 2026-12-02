@@ -1,5 +1,7 @@
 # 11_COMPONENT_entity-persistence-gateway.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Component Identity
 
 **Repository:** `entity-persistence-gateway`  

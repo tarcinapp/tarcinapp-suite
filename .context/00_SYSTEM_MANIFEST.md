@@ -1,5 +1,7 @@
 # 00_SYSTEM_MANIFEST.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 > **Project status note:** This document describes the full architectural vision of the Tarcinapp Suite.
 >
 > **Implemented repos (available in this workspace):**

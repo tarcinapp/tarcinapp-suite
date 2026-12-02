@@ -1,5 +1,7 @@
 # 33_OPS_deployment-docker-compose.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 A reference `docker-compose.yml` for running the full Tarcinapp stack locally or in a simple single-host deployment. Services are declared in dependency order and use `condition: service_healthy` to enforce startup sequencing.

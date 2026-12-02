@@ -1,5 +1,7 @@
 # 12_COMPONENT_gateway-policies.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Component Identity
 
 **Repository:** `entity-persistence-gateway-policies`  

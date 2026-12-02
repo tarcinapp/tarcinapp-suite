@@ -1,5 +1,7 @@
 # 40_EXAMPLE_books-app.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 This walkthrough builds a complete books application on Tarcinapp from zero. At the end, you'll have:

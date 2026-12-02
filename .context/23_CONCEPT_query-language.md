@@ -1,5 +1,7 @@
 # 23_CONCEPT_query-language.md
 
+> **Document status:** ✅ Read & validated — 2026-12-02
+
 ## Overview
 
 Tarcinapp has two query layers:
