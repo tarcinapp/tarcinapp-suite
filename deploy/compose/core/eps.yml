@@ -14,28 +14,23 @@
 #   MONGODB_PORT           — MongoDB port                (default: 27017)
 #   MONGODB_DB             — target database name        (default: eps)
 #
-# Optional overrides:
+# Optional overrides (all sourced from env.d/core/eps.env, overrideable via .env):
 #   EPS_IMAGE                           — image name (default: entity-persistence-service)
 #   EPS_IMAGE_TAG                       — image tag to deploy         (default: latest)
 #   EPS_NODE_ENV                        — Node.js environment         (default: production)
 #   EPS_PORT                            — internal container port     (default: 3000)
+#   EPS_HOST_PORT                       — host port binding           (default: empty = no exposure)
 #   EPS_LOG_LEVEL                       — log verbosity               (default: info)
 #   EPS_LOG_FORMAT                      — log format                  (default: json)
 #   EPS_LOG_SERVICE                     — service name in log output  (default: entity-persistence-service)
-#   EPS_AUTOAPPROVE_ENTITY              — auto-approve entities        (default: true)
-#   EPS_AUTOAPPROVE_LIST                — auto-approve lists           (default: true)
-#   EPS_AUTOAPPROVE_ENTITY_REACTION     — auto-approve entity reactions (default: true)
-#   EPS_AUTOAPPROVE_LIST_REACTION       — auto-approve list reactions  (default: true)
-#   EPS_AUTOAPPROVE_LIST_ENTITY_RELATIONS — auto-approve relations     (default: true)
-#   EPS_VISIBILITY_ENTITY               — default entity visibility    (default: public)
-#   EPS_VISIBILITY_LIST                 — default list visibility      (default: public)
-#   EPS_VISIBILITY_ENTITY_REACTION      — default entity reaction vis. (default: public)
-#   EPS_VISIBILITY_LIST_REACTION        — default list reaction vis.   (default: public)
 #   EPS_RESPONSE_LIMIT_ENTITY           — max entity results per page  (default: 100)
 #   EPS_RESPONSE_LIMIT_LIST             — max list results per page    (default: 100)
 #   EPS_RESPONSE_LIMIT_LIST_ENTITY_REL  — max relation results         (default: 100)
 #   EPS_RESPONSE_LIMIT_ENTITY_REACTION  — max entity reaction results  (default: 100)
 #   EPS_RESPONSE_LIMIT_LIST_REACTION    — max list reaction results    (default: 100)
+#
+# NOTE: AUTOAPPROVE_* and VISIBILITY_* are EPBO concerns — EPS does not read them.
+#       They will be wired in eps.yml once EPBO is added to the stack.
 # =============================================================================
 
 services:
@@ -75,15 +70,6 @@ services:
       # Behaviour vars — forwarded from EPS_* loaded via env_file above.
       PORT: "${EPS_PORT:-3000}"
       LOG_LEVEL: "${EPS_LOG_LEVEL:-info}"
-      AUTOAPPROVE_ENTITY: "${EPS_AUTOAPPROVE_ENTITY:-true}"
-      AUTOAPPROVE_LIST: "${EPS_AUTOAPPROVE_LIST:-true}"
-      AUTOAPPROVE_ENTITY_REACTION: "${EPS_AUTOAPPROVE_ENTITY_REACTION:-true}"
-      AUTOAPPROVE_LIST_REACTION: "${EPS_AUTOAPPROVE_LIST_REACTION:-true}"
-      AUTOAPPROVE_LIST_ENTITY_RELATIONS: "${EPS_AUTOAPPROVE_LIST_ENTITY_RELATIONS:-true}"
-      VISIBILITY_ENTITY: "${EPS_VISIBILITY_ENTITY:-public}"
-      VISIBILITY_LIST: "${EPS_VISIBILITY_LIST:-public}"
-      VISIBILITY_ENTITY_REACTION: "${EPS_VISIBILITY_ENTITY_REACTION:-public}"
-      VISIBILITY_LIST_REACTION: "${EPS_VISIBILITY_LIST_REACTION:-public}"
       RESPONSE_LIMIT_ENTITY: "${EPS_RESPONSE_LIMIT_ENTITY:-100}"
       RESPONSE_LIMIT_LIST: "${EPS_RESPONSE_LIMIT_LIST:-100}"
       RESPONSE_LIMIT_LIST_ENTITY_REL: "${EPS_RESPONSE_LIMIT_LIST_ENTITY_REL:-100}"
@@ -122,8 +108,7 @@ services:
 
     # -------------------------------------------------------------------------
     # Network — attached to persistence-net so it can reach mongodb by its
-    # container_name over internal Docker DNS.  No host ports are exposed;
-    # access is through the EPG gateway or via docker exec for debugging.
+    # container_name over internal Docker DNS.
     # -------------------------------------------------------------------------
     networks:
       - persistence-net

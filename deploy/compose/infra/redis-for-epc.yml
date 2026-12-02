@@ -1,0 +1,118 @@
+# =============================================================================
+# tarcinapp-suite — Redis standalone service definition (redis-for-epc)
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; the persistence-net
+# network is defined at the root level.
+#
+# Profiles: infra | redis | full
+#
+# Required environment variables (set in .env or passed via --env-file):
+#   REDIS_FOR_EPC_PASSWORD   — non-empty password used by --requirepass and REDISCLI_AUTH
+#
+# Optional sizing overrides (defaults shown; override via sizing/4x16/infra.env):
+#   REDIS_FOR_EPC_CPUS        — fractional CPU limit   (default: 0.5)
+#   REDIS_FOR_EPC_MEM_LIMIT   — memory hard limit       (default: 512M)
+#   REDIS_FOR_EPC_MAXMEMORY   — Redis in-process limit  (default: 256mb)
+#
+# Design notes:
+#   - Persistence is DISABLED (no AOF, no RDB snapshots). EPC's cache entries
+#     are rebuilt from EPS on miss and locks self-expire, so durability is not
+#     required and disabling persistence reduces disk I/O.
+#   - Eviction policy is allkeys-lfu (least-frequently-used across the full
+#     keyspace).  Under memory pressure, cold cache entries are evicted first,
+#     keeping hot records resident.  This contrasts with redis-for-epg which
+#     uses noeviction because EPG session data must never be silently dropped.
+#   - Both the Redisson lock client (epc.redis.url) and the quarkus-redis-client
+#     cache client (quarkus.redis.hosts) point to this single instance by
+#     default.  They can be split to separate instances at deployment time by
+#     overriding EPC_REDIS_URL independently of QUARKUS_REDIS_HOSTS.
+# =============================================================================
+
+services:
+  redis-for-epc:
+    image: redis:7.4-alpine
+    container_name: redis-for-epc
+
+    profiles:
+      - infra
+      - redis
+      - full
+
+    # -------------------------------------------------------------------------
+    # Non-secret defaults — host and port loaded from env.d (tracked).
+    # The password (REDIS_FOR_EPC_PASSWORD) must be set in .env.
+    # -------------------------------------------------------------------------
+    env_file:
+      - path: ../env.d/infra/redis-for-epc.env
+        required: true
+
+    # -------------------------------------------------------------------------
+    # Startup command — loads the config file first, then overlays dynamic
+    # settings that must not be stored as plain text in redis.conf.
+    # -------------------------------------------------------------------------
+    command:
+      - redis-server
+      - /etc/redis/redis.conf
+      - --requirepass
+      - "${REDIS_FOR_EPC_PASSWORD}"
+      - --maxmemory
+      - "${REDIS_FOR_EPC_MAXMEMORY:-256mb}"
+
+    # -------------------------------------------------------------------------
+    # Environment — REDISCLI_AUTH lets redis-cli (used in healthcheck and
+    # manual debugging) authenticate without an explicit -a flag.
+    # -------------------------------------------------------------------------
+    environment:
+      REDISCLI_AUTH: "${REDIS_FOR_EPC_PASSWORD}"
+
+    # -------------------------------------------------------------------------
+    # Volumes
+    #   - redis.conf  : read-only configuration file (allkeys-lfu, no persistence)
+    #   - /data       : kept for Docker volume mount compatibility; no data is
+    #                   written because AOF and RDB are disabled in redis.conf
+    # -------------------------------------------------------------------------
+    volumes:
+      - type: bind
+        source: ../configs/infra/redis-for-epc/redis.conf
+        target: /etc/redis/redis.conf
+        read_only: true
+      - type: bind
+        source: ../storage/redis-for-epc
+        target: /data
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${REDIS_FOR_EPC_CPUS:-0.5}"
+          memory: "${REDIS_FOR_EPC_MEM_LIMIT:-512M}"
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — authenticates via REDISCLI_AUTH set in the environment.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    # -------------------------------------------------------------------------
+    # Network — no host ports exposed; reachable only within persistence-net by
+    # its container_name (redis-for-epc) over Docker internal DNS.
+    #
+    # EPC (the sole consumer) lives on persistence-net alongside EPS and MongoDB.
+    # EPG and nginx do not need to reach this instance.
+    #
+    # The persistence-net network object is defined in the root docker-compose.yml.
+    # Compose V2 include merges top-level keys, so this file must NOT redeclare
+    # it as external: true — doing so would conflict with the root definition
+    # and cause "network not found" errors on a fresh deployment.
+    # -------------------------------------------------------------------------
+    networks:
+      - persistence-net
+
+    restart: unless-stopped

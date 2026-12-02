@@ -1,0 +1,144 @@
+# =============================================================================
+# tarcinapp-suite — Entity Persistence Cache (EPC) service definition
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; both persistence-net
+# and epg-net networks are defined at the root level.
+#
+# Profiles: core | epc | full
+#
+# Required environment variables (set in .env or passed via --env-file):
+#   REDIS_FOR_EPC_PASSWORD   — Redis authentication password for redis-for-epc
+#
+# Optional overrides (all sourced from env.d/core/epc.env, overrideable via .env):
+#   EPC_IMAGE                       — image name          (default: entity-persistence-cache)
+#   EPC_IMAGE_TAG                   — image tag to deploy  (default: latest)
+#   EPC_PORT                        — container HTTP port  (default: 3001)
+#   EPC_HOST_PORT                   — host port binding    (default: empty = no exposure)
+#   EPC_BACKEND_BASE_URL            — EPS base URL         (default: http://eps:3000)
+#   EPC_APP_SHORTCODE               — fallback app shortcode (default: tarcinapp)
+#   EPC_LOCK_WAIT_TIME              — lock wait timeout ms  (default: 3000)
+#   EPC_LOCK_LEASE_TIME             — lock lease TTL ms     (default: 30000)
+#   EPC_CACHE_ENABLED               — enable GET caching    (default: true)
+#   EPC_CACHE_DEFAULT_TTL           — global cache TTL ms   (default: 60000)
+#   EPC_VISITOR_CACHE_ENABLED       — enable Phase 3 cache  (default: false)
+#   EPC_VISITOR_CACHE_EVICT_ON_WRITE — flush on write       (default: false)
+#   EPC_VISITOR_CACHE_DEFAULT_TTL   — collection cache TTL  (default: 30000)
+#   EPC_CONFIG_CACHE_TTL_SECONDS    — /system-info TTL s    (default: 10)
+#   EPC_LOG_LEVEL                   — log verbosity         (default: INFO)
+#
+# Network topology:
+#   EPC sits on both networks:
+#   - persistence-net: reaches EPS (backend target) and redis-for-epc
+#   - epg-net: reachable by EPG/EPBO which route requests through EPC
+# =============================================================================
+
+services:
+  epc:
+    image: ${EPC_IMAGE:-entity-persistence-cache}:${EPC_IMAGE_TAG:-latest}
+    container_name: epc
+
+    profiles:
+      - core
+      - epc
+      - full
+
+    # -------------------------------------------------------------------------
+    # Behaviour defaults — loaded from env.d/core/epc.env (tracked, no secrets).
+    # Any variable can be overridden by setting it in .env, which is loaded last.
+    # -------------------------------------------------------------------------
+    env_file:
+      - path: ../env.d/core/epc.env
+        required: true
+
+    # -------------------------------------------------------------------------
+    # Environment — assembled values and secrets that cannot live in a tracked
+    # file.  Redis URLs are built here so the password (from .env) is included
+    # in the resolved URI injected into the container.
+    # -------------------------------------------------------------------------
+    environment:
+      # Quarkus HTTP
+      QUARKUS_HTTP_PORT: "${EPC_PORT:-3001}"
+
+      # Backend target — EPS reachable by container_name within persistence-net
+      BACKEND_BASE_URL: "${EPC_BACKEND_BASE_URL:-http://eps:3000}"
+
+      # Application shortcode — sourced from the global APP_SHORTCODE in .env
+      # so all services that consume it stay in sync.
+      EPC_APP_SHORTCODE: "${APP_SHORTCODE:-tarcinapp}"
+
+      # Distributed locking
+      EPC_LOCK_WAIT_TIME: "${EPC_LOCK_WAIT_TIME:-3000}"
+      EPC_LOCK_LEASE_TIME: "${EPC_LOCK_LEASE_TIME:-30000}"
+
+      # FindById cache (Phase 2)
+      EPC_CACHE_ENABLED: "${EPC_CACHE_ENABLED:-true}"
+      EPC_CACHE_DEFAULT_TTL: "${EPC_CACHE_DEFAULT_TTL:-60000}"
+
+      # Visitor collection cache (Phase 3)
+      EPC_VISITOR_CACHE_ENABLED: "${EPC_VISITOR_CACHE_ENABLED:-false}"
+      EPC_VISITOR_CACHE_EVICT_ON_WRITE: "${EPC_VISITOR_CACHE_EVICT_ON_WRITE:-false}"
+      EPC_VISITOR_CACHE_DEFAULT_TTL: "${EPC_VISITOR_CACHE_DEFAULT_TTL:-30000}"
+
+      # Config cache (Caffeine in-process)
+      EPC_CONFIG_CACHE_TTL_SECONDS: "${EPC_CONFIG_CACHE_TTL_SECONDS:-10}"
+
+      # Logging — sets epc.log.level which controls both the root logger and
+      # the com.tarcinapp category level (see application.properties).
+      EPC_LOG_LEVEL: "${EPC_LOG_LEVEL:-INFO}"
+
+      # Redis — both quarkus-redis-client and Redisson point to redis-for-epc.
+      # The password is injected here so credentials never appear in tracked files.
+      # Use rediss:// and append :password if TLS is required.
+      QUARKUS_REDIS_HOSTS: "redis://:${REDIS_FOR_EPC_PASSWORD}@redis-for-epc:${REDIS_FOR_EPC_PORT:-6379}"
+      EPC_REDIS_URL: "redis://:${REDIS_FOR_EPC_PASSWORD}@redis-for-epc:${REDIS_FOR_EPC_PORT:-6379}"
+
+      # OpenTelemetry — disabled by default; override OTEL_EXPORTER_OTLP_ENDPOINT
+      # in .env to point at a collector and set QUARKUS_OTEL_SDK_DISABLED=false.
+      QUARKUS_OTEL_SDK_DISABLED: "true"
+
+    # -------------------------------------------------------------------------
+    # Startup ordering — wait until both EPS and redis-for-epc are healthy
+    # before starting EPC.  BackendStartupCheck will probe EPS on first request
+    # but the healthcheck dependency prevents premature route registration.
+    # -------------------------------------------------------------------------
+    depends_on:
+      eps:
+        condition: service_healthy
+      redis-for-epc:
+        condition: service_healthy
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — poll the EPC /ping passthrough endpoint (proxied to EPS).
+    # A 200 response means the Quarkus HTTP server is up, Camel routes are
+    # registered, and the backend connection is established.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD-SHELL",
+        "wget -qO- http://localhost:${EPC_PORT:-3001}/ping > /dev/null 2>&1 && exit 0 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${EPC_CPUS:-0.5}"
+          memory: "${EPC_MEM_LIMIT:-512M}"
+
+    # -------------------------------------------------------------------------
+    # Networks:
+    #   persistence-net — reaches EPS (backend) and redis-for-epc by DNS name
+    #   epg-net         — reachable by EPG/EPBO which proxy requests to EPC
+    #
+    # Both network objects are defined in the root docker-compose.yml.
+    # -------------------------------------------------------------------------
+    networks:
+      - persistence-net
+      - epg-net
+
+    restart: unless-stopped

@@ -1,0 +1,58 @@
+# =============================================================================
+# tarcinapp-suite — Local development port overrides
+#
+# Compose automatically merges this file when it exists alongside
+# docker-compose.yml.  It is NOT loaded in CI or production — keep it
+# uncommitted on shared environments, or add it to .gitignore if preferred.
+#
+# Uncomment the services you want to reach directly from the host.
+# All containers remain on their internal networks regardless.
+#
+# Usage (no extra flags needed — Compose picks this up automatically):
+#   docker compose \
+#     -f deploy/compose/docker-compose.yml \
+#     --env-file deploy/compose/.env \
+#     --profile full \
+#     up -d
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # EPS — Entity Persistence Service
+  # Useful for direct API calls without routing through EPC/EPG/EPBO.
+  # ---------------------------------------------------------------------------
+  # eps:
+  #   ports:
+  #     - "3000:3000"
+
+  # ---------------------------------------------------------------------------
+  # EPC — Entity Persistence Cache
+  # Useful for testing cache/lock behaviour without an EPG/EPBO layer.
+  # ---------------------------------------------------------------------------
+  # epc:
+  #   ports:
+  #     - "3001:3001"
+
+  # ---------------------------------------------------------------------------
+  # redis-for-epc — EPC's Redis instance
+  # Useful for inspecting cache keys and lock state with redis-cli or RedisInsight.
+  # ---------------------------------------------------------------------------
+  # redis-for-epc:
+  #   ports:
+  #     - "6380:6379"
+
+  # ---------------------------------------------------------------------------
+  # redis-for-epg — EPG's Redis instance
+  # ---------------------------------------------------------------------------
+  # redis-for-epg:
+  #   ports:
+  #     - "6379:6379"
+
+  # ---------------------------------------------------------------------------
+  # mongodb
+  # Useful for direct mongosh access or GUI tools (Compass, Studio 3T).
+  # ---------------------------------------------------------------------------
+  # mongodb:
+  #   ports:
+  #     - "27017:27017"

@@ -2,10 +2,12 @@
 # tarcinapp-suite — Compose root entrypoint
 #
 # Env-file layout:
-#   .env                        — secrets + image tags (copy from .env.example, never commit)
+#   .env                           — secrets + image tags (copy from .env.example, never commit)
 #   env.d/infra/redis-for-epg.env  — redis-for-epg non-secret defaults  (tracked)
+#   env.d/infra/redis-for-epc.env  — redis-for-epc non-secret defaults  (tracked)
 #   env.d/infra/mongodb.env        — mongodb non-secret defaults         (tracked)
 #   env.d/core/eps.env             — EPS behaviour defaults              (tracked)
+#   env.d/core/epc.env             — EPC behaviour defaults              (tracked)
 #   sizing/4x16/infra.env          — infra CPU/memory limits             (tracked)
 #   sizing/4x16/core.env           — core CPU/memory limits              (tracked)
 #
@@ -19,11 +21,12 @@
 #     up -d
 #
 # Available profiles:
-#   infra              — infra services only (Redis, MongoDB)
-#   redis              — Redis only
+#   infra              — infra services only (redis-for-epg, redis-for-epc, mongodb)
+#   redis              — both Redis instances only
 #   mongo              — MongoDB only
-#   core               — all core application services (EPS, …); combine with infra
+#   core               — all core application services (EPS, EPC); combine with infra
 #   eps                — EPS only; must be combined with infra or mongo
+#   epc                — EPC only; must be combined with infra
 #   full               — everything (infra + core)
 #
 # Sizing env-files (optional, override resource limits):
@@ -34,10 +37,12 @@
 include:
   # Infrastructure services — one file per named service instance.
   - path: infra/redis-for-epg.yml
+  - path: infra/redis-for-epc.yml
   - path: infra/mongo-standalone.yml
 
   # Core application services.
   - path: core/eps.yml
+  - path: core/epc.yml
 
 networks:
   # -------------------------------------------------------------------------
@@ -53,6 +58,7 @@ networks:
 
   # -------------------------------------------------------------------------
   # persistence-net: persistence tier
+  # Hosts: mongodb, eps, epc, redis-for-epc.
   # Authoritative declaration for this Compose project.
   # Same external: true rule applies to separate downstream project files.
   # -------------------------------------------------------------------------
