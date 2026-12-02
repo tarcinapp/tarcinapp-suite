@@ -1,0 +1,43 @@
+# =============================================================================
+# tarcinapp-suite — .gitignore
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Compose runtime storage
+# Track the bind-mount target directories themselves (via .gitkeep) so a fresh
+# clone has the directories Docker needs, but ignore all runtime data files
+# written inside them.
+#
+# Pattern breakdown:
+#   deploy/compose/storage/*/   — matches each service-data subdirectory
+#   deploy/compose/storage/*/*  — matches all files one level inside those dirs
+#   !.../.gitkeep               — un-ignores the placeholder so it stays tracked
+#
+# Using depth-limited globs (not **) avoids the git limitation where a negation
+# cannot un-ignore a file inside a directory that is itself fully ignored.
+# -----------------------------------------------------------------------------
+deploy/compose/storage/*/
+!deploy/compose/storage/*/
+deploy/compose/storage/*/*
+!deploy/compose/storage/*/.gitkeep
+
+# -----------------------------------------------------------------------------
+# Compose local environment overrides
+# .env.example is tracked; actual .env files with real credentials are not.
+# -----------------------------------------------------------------------------
+deploy/compose/.env
+deploy/compose/**/.env
+deploy/compose/sizing/**/*.env.local
+
+# -----------------------------------------------------------------------------
+# OS / editor artefacts
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# -----------------------------------------------------------------------------
+# MongoDB replica set keyFile — generated locally, never committed
+# -----------------------------------------------------------------------------
+deploy/compose/configs/infra/mongodb/mongo.key

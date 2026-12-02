@@ -1,0 +1,51 @@
+# =============================================================================
+# tarcinapp-suite — Compose root entrypoint
+#
+# Usage:
+#   docker compose \
+#     --env-file deploy/compose/.env \
+#     --env-file deploy/compose/sizing/4x16/infra.env \
+#     --profile infra \
+#     up -d
+#
+# Available profiles:
+#   infra              — infra services only (Redis, MongoDB)
+#   redis              — Redis only
+#   mongo              — MongoDB only
+#   core               — all core application services (EPS, …); combine with infra
+#   eps                — EPS only; must be combined with infra or mongo
+#   full               — everything (infra + core)
+#
+# Sizing env-files (optional, override resource limits):
+#   --env-file deploy/compose/sizing/4x16/infra.env
+#   --env-file deploy/compose/sizing/4x16/core.env
+# =============================================================================
+
+include:
+  # Infrastructure services — one file per named service instance.
+  - path: infra/redis-for-epg.yml
+  - path: infra/mongo-standalone.yml
+
+  # Core application services.
+  - path: core/eps.yml
+
+networks:
+  # -------------------------------------------------------------------------
+  # epg-net: gateway + cache tier
+  # Authoritative declaration for this Compose project.
+  # Included files must NOT redeclare this as external: true.
+  # Truly separate Compose projects that need to share this network should
+  # declare it as:  networks: { epg-net: { external: true } }
+  # -------------------------------------------------------------------------
+  epg-net:
+    name: epg-net
+    driver: bridge
+
+  # -------------------------------------------------------------------------
+  # persistence-net: persistence tier
+  # Authoritative declaration for this Compose project.
+  # Same external: true rule applies to separate downstream project files.
+  # -------------------------------------------------------------------------
+  persistence-net:
+    name: persistence-net
+    driver: bridge

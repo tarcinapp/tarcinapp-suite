@@ -1,0 +1,125 @@
+# =============================================================================
+# tarcinapp-suite — Entity Persistence Service (EPS) service definition
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; the persistence-net
+# network is defined at the root level.
+#
+# Profiles: core | eps | full
+#
+# Required environment variables (set in .env or passed via --env-file):
+#   MONGODB_ROOT_USERNAME  — used to build MONGODB_URL
+#   MONGODB_ROOT_PASSWORD  — used to build MONGODB_URL
+#   MONGODB_HOST           — MongoDB container DNS name  (default: mongodb)
+#   MONGODB_PORT           — MongoDB port                (default: 27017)
+#   MONGODB_DB             — target database name        (default: eps)
+#
+# Optional overrides:
+#   EPS_IMAGE                           — image name (default: entity-persistence-service)
+#   EPS_IMAGE_TAG                       — image tag to deploy         (default: latest)
+#   EPS_PORT                            — internal container port     (default: 3000)
+#   EPS_LOG_LEVEL                       — log verbosity               (default: info)
+#   EPS_AUTOAPPROVE_ENTITY              — auto-approve entities        (default: true)
+#   EPS_AUTOAPPROVE_LIST                — auto-approve lists           (default: true)
+#   EPS_AUTOAPPROVE_ENTITY_REACTION     — auto-approve entity reactions (default: true)
+#   EPS_AUTOAPPROVE_LIST_REACTION       — auto-approve list reactions  (default: true)
+#   EPS_AUTOAPPROVE_LIST_ENTITY_RELATIONS — auto-approve relations     (default: true)
+#   EPS_VISIBILITY_ENTITY               — default entity visibility    (default: public)
+#   EPS_VISIBILITY_LIST                 — default list visibility      (default: public)
+#   EPS_VISIBILITY_ENTITY_REACTION      — default entity reaction vis. (default: public)
+#   EPS_VISIBILITY_LIST_REACTION        — default list reaction vis.   (default: public)
+#   EPS_RESPONSE_LIMIT_ENTITY           — max entity results per page  (default: 100)
+#   EPS_RESPONSE_LIMIT_LIST             — max list results per page    (default: 100)
+#   EPS_RESPONSE_LIMIT_LIST_ENTITY_REL  — max relation results         (default: 100)
+#   EPS_RESPONSE_LIMIT_ENTITY_REACTION  — max entity reaction results  (default: 100)
+#   EPS_RESPONSE_LIMIT_LIST_REACTION    — max list reaction results    (default: 100)
+# =============================================================================
+
+services:
+  eps:
+    image: ${EPS_IMAGE:-entity-persistence-service}:${EPS_IMAGE_TAG:-latest}
+    container_name: eps
+
+    profiles:
+      - core
+      - eps
+      - full
+
+    # -------------------------------------------------------------------------
+    # Environment — all values driven from the shared .env / sizing files.
+    # MONGODB_URL is assembled here using Compose variable interpolation so the
+    # resolved URI is passed to the container as a single atomic string.
+    # -------------------------------------------------------------------------
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: "${EPS_LOG_LEVEL:-info}"
+      LOG_FORMAT: json
+      LOG_TIMESTAMP: "true"
+      LOG_SERVICE: entity-persistence-service
+
+      HOST: "0.0.0.0"
+      PORT: "${EPS_PORT:-3000}"
+
+      # MongoDB connection — assembled from atomic infra variables so downstream
+      # consumers always get a fully-resolved URL with the correct replica set.
+      MONGODB_URL: "mongodb://${MONGODB_ROOT_USERNAME}:${MONGODB_ROOT_PASSWORD}@${MONGODB_HOST:-mongodb}:${MONGODB_PORT:-27017}/${MONGODB_DB:-eps}?authSource=admin&replicaSet=rs0"
+
+      # Auto-approve — override per resource type via EPS_AUTOAPPROVE_* variables.
+      AUTOAPPROVE_ENTITY: "${EPS_AUTOAPPROVE_ENTITY:-true}"
+      AUTOAPPROVE_LIST: "${EPS_AUTOAPPROVE_LIST:-true}"
+      AUTOAPPROVE_ENTITY_REACTION: "${EPS_AUTOAPPROVE_ENTITY_REACTION:-true}"
+      AUTOAPPROVE_LIST_REACTION: "${EPS_AUTOAPPROVE_LIST_REACTION:-true}"
+      AUTOAPPROVE_LIST_ENTITY_RELATIONS: "${EPS_AUTOAPPROVE_LIST_ENTITY_RELATIONS:-true}"
+
+      # Default visibility — override per resource type via EPS_VISIBILITY_* variables.
+      VISIBILITY_ENTITY: "${EPS_VISIBILITY_ENTITY:-public}"
+      VISIBILITY_LIST: "${EPS_VISIBILITY_LIST:-public}"
+      VISIBILITY_ENTITY_REACTION: "${EPS_VISIBILITY_ENTITY_REACTION:-public}"
+      VISIBILITY_LIST_REACTION: "${EPS_VISIBILITY_LIST_REACTION:-public}"
+
+      # Response limits — override per resource type via EPS_RESPONSE_LIMIT_* variables.
+      RESPONSE_LIMIT_ENTITY: "${EPS_RESPONSE_LIMIT_ENTITY:-100}"
+      RESPONSE_LIMIT_LIST: "${EPS_RESPONSE_LIMIT_LIST:-100}"
+      RESPONSE_LIMIT_LIST_ENTITY_REL: "${EPS_RESPONSE_LIMIT_LIST_ENTITY_REL:-100}"
+      RESPONSE_LIMIT_ENTITY_REACTION: "${EPS_RESPONSE_LIMIT_ENTITY_REACTION:-100}"
+      RESPONSE_LIMIT_LIST_REACTION: "${EPS_RESPONSE_LIMIT_LIST_REACTION:-100}"
+
+    # -------------------------------------------------------------------------
+    # Startup ordering — wait until MongoDB is healthy (replica set initialised)
+    # before accepting connections, as EPS requires the replication API for
+    # multi-document transactions.
+    # -------------------------------------------------------------------------
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — poll the EPS root endpoint; a 200 response means the Node
+    # process is up and the MongoDB connection pool is established.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD", "node", "-e",
+        "require('http').get('http://localhost:${EPS_PORT:-3000}/', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${EPS_CPUS:-0.5}"
+          memory: "${EPS_MEM_LIMIT:-512M}"
+
+    # -------------------------------------------------------------------------
+    # Network — attached to persistence-net so it can reach mongodb by its
+    # container_name over internal Docker DNS.  No host ports are exposed;
+    # access is through the EPG gateway or via docker exec for debugging.
+    # -------------------------------------------------------------------------
+    networks:
+      - persistence-net
+
+    restart: unless-stopped

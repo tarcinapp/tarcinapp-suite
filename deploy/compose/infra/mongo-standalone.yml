@@ -1,0 +1,193 @@
+# =============================================================================
+# tarcinapp-suite — MongoDB standalone replica set service definition (mongodb)
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; the persistence-net
+# network and shared environment variables are defined at the root level.
+#
+# Profiles: infra | mongo | full
+#
+# Required environment variables (set in .env or passed via --env-file):
+#   MONGODB_ROOT_USERNAME   — root admin username
+#   MONGODB_ROOT_PASSWORD   — root admin password
+#
+# Required file (must exist before first `docker compose up`):
+#   configs/infra/mongodb/mongo.key  — keyFile for replica set authentication
+#
+#   Generate it with the helper script:
+#     bash deploy/compose/configs/infra/mongodb/generate-keyfile.sh
+#
+# Optional sizing overrides (defaults shown; override via sizing/4x16/infra.env):
+#   MONGODB_CPUS                     — fractional CPU limit            (default: 1.0)
+#   MONGODB_MEM_LIMIT                — container memory hard limit     (default: 1536M)
+#   MONGODB_WIREDTIGER_CACHE_SIZE_GB — WiredTiger cache in GB          (default: 0.5)
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # mongodb — single-node replica set (rs0)
+  #
+  # A replica set is required for multi-document ACID transactions (used by
+  # EPC).  Running as rs0 with a single member is functionally identical to
+  # standalone mode for reads and writes while unlocking the transaction API.
+  # ---------------------------------------------------------------------------
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb
+
+    profiles:
+      - infra
+      - mongo
+      - full
+
+    # -------------------------------------------------------------------------
+    # Command — replica set flags appended to the official image defaults.
+    # The keyFile is mounted from the host (see volumes below) so it persists
+    # across the two mongod launches that docker-entrypoint.sh performs during
+    # first-time credential initialisation.
+    # -------------------------------------------------------------------------
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --keyFile
+      - /etc/mongo/mongo.key
+      - --bind_ip_all
+      - --wiredTigerCacheSizeGB
+      - "${MONGODB_WIREDTIGER_CACHE_SIZE_GB:-0.5}"
+
+    # -------------------------------------------------------------------------
+    # Authentication — root credentials are injected via environment so they
+    # are never stored in a tracked config file.
+    # -------------------------------------------------------------------------
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: "${MONGODB_ROOT_USERNAME}"
+      MONGO_INITDB_ROOT_PASSWORD: "${MONGODB_ROOT_PASSWORD}"
+
+    # -------------------------------------------------------------------------
+    # Volumes
+    #   - mongo.key : keyFile for replica set inter-member auth (read-only)
+    #                 Must be pre-generated; see configs/infra/mongodb/README.md
+    #   - /data/db  : WiredTiger data files, journals, and oplog
+    # -------------------------------------------------------------------------
+    volumes:
+      - type: bind
+        source: ../configs/infra/mongodb/mongo.key
+        target: /etc/mongo/mongo.key
+        read_only: true
+      - type: bind
+        source: ../storage/mongo-data
+        target: /data/db
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${MONGODB_CPUS:-1.0}"
+          memory: "${MONGODB_MEM_LIMIT:-1536M}"
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — authenticates with root credentials so it works after
+    # keyFile + auth enforcement is active.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --username
+        - "${MONGODB_ROOT_USERNAME}"
+        - --password
+        - "${MONGODB_ROOT_PASSWORD}"
+        - --authenticationDatabase
+        - admin
+        - --eval
+        - "db.adminCommand('ping').ok || quit(1)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+    # -------------------------------------------------------------------------
+    # Network — no host ports exposed; reachable only within persistence-net by
+    # its container_name (mongodb) over Docker internal DNS.
+    #
+    # The persistence-net network object is defined in the root docker-compose.yml.
+    # Compose V2 include merges top-level keys, so this file must NOT redeclare
+    # it as external: true — doing so would conflict with the root definition
+    # and cause "network not found" errors on a fresh deployment.
+    # -------------------------------------------------------------------------
+    networks:
+      - persistence-net
+
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # mongo-rs-init — one-shot replica set initialisation
+  #
+  # Waits for mongodb to pass its healthcheck, then runs rs.initiate() exactly
+  # once.  The mongosh script is idempotent: it checks rs.status().ok first and
+  # skips initiation if the replica set is already configured (safe to leave
+  # running across restarts because restart: no means it exits and is never
+  # restarted after the first successful run).
+  # ---------------------------------------------------------------------------
+  mongo-rs-init:
+    image: mongo:7.0
+    container_name: mongo-rs-init
+
+    profiles:
+      - infra
+      - mongo
+      - full
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    # -------------------------------------------------------------------------
+    # Idempotent rs.initiate() — runs only when the replica set is not yet
+    # configured (rs.status() returns codeName "NotYetInitialized").
+    # -------------------------------------------------------------------------
+    command:
+      - mongosh
+      - --host
+      - mongodb:27017
+      - --username
+      - "${MONGODB_ROOT_USERNAME}"
+      - --password
+      - "${MONGODB_ROOT_PASSWORD}"
+      - --authenticationDatabase
+      - admin
+      - --quiet
+      - --eval
+      - |
+        let alreadyInitialised = false;
+        try {
+          const status = rs.status();
+          alreadyInitialised = (status.ok === 1);
+        } catch (e) {
+          // rs.status() throws when no config has been received yet — expected
+          // on a brand-new node.  Any other error is re-thrown.
+          if (!e.message.includes("no replset config")) { throw e; }
+        }
+        if (alreadyInitialised) {
+          print("Replica set rs0 already initialised — skipping.");
+        } else {
+          print("Initiating replica set rs0 ...");
+          const result = rs.initiate({
+            _id: "rs0",
+            members: [{ _id: 0, host: "mongodb:27017" }]
+          });
+          printjson(result);
+          if (result.ok !== 1) { quit(1); }
+          print("rs0 initiated successfully.");
+        }
+
+    networks:
+      - persistence-net
+
+    # One-shot: never restart after the initiation script exits.
+    restart: no

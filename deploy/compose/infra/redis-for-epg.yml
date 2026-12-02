@@ -1,0 +1,93 @@
+# =============================================================================
+# tarcinapp-suite — Redis standalone service definition (redis-for-epg)
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; the epg-net network
+# and shared environment variables are defined at the root level.
+#
+# Profiles: infra | redis | full
+#
+# Required environment variables (set in .env or passed via --env-file):
+#   REDIS_FOR_EPG_PASSWORD   — non-empty password used by --requirepass and REDISCLI_AUTH
+#
+# Optional sizing overrides (defaults shown; override via sizing/4x16/infra.env):
+#   REDIS_FOR_EPG_CPUS        — fractional CPU limit   (default: 0.5)
+#   REDIS_FOR_EPG_MEM_LIMIT   — memory hard limit       (default: 768M)
+#   REDIS_FOR_EPG_MAXMEMORY   — Redis in-process limit  (default: 512mb)
+# =============================================================================
+
+services:
+  redis-for-epg:
+    image: redis:7.4-alpine
+    container_name: redis-for-epg
+
+    profiles:
+      - infra
+      - redis
+      - full
+
+    # -------------------------------------------------------------------------
+    # Startup command — loads the config file first, then overlays dynamic
+    # settings that must not be stored as plain text in redis.conf.
+    # -------------------------------------------------------------------------
+    command:
+      - redis-server
+      - /etc/redis/redis.conf
+      - --requirepass
+      - "${REDIS_FOR_EPG_PASSWORD}"
+      - --maxmemory
+      - "${REDIS_FOR_EPG_MAXMEMORY:-512mb}"
+
+    # -------------------------------------------------------------------------
+    # Environment — REDISCLI_AUTH lets redis-cli (used in healthcheck and
+    # manual debugging) authenticate without an explicit -a flag.
+    # -------------------------------------------------------------------------
+    environment:
+      REDISCLI_AUTH: "${REDIS_FOR_EPG_PASSWORD}"
+
+    # -------------------------------------------------------------------------
+    # Volumes
+    #   - redis.conf  : read-only configuration file
+    #   - /data       : AOF / RDB persistence directory
+    # -------------------------------------------------------------------------
+    volumes:
+      - type: bind
+        source: ../configs/infra/redis-for-epg/redis.conf
+        target: /etc/redis/redis.conf
+        read_only: true
+      - type: bind
+        source: ../storage/redis-for-epg
+        target: /data
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${REDIS_FOR_EPG_CPUS:-0.5}"
+          memory: "${REDIS_FOR_EPG_MEM_LIMIT:-768M}"
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — authenticates via REDISCLI_AUTH set in the environment.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    # -------------------------------------------------------------------------
+    # Network — no host ports exposed; reachable only within epg-net by its
+    # container_name (redis-for-epg) over Docker internal DNS.
+    #
+    # The epg-net network object is defined in the root docker-compose.yml.
+    # Compose V2 include merges top-level keys, so this file must NOT redeclare
+    # it as external: true — doing so would conflict with the root definition
+    # and cause "network not found" errors on a fresh deployment.
+    # -------------------------------------------------------------------------
+    networks:
+      - epg-net
+
+    restart: unless-stopped
