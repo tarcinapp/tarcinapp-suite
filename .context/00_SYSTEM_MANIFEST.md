@@ -49,7 +49,7 @@ Instead of reinventing the wheel for every SaaS project, Tarcinapp provides esta
 
 * **High-Performance Concurrency:**
     * **Transactional Integrity:** Combining **Redis-based distributed locks** with native **MongoDB transactions** to ensure atomicity across operations.
-    * **Configurable Idempotency:** Allowing specific business fields to contribute to the idempotency key, preventing duplicate processing of critical requests.
+    * **Header-Based Idempotency:** Clients supply an `X-Idempotency-Key` header on POST requests. EPG serialises concurrent in-flight requests with the same key via a Redis distributed lock. EPS stores the key on the created record and returns the original record (HTTP 200) on any subsequent retry — preventing duplicate processing without additional infrastructure.
     * **Rate Limiting & Caching:** Built-in protection against abuse and "burst" traffic.
     * **Optimistic Locking:** Version-based update protection.
 
@@ -99,41 +99,41 @@ Tarcinapp is a comprehensive architectural framework composed of six logical lay
 ### I. Client & Entrance Layer *(planned — no repo yet)*
 * **Role:** The system's front door and traffic manager. It handles ingress, SSL termination, and routes requests to the appropriate internal services.
 * **Key Components:**
-    * `tarcinapp-ingress-proxy` *(planned)*: An Nginx-based reverse proxy that sits at the very edge. It exposes the application to the internet and acts as the traffic controller, routing requests internally to either the UI Server or the API Gateways.
-    * `tarcinapp-ui-server` *(planned)*: A Server-Side Rendering (SSR) engine designed to power **dynamic SaaS frontends**. It sits securely **behind** the Nginx ingress proxy, rendering the application state on the server of the SaaS product.
+    * `tarcinapp-ingress-proxy` (TIP) *(planned)*: An Nginx-based reverse proxy that sits at the very edge. It exposes the application to the internet and acts as the traffic controller, routing requests internally to either the UI Server or the API Gateways.
+    * `tarcinapp-ui-server` (TUS) *(planned)*: A Server-Side Rendering (SSR) engine designed to power **dynamic SaaS frontends**. It sits securely **behind** the Nginx ingress proxy, rendering the application state on the server of the SaaS product.
 
 ### II. Identity Management (IdM) Layer *(infrastructure — no custom repo)*
 * **Role:** The central authority for Identity. It handles Authentication (AuthN), user management, and token issuance. It is the only source of truth for "Who is the user?".
 * **Key Components:**
-    * `tarcinapp-idm-service` *(infrastructure — deployed Keycloak instance)*: Keycloak (Identity Provider).
-    * `tarcinapp-idm-db` *(infrastructure — deployed Postgres instance)*: Dedicated Postgres database for identity data.
+    * `tarcinapp-idm-service` (TIDM) *(infrastructure — deployed Keycloak instance)*: Keycloak (Identity Provider).
+    * `tarcinapp-idm-db` (TIDMDB) *(infrastructure — deployed Postgres instance)*: Dedicated Postgres database for identity data.
 
 ### III. Gateway & Security Layer ✅ *Implemented*
 * **Role:** The "Smart Guard". It acts as the Policy Enforcement Point (PEP) and Traffic Controller. It handles API security, Fine-Grained RBAC (Role Based Access Control), Rate Limiting, **Distributed Locking**, and Traffic Shaping.
 * **Deep Logic:** It transforms generic requests into secured internal calls. It enforces **Ownership**, **Visibility**, and **Liveness** rules before traffic ever reaches the business logic.
 * **Key Components:**
-    * `entity-persistence-gateway` ✅: The primary transactional gateway (**Spring Cloud Gateway**). Handles CRUD and persistence traffic.
-    * `entity-search-gateway` *(planned)*: The read-only search gateway (**Spring Cloud Gateway**). Proxies and secures Meilisearch traffic by injecting filters to guarantee that the search results do not contain anything that the caller is not authorized to see.
-    * `entity-persistence-gateway-policies` ✅: The **OPA-based** policy repository containing the Rego logic for authorization and field redaction.
+    * `entity-persistence-gateway` (EPG) ✅: The primary transactional gateway (**Spring Cloud Gateway**). Handles CRUD and persistence traffic.
+    * `entity-search-gateway` (ESG) *(planned)*: The read-only search gateway (**Spring Cloud Gateway**). Proxies and secures Meilisearch traffic by injecting filters to guarantee that the search results do not contain anything that the caller is not authorized to see.
+    * `entity-persistence-gateway-policies` (EPGP) ✅: The **OPA-based** policy repository containing the Rego logic for authorization and field redaction.
 
 ### IV. Orchestration Layer *(partially implemented)*
 * **Role:** The "Brain" and Business Logic Execution Layer. It sits between the Gateway and the Data Layer to manage complex workflows, payload normalization, data aggregation, and asynchronous tasks. This is where domain-specific logic is implemented by AI agents.
 * **Key Components:**
-    * `entity-persistence-base-orchestrator` ✅: **The active payload normalization service (EPBO).** Sits between the Gateway and EPC in the live request chain (`EPG → EPBO → EPC → EPS`). Responsible for computing and injecting managed fields (`_kind` default, `_visibility`, `_validFromDateTime`, `_validUntilDateTime` null-coercion, `_slug`) before requests reach EPC. Stateless in-memory computation — no Redis dependency. Default port **:3002**. Cloned from `entity-persistence-universal-orchestrator`.
-    * `entity-persistence-universal-orchestrator` ✅: The primary microservice **template** and blueprint for defining custom business workflows and complex orchestrations. Domain-specific development happens by cloning this repository. **Not part of the runtime request chain** — EPBO is the active service in Layer IV.
-    * `entity-persistence-bff-orchestrator` *(planned)*: A specialized Camel Quarkus application acting as a **Page Aggregator**. It aggregates and shapes data specifically for the User Interface.
-    * `entity-persistence-work-queue-bus` (RabbitMQ) *(infrastructure — deployed RabbitMQ instance)*: The message broker managing asynchronous work queues within the orchestration layer, decoupling heavy tasks from the request loop.
-    * `entity-search-indexer` *(planned)*: A specialized orchestrator that consumes data changes from Redpanda and writes them into **Meilisearch** indexes, ensuring search data is up-to-date.
-    * `entity-s3-orchestrator` *(planned)*: A specialized orchestrator handling all integration with S3-compatible object storage.
+    * `entity-persistence-base-orchestrator` (EPBO) ✅: **The active payload normalization service.** Sits between the Gateway and EPC in the live request chain (`EPG → EPBO → EPC → EPS`). Responsible for computing and injecting managed fields (`_kind` default, `_visibility`, `_validFromDateTime`, `_validUntilDateTime` null-coercion, `_slug`) before requests reach EPC. Stateless in-memory computation — no Redis dependency. Default port **:3002**. Cloned from `entity-persistence-universal-orchestrator`.
+    * `entity-persistence-universal-orchestrator` (EPUO) ✅: The primary microservice **template** and blueprint for defining custom business workflows and complex orchestrations. Domain-specific development happens by cloning this repository. **Not part of the runtime request chain** — EPBO is the active service in Layer IV.
+    * `entity-persistence-bff-orchestrator` (EPBFF) *(planned)*: A specialized Camel Quarkus application acting as a **Page Aggregator**. It aggregates and shapes data specifically for the User Interface.
+    * `entity-persistence-work-queue-bus` (EPWQB) (RabbitMQ) *(infrastructure — deployed RabbitMQ instance)*: The message broker managing asynchronous work queues within the orchestration layer, decoupling heavy tasks from the request loop.
+    * `entity-search-indexer` (ESI) *(planned)*: A specialized orchestrator that consumes data changes from Redpanda and writes them into **Meilisearch** indexes, ensuring search data is up-to-date.
+    * `entity-s3-orchestrator` (ES3O) *(planned)*: A specialized orchestrator handling all integration with S3-compatible object storage.
 
 ### V. Data, Search & Storage Layer *(partially implemented)*
 * **Role:** The Persistence & Retrieval engine. It is optimized for high-volume storage, fast indexing, and query acceleration.
 * **Key Components:**
-    * `entity-persistence-service` ✅ (Domain Agnostic API): The fundamental **Node.js / LoopBack 4** service that handles database operations without enforcing business logic. It exposes **67 REST JSON endpoints** (65 domain endpoints + 1 health check `/ping` + 1 diagnostics endpoint `/system-info`) covering the full spectrum of CRUD and relational operations on Generic Record Types.
-    * `entity-persistence-cache` *(planned)* (Query Accelerator + Integrity Enforcement Layer): A transparent proxy built on the `entity-persistence-universal-orchestrator` template. It sits between the Orchestration Layer and EPS and serves two purposes: (1) **distributed lock enforcement** — acquires Redis locks keyed on the interpolated uniqueness/limit scope derived from EPS configuration, serialising concurrent writes that would collide on the same logical key and eliminating the TOCTOU race in uniqueness and per-user/per-kind limit checks; (2) **GET response caching** — caches frequently read responses in Redis to reduce MongoDB load. See [`15_COMPONENT_entity-persistence-cache.md`](./15_COMPONENT_entity-persistence-cache.md) and [`25_CONCEPT_concurrency-and-integrity.md`](./25_CONCEPT_concurrency-and-integrity.md).
-    * `mongodb` *(infrastructure — deployed MongoDB instance)*: The primary NoSQL Entity Store holding the raw data for the entire system.
-    * `entity-search-engine` (Meilisearch) *(infrastructure — deployed Meilisearch instance)*: The dedicated search engine providing high-speed, relevant, and typo-tolerant search results.
-    * `entity-persistence-object-store` (S3/MinIO) *(infrastructure — deployed object storage instance)*: The object storage backend for persisting user files and static assets.
+    * `entity-persistence-service` (EPS) ✅ (Domain Agnostic API): The fundamental **Node.js / LoopBack 4** service that handles database operations without enforcing business logic. It exposes **67 REST JSON endpoints** (65 domain endpoints + 1 health check `/ping` + 1 diagnostics endpoint `/system-info`) covering the full spectrum of CRUD and relational operations on Generic Record Types.
+    * `entity-persistence-cache` (EPC) ✅ (Query Accelerator + Integrity Enforcement Layer): A transparent proxy built on the `entity-persistence-universal-orchestrator` template. It sits between the Orchestration Layer and EPS and serves two purposes: (1) **distributed lock enforcement** — acquires Redis locks keyed on the interpolated uniqueness/limit scope derived from EPS configuration, serialising concurrent writes that would collide on the same logical key and eliminating the TOCTOU race in uniqueness and per-user/per-kind limit checks; (2) **GET-by-id response caching** — caches single-item GET responses (i.e. requests that resolve to exactly one record by id) in Redis to reduce MongoDB load; the cached entry is invalidated on any subsequent write (create, update, patch, delete) targeting the same record id. See [`15_COMPONENT_entity-persistence-cache.md`](./15_COMPONENT_entity-persistence-cache.md) and [`25_CONCEPT_concurrency-and-integrity.md`](./25_CONCEPT_concurrency-and-integrity.md).
+    * `mongodb` (MDB) *(infrastructure — deployed MongoDB instance)*: The primary NoSQL Entity Store holding the raw data for the entire system.
+    * `entity-search-engine` (ESE) (Meilisearch) *(infrastructure — deployed Meilisearch instance)*: The dedicated search engine providing high-speed, relevant, and typo-tolerant search results.
+    * `entity-persistence-object-store` (EPOS) (S3/MinIO) *(infrastructure — deployed object storage instance)*: The object storage backend for persisting user files and static assets.
 * **Data Contracts (EPS):**
     * **Generic Record Types:** `entities`, `lists`, `relations`, `entityReactions`, `listReactions`.
     * **URI Scheme:** Internal linking uses: `tapp://localhost/{recordType}/{id}`.
@@ -141,10 +141,10 @@ Tarcinapp is a comprehensive architectural framework composed of six logical lay
 ### VI. Event & Reaction Layer *(planned — no repos yet)*
 * **Role:** The Asynchronous Nervous System. It monitors data changes (CDC), transforms raw technical data into domain events, and triggers reactive side effects by pushing actions back through the Gateway.
 * **Key Components:**
-    * `entity-cdc-event-producer` (Debezium) *(planned repo)*: The CDC engine that reads the MongoDB Oplog to capture data changes in real-time and produces raw change events.
-    * `entity-event-backbone` (Redpanda) *(infrastructure — deployed Redpanda instance)*: The high-performance, Kafka-compatible central event bus serving as the backbone for all asynchronous communication.
-    * `entity-event-transformer` *(planned)*: A specialized processor that consumes raw technical events and converts them into meaningful **Domain Event** formats for downstream consumption.
-    * `entity-event-consumer` (Event Pusher) *(planned)*: The reactive agent that consumes processed events and triggers reactions by sending requests back to the **Gateway**, effectively acting as an automated system user.
+    * `entity-cdc-event-producer` (ECDEP) (Debezium) *(planned repo)*: The CDC engine that reads the MongoDB Oplog to capture data changes in real-time and produces raw change events.
+    * `entity-event-backbone` (EEB) (Redpanda) *(infrastructure — deployed Redpanda instance)*: The high-performance, Kafka-compatible central event bus serving as the backbone for all asynchronous communication.
+    * `entity-event-transformer` (EET) *(planned)*: A specialized processor that consumes raw technical events and converts them into meaningful **Domain Event** formats for downstream consumption.
+    * `entity-event-consumer` (EEC) (Event Pusher) *(planned)*: The reactive agent that consumes processed events and triggers reactions by sending requests back to the **Gateway**, effectively acting as an automated system user.
 
 ---
 
@@ -170,58 +170,62 @@ classDef nginx fill:#212529,stroke:#000000,stroke-width:2px,color:#ffffff,rx:5,r
 %% 1. CLIENT & ENTRANCE
 subgraph Client_Lane [1. Client & Entrance]
     User((User))
-    Nginx[tarcinapp-ingress-proxy: Nginx]:::nginx
-    UIS[tarcinapp-ui-server: SSR Engine]:::component
+    Nginx[tarcinapp-ingress-proxy - TIP - Nginx]:::nginx
+    UIS[tarcinapp-ui-server - TUS - SSR Engine]:::component
     User --> Nginx
     Nginx --> UIS
 end
 
 %% 2. IDM
 subgraph IDM_Lane [IdM Authority]
-    KC[tarcinapp-idm-service: Keycloak]:::component
-    KDB[(tarcinapp-idm-db: Postgres)]:::storage
+    KC[tarcinapp-idm-service - TIDM - Keycloak]:::component
+    KDB[(tarcinapp-idm-db - TIDMDB - Postgres)]:::storage
     KC --- KDB
 end
 
 %% 3. GATEWAY & SECURITY
 subgraph Gateway_Layer [2. Gateway & Security Layer]
-    TGW[entity-persistence-gateway]:::component
-    SGW[entity-search-gateway]:::component
-    OPA[OPA Policies]:::component
-    GRS[(Redis Global State)]:::storage
+    TGW[entity-persistence-gateway - EPG]:::component
+    SGW[entity-search-gateway - ESG]:::component
+    OPA[OPA Policies - EPGP]:::component
+    redis-for-epg[(redis-for-epg - REPG)]:::storage
     TGW <--> OPA
     SGW <--> OPA
-    TGW <--> GRS
-    SGW <--> GRS
+    TGW <--> redis-for-epg
+    SGW <--> redis-for-epg
 end
 
 %% 4. ORCHESTRATION
 subgraph Orch_Layer [3. Orchestration Layer]
     direction LR
-    EPBO[entity-persistence-base-orchestrator :3002]:::component
-    BFF[BFF Orchestrator]:::component
-    S3O[S3 Orchestrator]:::component
-    RMQ[RabbitMQ]:::component
-    SIO[Search Indexer]:::component
+    EPBO[entity-persistence-base-orchestrator - EPBO - 3002]:::component
+    BFF[entity-persistence-bff-orchestrator - EPBFF]:::component
+    S3O[entity-s3-orchestrator - ES3O]:::component
+    RMQ[entity-persistence-work-queue-bus - EPWQB - RabbitMQ]:::component
+    SIO[entity-search-indexer - ESI]:::component
 end
 
 %% 5. DATA & SEARCH
 subgraph Data_Lane [4. Data, Search & Storage]
     direction LR
-    QA[entity-persistence-cache]:::component
-    BE[entity-persistence-service]:::component
-    DB[(MongoDB Entity Store)]:::storage
-    MS[[Meilisearch]]:::component
-    S3[(S3 Object Store)]:::storage
+    QA[entity-persistence-cache - EPC]:::component
+    REPC_CACHE[(redis-for-epc-cache)]:::storage
+    REPC_LOCKS[(redis-for-epc-locks)]:::storage
+    BE[entity-persistence-service - EPS]:::component
+    DB[(MongoDB Entity Store - MDB)]:::storage
+    MS[[entity-search-engine - ESE - Meilisearch]]:::component
+    S3[(entity-persistence-object-store - EPOS - S3)]:::storage
+    QA <--> REPC_CACHE
+    QA <--> REPC_LOCKS
 end
 
 %% 6. EVENT & REACTION
 subgraph Event_Layer [5. Event & Reaction Layer]
     direction LR
-    EP[entity-cdc-event-producer]:::component
-    RP[[Redpanda]]:::event
-    ET[entity-event-transformer]:::component
-    EC[entity-event-consumer]:::component
+    EP[entity-cdc-event-producer - ECDEP]:::component
+    RP[[entity-event-backbone - EEB - Redpanda]]:::event
+    ET[entity-event-transformer - EET]:::component
+    EC[entity-event-consumer - EEC]:::component
 end
 
 %% ===== ROUTING =====
@@ -253,7 +257,7 @@ EC -->|Trigger| TGW
 class Client_Lane,IDM_Lane,Gateway_Layer,Orch_Layer,Data_Lane,Event_Layer layer;
 ```
 
-> **Note on `GRS[(Redis Global State)]`:** Redis in this architecture serves **four distinct purposes**: (1) **Gateway distributed locks** — Redisson is used by the Gateway to acquire per-record (`AcquireLockForUpdate`) and per-payload-hash (`AcquireLockForCreation`) locks for transactional integrity; (2) **EPC scope locks** — `entity-persistence-cache` acquires locks keyed on the *derived uniqueness/limit scope* (e.g. `{kind}:{slug}:{userId}`) to serialise concurrent writes that would collide on the same logical unique key — a finer-grained complement to the Gateway's payload-hash lock; (3) **Rate limiting tokens** — the token-bucket rate limiter stores per-user counters in Redis; (4) **Optional response cache** — both the Gateway's `DynamicLocalCache` filter and EPC's GET cache store response bodies in Redis with configurable TTLs. Redis is therefore both a concurrency control primitive and an optional performance accelerator.
+> **Note on Redis instances:** The architecture uses three dedicated Redis instances. **`redis-for-epg`** serves the Gateway & Security Layer with three roles: (1) **Gateway distributed locks** — Redisson acquires per-record (`AcquireLockForUpdate`) and per-payload-hash (`AcquireLockForCreation`) locks for transactional integrity; (2) **Rate limiting tokens** — the token-bucket rate limiter stores per-user counters; (3) **Gateway response cache** — the `DynamicLocalCache` filter stores response bodies with configurable TTLs. EPC uses two separate instances: **`redis-for-epc-locks`** holds distributed locks keyed on the *derived uniqueness/limit scope* (e.g. `{kind}:{slug}:{userId}`) to serialise concurrent writes that would collide on the same logical unique key; **`redis-for-epc-cache`** stores GET-by-id response bodies with configurable TTLs and invalidates entries on any write targeting the same record id.
 
 ---
 
@@ -329,7 +333,7 @@ Every record in the system is automatically decorated with **Managed Fields**, w
 | **`_lastUpdatedBy`** | ID of the user who performed the last update. (Gateway managed). |
 | **`_createdDateTime`** | Timestamp of creation. |
 | **`_lastUpdatedDateTime`** | Timestamp of the last update. |
-| **`_idempotencyKey`** | A computed hash ensuring uniqueness and preventing duplicate processing. |
+| **`_idempotencyKey`** | The value of the client-supplied `X-Idempotency-Key` request header, stored verbatim on the record by EPS at creation time. EPG uses it as a Redis distributed lock key to serialise concurrent requests with the same key (fast path); when the header is absent EPG falls back to a SHA-256 hash of the request body. EPS checks for an existing record with this key before persisting, returning the original record on a retry instead of creating a duplicate. Always hidden from responses but available for querying. |
 | **`_parentsCount`** | Cached count of parent records. Useful for querying root items (`_parentsCount=0`). |
 | **`_ownerUsersCount`** | Cached count of owners. Useful for querying orphans. |
 | **`_ownerGroupsCount`** | Cached count of owner groups. |
@@ -345,8 +349,9 @@ Every record in the system is automatically decorated with **Managed Fields**, w
 ### Field Governance Rules
 
 1.  **Strictly Managed (System Only):**
-    * **Fields:** `_version`, `_idempotencyKey`, `_parentsCount`, `_ownerUsersCount`, `_ownerGroupsCount`, `_viewerUsersCount`, `_viewerGroupsCount`.
+    * **Fields:** `_version`, `_parentsCount`, `_ownerUsersCount`, `_ownerGroupsCount`, `_viewerUsersCount`, `_viewerGroupsCount`.
     * **Rule:** Calculated purely by application logic. User input for these is **ignored**.
+    * **`_idempotencyKey` (client-sourced, system-stored):** Not computed by the system. EPS stores the raw `X-Idempotency-Key` header value onto the record; any value submitted in the request body is ignored.
 
 2.  **Gateway Managed (Negotiable):**
     * **Fields:** `_createdBy`, `_createdDateTime`, `_lastUpdatedBy`, `_lastUpdatedDateTime`, `_validFromDateTime`, `_ownerUsers`, `_ownerGroups`.
@@ -488,15 +493,17 @@ Current component versions as of the latest committed state:
 | Component | Repository | Runtime | Framework / Key Library | Version |
 | :--- | :--- | :--- | :--- | :--- |
 | **Entity Persistence Service (EPS)** | `entity-persistence-service` | Node.js (LTS) | LoopBack 4 (v7.x) | — |
-| **Entity Persistence Gateway** | `entity-persistence-gateway` | Java 21 | Spring Boot **3.5.3** + Spring Cloud 2025.0.3 | — |
-| **Universal Orchestrator** | `entity-persistence-universal-orchestrator` | Java 17 | Quarkus **3.15.3** + Apache Camel (camel-quarkus) | — |
+| **Entity Persistence Gateway (EPG)** | `entity-persistence-gateway` | Java 21 | Spring Boot **3.5.3** + Spring Cloud 2025.0.3 | — |
+| **Base Orchestrator (EPBO)** | `entity-persistence-base-orchestrator` | Java 21 | Quarkus **3.40.1** + Apache Camel (camel-quarkus) | — |
+| **Entity Persistence Cache (EPC)** | `entity-persistence-cache` | Java 21 | Quarkus **3.40.1** + Apache Camel (camel-quarkus) | — |
+| **Universal Orchestrator (EPUO)** | `entity-persistence-universal-orchestrator` | Java 21 | Quarkus **3.40.1** + Apache Camel (camel-quarkus) | — |
 | **Base GUI** | `tarcinapp-base-gui` | Node.js (LTS) | React **18.3.1** + Vite **5.x** + Tailwind CSS v3 | — |
-| **Gateway Policies** | `entity-persistence-gateway-policies` | — | OPA (Open Policy Agent) — latest stable | — |
+| **Gateway Policies (EPGP)** | `entity-persistence-gateway-policies` | — | OPA (Open Policy Agent) — latest stable | — |
 | **MongoDB** | *(infrastructure)* | — | MongoDB | **7.x** |
 | **Redis** | *(infrastructure)* | — | Redis | **7.x** |
 
 > **Key version constraints to observe:**
-> - The Gateway requires **Java 21** (uses virtual threads / modern Spring Cloud features). The Orchestrator targets **Java 17** (Quarkus 3.15.3 minimum).
+> - All Java components (EPG, EPBO, EPUO) require **Java 21**.
 > - Spring Boot 3.5.3 requires Spring Cloud 2025.0.x (`spring-cloud-starter-gateway-server-webflux`).
 > - The Gateway's Redis integration uses **Redisson 3.52.0** (`redisson-spring-boot-starter`); Redisson 3.52+ is compatible with Redis 7.
 > - LoopBack 4 (v7.x) on EPS supports MongoDB 7 natively via the `loopback-connector-mongodb` connector.
