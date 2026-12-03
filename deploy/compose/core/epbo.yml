@@ -1,0 +1,106 @@
+# =============================================================================
+# tarcinapp-suite — Entity Persistence Base Orchestrator (EPBO) service definition
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; both persistence-net
+# and epg-net networks are defined at the root level.
+#
+# Profiles: core | epbo | full
+#
+# Optional overrides (all sourced from env.d/core/epbo.env, overrideable via .env):
+#   EPBO_IMAGE                          — image name          (default: entity-persistence-base-orchestrator)
+#   EPBO_IMAGE_TAG                      — image tag to deploy  (default: latest)
+#   EPBO_PORT                           — container HTTP port  (default: 3002)
+#   EPBO_BACKEND_BASE_URL               — EPC base URL         (default: http://epc:3001)
+#   EPBO_LOG_LEVEL                      — log verbosity        (default: INFO)
+#   ENTITY_DEFAULT_KIND                 — default entity _kind (default: book)
+#   ENTITY_DEFAULT_VISIBILITY           — default _visibility  (default: public)
+#   ENTITY_AUTO_APPROVE_FOR_BOOK        — auto-approve "book"  (default: true)
+#   (and any other {TYPE}_{CONCERN}[_FOR_{KIND}] normalization vars)
+#
+# Network topology:
+#   EPBO sits on both networks:
+#   - persistence-net: reaches EPC (backend target) by container_name
+#   - epg-net:         reachable by EPG which routes requests through EPBO
+# =============================================================================
+
+services:
+  epbo:
+    image: ${EPBO_IMAGE:-entity-persistence-base-orchestrator}:${EPBO_IMAGE_TAG:-latest}
+    container_name: epbo
+
+    profiles:
+      - core
+      - epbo
+      - full
+
+    # -------------------------------------------------------------------------
+    # Behaviour defaults — loaded from env.d/core/epbo.env (tracked, no secrets).
+    # Any variable can be overridden by setting it in .env, which is loaded last.
+    # -------------------------------------------------------------------------
+    env_file:
+      - path: ../env.d/core/epbo.env
+        required: true
+
+    # -------------------------------------------------------------------------
+    # Environment — assembled values that cannot live in a tracked file, plus
+    # variables requiring Compose interpolation (e.g. APP_SHORTCODE from .env).
+    # -------------------------------------------------------------------------
+    environment:
+      # Quarkus HTTP
+      QUARKUS_HTTP_PORT: "${EPBO_PORT:-3002}"
+
+      # Backend target — EPC reachable by container_name within persistence-net
+      BACKEND_BASE_URL: "${EPBO_BACKEND_BASE_URL:-http://epc:3001}"
+
+      # Logging — sets epbo.log.level which controls both the root logger and
+      # the com.tarcinapp category level (see application.properties).
+      EPBO_LOG_LEVEL: "${EPBO_LOG_LEVEL:-INFO}"
+
+      # OpenTelemetry — disabled by default; override OTEL_EXPORTER_OTLP_ENDPOINT
+      # in .env to point at a collector and set QUARKUS_OTEL_SDK_DISABLED=false.
+      QUARKUS_OTEL_SDK_DISABLED: "true"
+
+    # -------------------------------------------------------------------------
+    # Startup ordering — wait until EPC is healthy before starting EPBO.
+    # BackendStartupCheck will probe EPC on first request but the healthcheck
+    # dependency prevents premature route registration.
+    # -------------------------------------------------------------------------
+    depends_on:
+      epc:
+        condition: service_healthy
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — poll the EPBO /ping passthrough endpoint (proxied to EPC).
+    # A 200 response means the Quarkus HTTP server is up, Camel routes are
+    # registered, and the backend connection is established.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD-SHELL",
+        "wget -qO- http://localhost:${EPBO_PORT:-3002}/ping > /dev/null 2>&1 && exit 0 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${EPBO_CPUS:-0.5}"
+          memory: "${EPBO_MEM_LIMIT:-384M}"
+
+    # -------------------------------------------------------------------------
+    # Networks:
+    #   persistence-net — reaches EPC (backend) by DNS name
+    #   epg-net         — reachable by EPG which proxies requests to EPBO
+    #
+    # Both network objects are defined in the root docker-compose.yml.
+    # -------------------------------------------------------------------------
+    networks:
+      - persistence-net
+      - epg-net
+
+    restart: unless-stopped

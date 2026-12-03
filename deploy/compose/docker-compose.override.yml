@@ -20,7 +20,7 @@ services:
 
   # ---------------------------------------------------------------------------
   # EPS — Entity Persistence Service
-  # Useful for direct API calls without routing through EPC/EPG/EPBO.
+  # Useful for direct API calls without routing through EPC/EPBO/EPG.
   # ---------------------------------------------------------------------------
   # eps:
   #   ports:
@@ -28,11 +28,19 @@ services:
 
   # ---------------------------------------------------------------------------
   # EPC — Entity Persistence Cache
-  # Useful for testing cache/lock behaviour without an EPG/EPBO layer.
+  # Useful for testing cache/lock behaviour without an EPBO/EPG layer.
   # ---------------------------------------------------------------------------
   # epc:
   #   ports:
   #     - "3001:3001"
+
+  # ---------------------------------------------------------------------------
+  # EPBO — Entity Persistence Base Orchestrator
+  # Useful for testing normalization behaviour without an EPG layer.
+  # ---------------------------------------------------------------------------
+   epbo:
+     ports:
+       - "3002:3002"
 
   # ---------------------------------------------------------------------------
   # redis-for-epc — EPC's Redis instance
