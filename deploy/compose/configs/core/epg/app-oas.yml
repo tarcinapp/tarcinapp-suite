@@ -1,0 +1,33 @@
+# =============================================================================
+# EPG — Generic OAS deployment metadata override
+#
+# This file is mounted into the container at /opt/config/app-oas.yml.
+# Spring Boot auto-discovers /opt/config/ at higher priority than the
+# classpath, so these values override the defaults baked into the image.
+#
+# Set the deployment-specific identity of this gateway instance here.
+# Domain aliases (app.oas.controllers.*) belong in an example or
+# application-specific config directory, not in this generic file.
+# =============================================================================
+
+app:
+  name: entity-persistence-gateway
+
+  oas:
+    title: "Entity Persistence Platform API"
+    version: "1.0.0"
+    description: |
+      Central gateway providing dynamic entity management, security,
+      validation, and orchestration services.
+
+    contact:
+      name: "Platform Team"
+      email: "support@example.com"
+      url: ""
+
+    servers:
+      - url: "http://localhost:8081"
+        description: "Local Development"
+
+    controllers: {}
+    tags: []

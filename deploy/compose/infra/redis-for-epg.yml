@@ -19,7 +19,7 @@
 services:
   redis-for-epg:
     image: redis:7.4-alpine
-    container_name: redis-for-epg
+    container_name: ${APP_SHORTCODE:-tarcinapp}-redis-for-epg
 
     profiles:
       - infra
@@ -64,7 +64,7 @@ services:
         target: /etc/redis/redis.conf
         read_only: true
       - type: bind
-        source: ../storage/redis-for-epg
+        source: ${REDIS_FOR_EPG_DATA_DIR:-../storage/redis-for-epg}
         target: /data
 
     # -------------------------------------------------------------------------
@@ -96,6 +96,8 @@ services:
     # and cause "network not found" errors on a fresh deployment.
     # -------------------------------------------------------------------------
     networks:
-      - epg-net
+      epg-net:
+        aliases:
+          - redis-for-epg
 
     restart: unless-stopped

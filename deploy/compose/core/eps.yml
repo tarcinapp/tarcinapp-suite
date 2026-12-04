@@ -36,7 +36,7 @@
 services:
   eps:
     image: ${EPS_IMAGE:-entity-persistence-service}:${EPS_IMAGE_TAG:-latest}
-    container_name: eps
+    container_name: ${APP_SHORTCODE:-tarcinapp}-eps
 
     profiles:
       - core
@@ -111,6 +111,8 @@ services:
     # container_name over internal Docker DNS.
     # -------------------------------------------------------------------------
     networks:
-      - persistence-net
+      persistence-net:
+        aliases:
+          - eps
 
     restart: unless-stopped

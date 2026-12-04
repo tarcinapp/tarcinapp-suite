@@ -36,7 +36,7 @@
 services:
   epc:
     image: ${EPC_IMAGE:-entity-persistence-cache}:${EPC_IMAGE_TAG:-latest}
-    container_name: epc
+    container_name: ${APP_SHORTCODE:-tarcinapp}-epc
 
     profiles:
       - core
@@ -138,7 +138,11 @@ services:
     # Both network objects are defined in the root docker-compose.yml.
     # -------------------------------------------------------------------------
     networks:
-      - persistence-net
-      - epg-net
+      persistence-net:
+        aliases:
+          - epc
+      epg-net:
+        aliases:
+          - epc
 
     restart: unless-stopped

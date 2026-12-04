@@ -34,7 +34,7 @@ services:
   # ---------------------------------------------------------------------------
   mongodb:
     image: mongo:7.0
-    container_name: mongodb
+    container_name: ${APP_SHORTCODE:-tarcinapp}-mongodb
 
     profiles:
       - infra
@@ -85,7 +85,7 @@ services:
         target: /etc/mongo/mongo.key
         read_only: true
       - type: bind
-        source: ../storage/mongo-data
+        source: ${MONGODB_DATA_DIR:-../storage/mongo-data}
         target: /data/db
 
     # -------------------------------------------------------------------------
@@ -129,7 +129,9 @@ services:
     # and cause "network not found" errors on a fresh deployment.
     # -------------------------------------------------------------------------
     networks:
-      - persistence-net
+      persistence-net:
+        aliases:
+          - mongodb
 
     restart: unless-stopped
 
@@ -144,7 +146,7 @@ services:
   # ---------------------------------------------------------------------------
   mongo-rs-init:
     image: mongo:7.0
-    container_name: mongo-rs-init
+    container_name: ${APP_SHORTCODE:-tarcinapp}-mongo-rs-init
 
     profiles:
       - infra

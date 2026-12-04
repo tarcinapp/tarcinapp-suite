@@ -35,12 +35,21 @@ services:
   #     - "3001:3001"
 
   # ---------------------------------------------------------------------------
+  # EPG — Entity Persistence Gateway
+  # Expose when you need to hit the gateway directly from the host (e.g. Postman,
+  # curl, frontend dev server).
+  # ---------------------------------------------------------------------------
+   epg:
+     ports:
+       - "${EPG_HOST_PORT:-8081}:8081"
+
+  # ---------------------------------------------------------------------------
   # EPBO — Entity Persistence Base Orchestrator
   # Useful for testing normalization behaviour without an EPG layer.
   # ---------------------------------------------------------------------------
-   epbo:
-     ports:
-       - "3002:3002"
+  # epbo:
+  #   ports:
+  #     - "3002:3002"
 
   # ---------------------------------------------------------------------------
   # redis-for-epc — EPC's Redis instance

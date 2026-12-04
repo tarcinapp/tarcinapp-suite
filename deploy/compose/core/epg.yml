@@ -1,0 +1,136 @@
+# =============================================================================
+# tarcinapp-suite — Entity Persistence Gateway (EPG) service definition
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; both epg-net and
+# persistence-net networks are defined at the root level.
+#
+# Profiles: core | epg | full
+#
+# Required environment variables (set in .env):
+#   REDIS_FOR_EPG_PASSWORD   — Redis authentication password
+#
+# Optional overrides (all sourced from env.d/core/epg.env, overrideable via .env):
+#   EPG_IMAGE               — image name             (default: entity-persistence-gateway)
+#   EPG_IMAGE_TAG           — image tag to deploy    (default: latest)
+#   EPG_PORT                — container HTTP port    (default: 8081)
+#   EPG_LOG_LEVEL           — log verbosity          (default: INFO)
+#
+# Spring config volume (override per deployment or example):
+#   EPG_CONFIG_DIR          — host path mounted to /opt/config inside the container
+#                             (default: ../configs/core/epg)
+#                             Files here override classpath defaults at startup.
+#                             Place YAML files matching the classpath names to override
+#                             specific settings (e.g. app-oas.yml, application-auth.yml).
+#
+# Network topology:
+#   EPG sits on epg-net only.
+#   It reaches EPGP (OPA) and redis-for-epg by container_name within epg-net.
+#   It reaches the backend (EPBO) by container_name within epg-net.
+# =============================================================================
+
+services:
+  epg:
+    image: ${EPG_IMAGE:-entity-persistence-gateway}:${EPG_IMAGE_TAG:-latest}
+    container_name: ${APP_SHORTCODE:-tarcinapp}-epg
+
+    profiles:
+      - core
+      - epg
+      - full
+
+    # -------------------------------------------------------------------------
+    # Behaviour defaults — loaded from env.d/core/epg.env (tracked, no secrets).
+    # Any variable can be overridden by setting it in .env.
+    # -------------------------------------------------------------------------
+    env_file:
+      - path: ../env.d/core/epg.env
+        required: true
+
+    # -------------------------------------------------------------------------
+    # Environment — secrets and assembled values that cannot live in a tracked
+    # file.  Redis connection details are built here so credentials are injected
+    # at runtime and never appear in tracked files.
+    # -------------------------------------------------------------------------
+    environment:
+      # Application identity — shared across all services via .env
+      APP_SHORTCODE: "${APP_SHORTCODE:-tarcinapp}"
+
+      # Outbound — backend routing target (EPBO on epg-net)
+      APP_OUTBOUND_ROUTING_TARGET_HOST: "${EPG_BACKEND_HOST:-epbo}"
+      APP_OUTBOUND_ROUTING_TARGET_PORT: "${EPG_BACKEND_PORT:-3002}"
+      APP_OUTBOUND_ROUTING_TARGET_PROTOCOL: "http"
+
+      # Outbound — OPA policy server (EPGP on epg-net)
+      APP_OUTBOUND_OPA_HOST: "${EPG_OPA_HOST:-entity-persistence-gateway-policies}"
+      APP_OUTBOUND_OPA_PORT: "${EPG_OPA_PORT:-8181}"
+      APP_OUTBOUND_OPA_PROTOCOL: "http"
+
+      # Outbound — Redis (redis-for-epg on epg-net)
+      APP_OUTBOUND_REDIS_HOST: "${REDIS_FOR_EPG_HOST:-redis-for-epg}"
+      APP_OUTBOUND_REDIS_PORT: "${REDIS_FOR_EPG_PORT:-6379}"
+      APP_OUTBOUND_REDIS_DATABASE: "0"
+      APP_OUTBOUND_REDIS_PASSWORD: "${REDIS_FOR_EPG_PASSWORD}"
+
+      # Inbound — CORS allowed origins (comma-separated list)
+      APP_INBOUND_CORS_ALLOWEDORIGINS: "${EPG_CORS_ALLOWED_ORIGINS:-http://localhost:8080}"
+
+      # Logging
+      APP_LOGGING_TARCINAPP: "${EPG_LOG_LEVEL:-INFO}"
+
+    # -------------------------------------------------------------------------
+    # Spring config volume — files placed here override classpath YAML defaults.
+    # Spring Boot auto-discovers /opt/config/ at higher priority than classpath.
+    # The generic deployment mounts a minimal directory (OAS title/contact only).
+    # Examples override this by setting EPG_CONFIG_DIR in their .env.
+    # -------------------------------------------------------------------------
+    volumes:
+      - type: bind
+        source: ${EPG_CONFIG_DIR:-../configs/core/epg}
+        target: /opt/config
+        read_only: true
+
+    # -------------------------------------------------------------------------
+    # Startup ordering — wait until EPGP and redis-for-epg are healthy before
+    # starting EPG.  EPG's AuthenticationFilter queries OPA on every request,
+    # and the rate-limiter requires Redis at startup.
+    # -------------------------------------------------------------------------
+    depends_on:
+      epgp:
+        condition: service_healthy
+      redis-for-epg:
+        condition: service_healthy
+      epbo:
+        condition: service_healthy
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — Spring Boot Actuator liveness probe.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD", "/bin/bash", "-c",
+        "exec 3<>/dev/tcp/localhost/8081 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q '200' && exit 0 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 45s
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${EPG_CPUS:-1.0}"
+          memory: "${EPG_MEM_LIMIT:-768M}"
+
+    # -------------------------------------------------------------------------
+    # Networks — epg-net only.
+    # EPG reaches EPGP, redis-for-epg, and EPBO all by container_name on epg-net.
+    # The epg-net network object is defined in the root docker-compose.yml.
+    # -------------------------------------------------------------------------
+    networks:
+      epg-net:
+        aliases:
+          - epg
+
+    restart: unless-stopped

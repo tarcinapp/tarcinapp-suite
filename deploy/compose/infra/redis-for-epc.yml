@@ -32,7 +32,7 @@
 services:
   redis-for-epc:
     image: redis:7.4-alpine
-    container_name: redis-for-epc
+    container_name: ${APP_SHORTCODE:-tarcinapp}-redis-for-epc
 
     profiles:
       - infra
@@ -78,7 +78,7 @@ services:
         target: /etc/redis/redis.conf
         read_only: true
       - type: bind
-        source: ../storage/redis-for-epc
+        source: ${REDIS_FOR_EPC_DATA_DIR:-../storage/redis-for-epc}
         target: /data
 
     # -------------------------------------------------------------------------
@@ -113,6 +113,8 @@ services:
     # and cause "network not found" errors on a fresh deployment.
     # -------------------------------------------------------------------------
     networks:
-      - persistence-net
+      persistence-net:
+        aliases:
+          - redis-for-epc
 
     restart: unless-stopped

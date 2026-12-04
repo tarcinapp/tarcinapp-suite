@@ -9,6 +9,8 @@
 #   env.d/core/eps.env             — EPS behaviour defaults              (tracked)
 #   env.d/core/epc.env             — EPC behaviour defaults              (tracked)
 #   env.d/core/epbo.env            — EPBO behaviour defaults             (tracked)
+#   env.d/core/epgp.env            — EPGP behaviour defaults             (tracked)
+#   env.d/core/epg.env             — EPG behaviour defaults              (tracked)
 #   sizing/4x16/infra.env          — infra CPU/memory limits             (tracked)
 #   sizing/4x16/core.env           — core CPU/memory limits              (tracked)
 #
@@ -25,10 +27,12 @@
 #   infra              — infra services only (redis-for-epg, redis-for-epc, mongodb)
 #   redis              — both Redis instances only
 #   mongo              — MongoDB only
-#   core               — all core application services (EPS, EPC, EPBO); combine with infra
+#   core               — all core application services (EPS, EPC, EPBO, EPGP, EPG); combine with infra
 #   eps                — EPS only; must be combined with infra or mongo
 #   epc                — EPC only; must be combined with infra
 #   epbo               — EPBO only; must be combined with infra
+#   epgp               — EPGP only; must be combined with infra (redis-for-epg)
+#   epg                — EPG only; must be combined with infra and epgp
 #   full               — everything (infra + core)
 #
 # Sizing env-files (optional, override resource limits):
@@ -42,10 +46,12 @@ include:
   - path: infra/redis-for-epc.yml
   - path: infra/mongo-standalone.yml
 
-  # Core application services — start order: eps → epc → epbo.
+  # Core application services — start order: eps → epc → epbo → epgp → epg.
   - path: core/eps.yml
   - path: core/epc.yml
   - path: core/epbo.yml
+  - path: core/epgp.yml
+  - path: core/epg.yml
 
 networks:
   # -------------------------------------------------------------------------
@@ -54,9 +60,12 @@ networks:
   # Included files must NOT redeclare this as external: true.
   # Truly separate Compose projects that need to share this network should
   # declare it as:  networks: { epg-net: { external: true } }
+  #
+  # name is parameterised so multiple stacks (each with a distinct
+  # APP_SHORTCODE) can run on the same Docker host without colliding.
   # -------------------------------------------------------------------------
   epg-net:
-    name: epg-net
+    name: ${APP_SHORTCODE:-tarcinapp}-epg-net
     driver: bridge
 
   # -------------------------------------------------------------------------
@@ -66,5 +75,5 @@ networks:
   # Same external: true rule applies to separate downstream project files.
   # -------------------------------------------------------------------------
   persistence-net:
-    name: persistence-net
+    name: ${APP_SHORTCODE:-tarcinapp}-persistence-net
     driver: bridge

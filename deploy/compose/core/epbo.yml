@@ -27,7 +27,7 @@
 services:
   epbo:
     image: ${EPBO_IMAGE:-entity-persistence-base-orchestrator}:${EPBO_IMAGE_TAG:-latest}
-    container_name: epbo
+    container_name: ${APP_SHORTCODE:-tarcinapp}-epbo
 
     profiles:
       - core
@@ -100,7 +100,11 @@ services:
     # Both network objects are defined in the root docker-compose.yml.
     # -------------------------------------------------------------------------
     networks:
-      - persistence-net
-      - epg-net
+      persistence-net:
+        aliases:
+          - epbo
+      epg-net:
+        aliases:
+          - epbo
 
     restart: unless-stopped

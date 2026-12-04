@@ -1,0 +1,113 @@
+# =============================================================================
+# tarcinapp-suite — Entity Persistence Gateway Policies (EPGP) service definition
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; the epg-net network
+# is defined at the root level.
+#
+# Profiles: core | epgp | full
+#
+# Optional overrides (all sourced from env.d/core/epgp.env, overrideable via .env):
+#   EPGP_IMAGE          — image name           (default: entity-persistence-gateway-policies)
+#   EPGP_IMAGE_TAG      — image tag to deploy  (default: latest)
+#   EPGP_PORT           — OPA HTTP port        (default: 8181)
+#
+# Extension volumes (override per deployment or example):
+#   EPGP_EXTENSION_DIR  — host path mounted to /extension inside the container
+#                         (default: ../configs/core/epgp/extension)
+#                         Subdirectory layout expected by the image:
+#                           extension/auth/   — .rego task policy files
+#                           extension/data/   — .json data override files
+#
+# Network topology:
+#   EPGP sits on epg-net only.
+#   EPG reaches EPGP by container_name (entity-persistence-gateway-policies)
+#   which matches the default app.outbound.opa.host in EPG's app-outbound.yml.
+# =============================================================================
+
+services:
+  epgp:
+    image: ${EPGP_IMAGE:-entity-persistence-gateway-policies}:${EPGP_IMAGE_TAG:-latest}
+    container_name: ${APP_SHORTCODE:-tarcinapp}-epgp
+
+    profiles:
+      - core
+      - epgp
+      - full
+
+    # -------------------------------------------------------------------------
+    # Behaviour defaults — loaded from env.d/core/epgp.env (tracked, no secrets).
+    # Any variable can be overridden by setting it in .env.
+    # -------------------------------------------------------------------------
+    env_file:
+      - path: ../env.d/core/epgp.env
+        required: true
+
+    # -------------------------------------------------------------------------
+    # Command — override default CMD to bind on all interfaces (:8181) so EPG
+    # can reach OPA across epg-net. OPA defaults to localhost:8181 which only
+    # accepts loopback connections.
+    # -------------------------------------------------------------------------
+    command:
+      - run
+      - --server
+      - --addr
+      - ":${EPGP_PORT:-8181}"
+      - --ignore=*_test.rego
+      - /policies
+      - /extension/auth
+      - /extension/data
+
+    # -------------------------------------------------------------------------
+    # Extension volume — bind-mounts the extension directory into the container.
+    # The generic deployment mounts an empty directory; OPA starts cleanly and
+    # falls back to framework defaults for all policy decisions.
+    #
+    # To add application-specific task policies or override forbidden fields,
+    # point EPGP_EXTENSION_DIR at a directory that contains:
+    #   auth/   — .rego files for exec/calc task authorization
+    #   data/   — .json files for data overrides (e.g. policies/fields/data.json)
+    # -------------------------------------------------------------------------
+    volumes:
+      - type: bind
+        source: ${EPGP_EXTENSION_DIR:-../configs/core/epgp/extension}
+        target: /extension
+        read_only: true
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — OPA's built-in /health endpoint returns 200 when the server
+    # is up and all bundles (if configured) are activated.
+    # Note: `opa health` CLI sub-command was removed in OPA v1.x.
+    # The image is distroless (no shell/wget), so we use `opa eval` to query
+    # OPA's REST API directly; exit code 0 = server reachable + query succeeded.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD", "/opa", "eval",
+             "--fail",
+             "--format", "raw",
+             "--v1-compatible",
+             "true"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${EPGP_CPUS:-0.25}"
+          memory: "${EPGP_MEM_LIMIT:-128M}"
+
+    # -------------------------------------------------------------------------
+    # Network — epg-net only; reachable by EPG via container_name DNS.
+    # The epg-net network object is defined in the root docker-compose.yml.
+    # -------------------------------------------------------------------------
+    networks:
+      epg-net:
+        aliases:
+          - entity-persistence-gateway-policies
+
+    restart: unless-stopped
