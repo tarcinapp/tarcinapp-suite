@@ -72,9 +72,6 @@ services:
       APP_OUTBOUND_REDIS_DATABASE: "0"
       APP_OUTBOUND_REDIS_PASSWORD: "${REDIS_FOR_EPG_PASSWORD}"
 
-      # Inbound — CORS allowed origins (comma-separated list)
-      APP_INBOUND_CORS_ALLOWEDORIGINS: "${EPG_CORS_ALLOWED_ORIGINS:-http://localhost:8080}"
-
       # Logging
       APP_LOGGING_TARCINAPP: "${EPG_LOG_LEVEL:-INFO}"
 
