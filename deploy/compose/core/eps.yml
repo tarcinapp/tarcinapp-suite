@@ -7,30 +7,19 @@
 #
 # Profiles: core | eps | full
 #
-# Required environment variables (set in .env or passed via --env-file):
-#   MONGODB_ROOT_USERNAME  — used to build MONGODB_URL
-#   MONGODB_ROOT_PASSWORD  — used to build MONGODB_URL
-#   MONGODB_HOST           — MongoDB container DNS name  (default: mongodb)
-#   MONGODB_PORT           — MongoDB port                (default: 27017)
-#   MONGODB_DB             — target database name        (default: eps)
-#
-# Optional overrides (all sourced from env.d/core/eps.env, overrideable via .env):
-#   EPS_IMAGE                           — image name (default: entity-persistence-service)
-#   EPS_IMAGE_TAG                       — image tag to deploy         (default: latest)
-#   EPS_NODE_ENV                        — Node.js environment         (default: production)
-#   EPS_PORT                            — internal container port     (default: 3000)
-#   EPS_HOST_PORT                       — host port binding           (default: empty = no exposure)
-#   EPS_LOG_LEVEL                       — log verbosity               (default: info)
-#   EPS_LOG_FORMAT                      — log format                  (default: json)
-#   EPS_LOG_SERVICE                     — service name in log output  (default: entity-persistence-service)
-#   EPS_RESPONSE_LIMIT_ENTITY           — max entity results per page  (default: 100)
-#   EPS_RESPONSE_LIMIT_LIST             — max list results per page    (default: 100)
-#   EPS_RESPONSE_LIMIT_LIST_ENTITY_REL  — max relation results         (default: 100)
-#   EPS_RESPONSE_LIMIT_ENTITY_REACTION  — max entity reaction results  (default: 100)
-#   EPS_RESPONSE_LIMIT_LIST_REACTION    — max list reaction results    (default: 100)
-#
-# NOTE: AUTOAPPROVE_* and VISIBILITY_* are EPBO concerns — EPS does not read them.
-#       They will be wired in eps.yml once EPBO is added to the stack.
+# Required variables — must be supplied via --env-file or .env:
+#   MONGODB_ROOT_USERNAME  — used to assemble MONGODB_URL       (from .env)
+#   MONGODB_ROOT_PASSWORD  — used to assemble MONGODB_URL       (from .env)
+#   MONGODB_HOST           — MongoDB container DNS name          (from env.d/infra/mongodb.env)
+#   MONGODB_PORT           — MongoDB port                        (from env.d/infra/mongodb.env)
+#   MONGODB_DB             — target database name                (from env.d/infra/mongodb.env)
+#   EPS_NODE_ENV           — Node.js environment                 (from env.d/core/eps.env)
+#   EPS_PORT               — internal container port             (from env.d/core/eps.env)
+#   EPS_LOG_LEVEL          — log verbosity                       (from env.d/core/eps.env)
+#   EPS_LOG_FORMAT         — log format                          (from env.d/core/eps.env)
+#   EPS_LOG_SERVICE        — service name in log output          (from env.d/core/eps.env)
+#   EPS_RESPONSE_LIMIT_*   — max records per page (5 vars)       (from env.d/core/eps.env)
+#   APP_SHORTCODE          — application shortcode               (from .env)
 # =============================================================================
 
 services:
@@ -44,37 +33,35 @@ services:
       - full
 
     # -------------------------------------------------------------------------
-    # Behaviour defaults — loaded from env.d/core/eps.env (tracked, no secrets).
-    # Any variable can be overridden by setting it in .env, which is loaded last.
-    # -------------------------------------------------------------------------
-    env_file:
-      - path: ../env.d/core/eps.env
-        required: true
-
-    # -------------------------------------------------------------------------
-    # Environment — secrets and assembled values that cannot live in a tracked
-    # file.  MONGODB_URL is built here via Compose interpolation so the full
-    # resolved URI is injected into the container as a single string.
+    # Compose-interpolated environment — all values come from env.d/ files
+    # passed on the CLI via --env-file.  No :-fallbacks for variables that have
+    # env.d counterparts; a missing value fails loudly at parse time.
+    #
+    # MONGODB_URL is assembled here because it must combine non-secret
+    # coordinates (MONGODB_HOST/PORT/DB from env.d/) with credentials
+    # (MONGODB_ROOT_USERNAME/PASSWORD from .env) into a single URI string.
     # -------------------------------------------------------------------------
     environment:
-      NODE_ENV: "${EPS_NODE_ENV:-production}"
-      LOG_FORMAT: "${EPS_LOG_FORMAT:-json}"
+      NODE_ENV: "${EPS_NODE_ENV}"
+      LOG_FORMAT: "${EPS_LOG_FORMAT}"
       LOG_TIMESTAMP: "true"
-      LOG_SERVICE: "${EPS_LOG_SERVICE:-entity-persistence-service}"
+      LOG_SERVICE: "${EPS_LOG_SERVICE}"
       HOST: "0.0.0.0"
 
-      # MongoDB connection — assembled from infra variables in .env so the
-      # resolved URI includes credentials and the replica set name.
-      MONGODB_URL: "mongodb://${MONGODB_ROOT_USERNAME}:${MONGODB_ROOT_PASSWORD}@${MONGODB_HOST:-mongodb}:${MONGODB_PORT:-27017}/${MONGODB_DB:-eps}?authSource=admin&replicaSet=rs0"
+      # MongoDB connection — assembled from infra variables so the full resolved
+      # URI (including credentials) is injected as a single string.
+      MONGODB_URL: "mongodb://${MONGODB_ROOT_USERNAME}:${MONGODB_ROOT_PASSWORD}@${MONGODB_HOST}:${MONGODB_PORT}/${MONGODB_DB}?authSource=admin&replicaSet=rs0"
 
-      # Behaviour vars — forwarded from EPS_* loaded via env_file above.
-      PORT: "${EPS_PORT:-3000}"
-      LOG_LEVEL: "${EPS_LOG_LEVEL:-info}"
-      RESPONSE_LIMIT_ENTITY: "${EPS_RESPONSE_LIMIT_ENTITY:-100}"
-      RESPONSE_LIMIT_LIST: "${EPS_RESPONSE_LIMIT_LIST:-100}"
-      RESPONSE_LIMIT_LIST_ENTITY_REL: "${EPS_RESPONSE_LIMIT_LIST_ENTITY_REL:-100}"
-      RESPONSE_LIMIT_ENTITY_REACTION: "${EPS_RESPONSE_LIMIT_ENTITY_REACTION:-100}"
-      RESPONSE_LIMIT_LIST_REACTION: "${EPS_RESPONSE_LIMIT_LIST_REACTION:-100}"
+      # Port and log level
+      PORT: "${EPS_PORT}"
+      LOG_LEVEL: "${EPS_LOG_LEVEL}"
+
+      # Response limits
+      RESPONSE_LIMIT_ENTITY: "${EPS_RESPONSE_LIMIT_ENTITY}"
+      RESPONSE_LIMIT_LIST: "${EPS_RESPONSE_LIMIT_LIST}"
+      RESPONSE_LIMIT_LIST_ENTITY_REL: "${EPS_RESPONSE_LIMIT_LIST_ENTITY_REL}"
+      RESPONSE_LIMIT_ENTITY_REACTION: "${EPS_RESPONSE_LIMIT_ENTITY_REACTION}"
+      RESPONSE_LIMIT_LIST_REACTION: "${EPS_RESPONSE_LIMIT_LIST_REACTION}"
 
     # -------------------------------------------------------------------------
     # Startup ordering — wait until MongoDB is healthy (replica set initialised)
@@ -91,7 +78,7 @@ services:
     # -------------------------------------------------------------------------
     healthcheck:
       test: ["CMD", "node", "-e",
-        "require('http').get('http://localhost:${EPS_PORT:-3000}/', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+        "require('http').get('http://localhost:${EPS_PORT}/', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
       interval: 15s
       timeout: 10s
       retries: 5

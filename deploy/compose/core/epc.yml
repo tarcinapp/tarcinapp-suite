@@ -7,25 +7,37 @@
 #
 # Profiles: core | epc | full
 #
-# Required environment variables (set in .env or passed via --env-file):
-#   REDIS_FOR_EPC_PASSWORD   — Redis authentication password for redis-for-epc
+# Required variables — must be supplied via --env-file or .env:
+#   REDIS_FOR_EPC_PASSWORD       — Redis authentication password       (from .env)
+#   REDIS_FOR_EPC_HOST           — Redis container DNS name            (from env.d/infra/redis-for-epc.env)
+#   REDIS_FOR_EPC_PORT           — Redis port                          (from env.d/infra/redis-for-epc.env)
+#   EPC_PORT                     — container HTTP port                  (from env.d/core/epc.env)
+#   EPC_BACKEND_BASE_URL         — EPS base URL                        (from env.d/core/epc.env)
+#   EPC_LOCK_WAIT_TIME           — lock wait timeout ms                (from env.d/core/epc.env)
+#   EPC_LOCK_LEASE_TIME          — lock lease TTL ms                   (from env.d/core/epc.env)
+#   EPC_CACHE_ENABLED            — enable GET caching                  (from env.d/core/epc.env)
+#   EPC_CACHE_DEFAULT_TTL        — global cache TTL ms                 (from env.d/core/epc.env)
+#   EPC_VISITOR_CACHE_ENABLED    — enable Phase 3 cache                (from env.d/core/epc.env)
+#   EPC_VISITOR_CACHE_EVICT_ON_WRITE — flush on write                 (from env.d/core/epc.env)
+#   EPC_VISITOR_CACHE_DEFAULT_TTL — collection cache TTL ms           (from env.d/core/epc.env)
+#   EPC_CONFIG_CACHE_TTL_SECONDS — /system-info TTL s                 (from env.d/core/epc.env)
+#   EPC_LOG_LEVEL                — log verbosity                       (from env.d/core/epc.env)
+#   APP_SHORTCODE                — application shortcode               (from .env)
 #
-# Optional overrides (all sourced from env.d/core/epc.env, overrideable via .env):
-#   EPC_IMAGE                       — image name          (default: entity-persistence-cache)
-#   EPC_IMAGE_TAG                   — image tag to deploy  (default: latest)
-#   EPC_PORT                        — container HTTP port  (default: 3001)
-#   EPC_HOST_PORT                   — host port binding    (default: empty = no exposure)
-#   EPC_BACKEND_BASE_URL            — EPS base URL         (default: http://eps:3000)
-#   EPC_APP_SHORTCODE               — fallback app shortcode (default: tarcinapp)
-#   EPC_LOCK_WAIT_TIME              — lock wait timeout ms  (default: 3000)
-#   EPC_LOCK_LEASE_TIME             — lock lease TTL ms     (default: 30000)
-#   EPC_CACHE_ENABLED               — enable GET caching    (default: true)
-#   EPC_CACHE_DEFAULT_TTL           — global cache TTL ms   (default: 60000)
-#   EPC_VISITOR_CACHE_ENABLED       — enable Phase 3 cache  (default: false)
-#   EPC_VISITOR_CACHE_EVICT_ON_WRITE — flush on write       (default: false)
-#   EPC_VISITOR_CACHE_DEFAULT_TTL   — collection cache TTL  (default: 30000)
-#   EPC_CONFIG_CACHE_TTL_SECONDS    — /system-info TTL s    (default: 10)
-#   EPC_LOG_LEVEL                   — log verbosity         (default: INFO)
+# Quarkus env-var mapping (dots → underscores, uppercase):
+#   QUARKUS_HTTP_PORT                             → quarkus.http.port
+#   BACKEND_BASE_URL                              → backend.base-url
+#   EPC_LOCK_WAIT_TIME                            → epc.lock.wait-time
+#   EPC_LOCK_LEASE_TIME                           → epc.lock.lease-time
+#   EPC_CACHE_ENABLED                             → epc.cache.enabled
+#   EPC_CACHE_DEFAULT_TTL                         → epc.cache.default-ttl
+#   EPC_VISITOR_CACHE_ENABLED                     → epc.visitor-cache.enabled
+#   EPC_VISITOR_CACHE_EVICT_ON_WRITE              → epc.visitor-cache.evict-on-write
+#   EPC_VISITOR_CACHE_DEFAULT_TTL                 → epc.visitor-cache.default-ttl
+#   EPC_CONFIG_CACHE_TTL_SECONDS                  → epc.config-cache.ttl-seconds
+#   EPC_REDIS_URL                                 → epc.redis.url  (Redisson — locks)
+#   QUARKUS_REDIS_HOSTS                           → quarkus.redis.hosts (Quarkus Redis — cache)
+#   QUARKUS_LOG_LEVEL                             → quarkus.log.level
 #
 # Network topology:
 #   EPC sits on both networks:
@@ -44,63 +56,53 @@ services:
       - full
 
     # -------------------------------------------------------------------------
-    # Behaviour defaults — loaded from env.d/core/epc.env (tracked, no secrets).
-    # Any variable can be overridden by setting it in .env, which is loaded last.
-    # -------------------------------------------------------------------------
-    env_file:
-      - path: ../env.d/core/epc.env
-        required: true
-
-    # -------------------------------------------------------------------------
-    # Environment — assembled values and secrets that cannot live in a tracked
-    # file.  Redis URLs are built here so the password (from .env) is included
-    # in the resolved URI injected into the container.
+    # Compose-interpolated environment — all values come from env.d/ files
+    # passed on the CLI via --env-file.  No :-fallbacks for variables that have
+    # env.d counterparts; a missing value fails loudly at parse time.
+    #
+    # Redis URLs are assembled here so the password (from .env) is embedded
+    # in the resolved URI and never appears in tracked files.
     # -------------------------------------------------------------------------
     environment:
-      # Quarkus HTTP
-      QUARKUS_HTTP_PORT: "${EPC_PORT:-3001}"
+      # Quarkus HTTP port
+      QUARKUS_HTTP_PORT: "${EPC_PORT}"
 
       # Backend target — EPS reachable by container_name within persistence-net
-      BACKEND_BASE_URL: "${EPC_BACKEND_BASE_URL:-http://eps:3000}"
+      BACKEND_BASE_URL: "${EPC_BACKEND_BASE_URL}"
 
-      # Application shortcode — sourced from the global APP_SHORTCODE in .env
-      # so all services that consume it stay in sync.
-      EPC_APP_SHORTCODE: "${APP_SHORTCODE:-tarcinapp}"
+      # Application shortcode — sourced from .env so all services stay in sync
+      EPC_APP_SHORTCODE: "${APP_SHORTCODE}"
 
-      # Distributed locking
-      EPC_LOCK_WAIT_TIME: "${EPC_LOCK_WAIT_TIME:-3000}"
-      EPC_LOCK_LEASE_TIME: "${EPC_LOCK_LEASE_TIME:-30000}"
+      # Distributed locking (epc.lock.wait-time / epc.lock.lease-time)
+      EPC_LOCK_WAIT_TIME: "${EPC_LOCK_WAIT_TIME}"
+      EPC_LOCK_LEASE_TIME: "${EPC_LOCK_LEASE_TIME}"
 
-      # FindById cache (Phase 2)
-      EPC_CACHE_ENABLED: "${EPC_CACHE_ENABLED:-true}"
-      EPC_CACHE_DEFAULT_TTL: "${EPC_CACHE_DEFAULT_TTL:-60000}"
+      # FindById cache (epc.cache.enabled / epc.cache.default-ttl)
+      EPC_CACHE_ENABLED: "${EPC_CACHE_ENABLED}"
+      EPC_CACHE_DEFAULT_TTL: "${EPC_CACHE_DEFAULT_TTL}"
 
-      # Visitor collection cache (Phase 3)
-      EPC_VISITOR_CACHE_ENABLED: "${EPC_VISITOR_CACHE_ENABLED:-false}"
-      EPC_VISITOR_CACHE_EVICT_ON_WRITE: "${EPC_VISITOR_CACHE_EVICT_ON_WRITE:-false}"
-      EPC_VISITOR_CACHE_DEFAULT_TTL: "${EPC_VISITOR_CACHE_DEFAULT_TTL:-30000}"
+      # Visitor collection cache
+      EPC_VISITOR_CACHE_ENABLED: "${EPC_VISITOR_CACHE_ENABLED}"
+      EPC_VISITOR_CACHE_EVICT_ON_WRITE: "${EPC_VISITOR_CACHE_EVICT_ON_WRITE}"
+      EPC_VISITOR_CACHE_DEFAULT_TTL: "${EPC_VISITOR_CACHE_DEFAULT_TTL}"
 
-      # Config cache (Caffeine in-process)
-      EPC_CONFIG_CACHE_TTL_SECONDS: "${EPC_CONFIG_CACHE_TTL_SECONDS:-10}"
+      # Config cache (epc.config-cache.ttl-seconds)
+      EPC_CONFIG_CACHE_TTL_SECONDS: "${EPC_CONFIG_CACHE_TTL_SECONDS}"
 
-      # Logging — sets epc.log.level which controls both the root logger and
-      # the com.tarcinapp category level (see application.properties).
-      EPC_LOG_LEVEL: "${EPC_LOG_LEVEL:-INFO}"
+      # Logging (quarkus.log.level)
+      QUARKUS_LOG_LEVEL: "${EPC_LOG_LEVEL}"
 
-      # Redis — both quarkus-redis-client and Redisson point to redis-for-epc.
-      # The password is injected here so credentials never appear in tracked files.
-      # Use rediss:// and append :password if TLS is required.
-      QUARKUS_REDIS_HOSTS: "redis://:${REDIS_FOR_EPC_PASSWORD}@redis-for-epc:${REDIS_FOR_EPC_PORT:-6379}"
-      EPC_REDIS_URL: "redis://:${REDIS_FOR_EPC_PASSWORD}@redis-for-epc:${REDIS_FOR_EPC_PORT:-6379}"
+      # Redis — Quarkus Redis client (cache reads/writes)
+      QUARKUS_REDIS_HOSTS: "redis://:${REDIS_FOR_EPC_PASSWORD}@${REDIS_FOR_EPC_HOST}:${REDIS_FOR_EPC_PORT}"
 
-      # OpenTelemetry — disabled by default; override OTEL_EXPORTER_OTLP_ENDPOINT
-      # in .env to point at a collector and set QUARKUS_OTEL_SDK_DISABLED=false.
+      # Redis — Redisson client (distributed locks, epc.redis.url)
+      EPC_REDIS_URL: "redis://:${REDIS_FOR_EPC_PASSWORD}@${REDIS_FOR_EPC_HOST}:${REDIS_FOR_EPC_PORT}"
+
+      # OpenTelemetry — disabled by default
       QUARKUS_OTEL_SDK_DISABLED: "true"
 
     # -------------------------------------------------------------------------
-    # Startup ordering — wait until both EPS and redis-for-epc are healthy
-    # before starting EPC.  BackendStartupCheck will probe EPS on first request
-    # but the healthcheck dependency prevents premature route registration.
+    # Startup ordering — wait until both EPS and redis-for-epc are healthy.
     # -------------------------------------------------------------------------
     depends_on:
       eps:
@@ -110,12 +112,10 @@ services:
 
     # -------------------------------------------------------------------------
     # Healthcheck — poll the EPC /ping passthrough endpoint (proxied to EPS).
-    # A 200 response means the Quarkus HTTP server is up, Camel routes are
-    # registered, and the backend connection is established.
     # -------------------------------------------------------------------------
     healthcheck:
       test: ["CMD-SHELL",
-        "wget -qO- http://localhost:${EPC_PORT:-3001}/ping > /dev/null 2>&1 && exit 0 || exit 1"]
+        "wget -qO- http://localhost:${EPC_PORT}/ping > /dev/null 2>&1 && exit 0 || exit 1"]
       interval: 15s
       timeout: 10s
       retries: 5
@@ -134,8 +134,6 @@ services:
     # Networks:
     #   persistence-net — reaches EPS (backend) and redis-for-epc by DNS name
     #   epg-net         — reachable by EPG/EPBO which proxy requests to EPC
-    #
-    # Both network objects are defined in the root docker-compose.yml.
     # -------------------------------------------------------------------------
     networks:
       persistence-net:

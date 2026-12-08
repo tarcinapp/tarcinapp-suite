@@ -40,14 +40,6 @@ services:
       - full
 
     # -------------------------------------------------------------------------
-    # Non-secret defaults — host and port loaded from env.d (tracked).
-    # The password (REDIS_FOR_EPC_PASSWORD) must be set in .env.
-    # -------------------------------------------------------------------------
-    env_file:
-      - path: ../env.d/infra/redis-for-epc.env
-        required: true
-
-    # -------------------------------------------------------------------------
     # Startup command — loads the config file first, then overlays dynamic
     # settings that must not be stored as plain text in redis.conf.
     # -------------------------------------------------------------------------

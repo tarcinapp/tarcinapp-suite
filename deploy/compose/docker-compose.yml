@@ -1,25 +1,32 @@
 # =============================================================================
 # tarcinapp-suite — Compose root entrypoint
 #
-# Env-file layout:
-#   .env                           — secrets + image tags (copy from .env.example, never commit)
-#   env.d/infra/redis-for-epg.env  — redis-for-epg non-secret defaults  (tracked)
-#   env.d/infra/redis-for-epc.env  — redis-for-epc non-secret defaults  (tracked)
-#   env.d/infra/mongodb.env        — mongodb non-secret defaults         (tracked)
-#   env.d/core/eps.env             — EPS behaviour defaults              (tracked)
-#   env.d/core/epc.env             — EPC behaviour defaults              (tracked)
-#   env.d/core/epbo.env            — EPBO behaviour defaults             (tracked)
-#   env.d/core/epgp.env            — EPGP behaviour defaults             (tracked)
-#   env.d/core/epg.env             — EPG behaviour defaults              (tracked)
-#   sizing/4x16/infra.env          — infra CPU/memory limits             (tracked)
-#   sizing/4x16/core.env           — core CPU/memory limits              (tracked)
+# Env-file layout and loading order (later files win on conflicts):
 #
-# Usage:
+#   env.d/infra/*.env  — infra service coordinates (host, port)        (tracked)
+#   env.d/core/*.env   — core service behaviour defaults                (tracked)
+#   sizing/*/*.env     — CPU/memory resource limits                     (tracked)
+#   .env               — secrets + image tags + per-deployment overrides (NEVER commit)
+#
+# ALL env.d/ files must be passed on the CLI via --env-file so that their
+# variables participate in Compose ${} interpolation.  They are NOT loaded
+# automatically.
+#
+# Usage (from the deploy/compose/ directory):
 #   docker compose \
-#     -f deploy/compose/docker-compose.yml \
-#     --env-file deploy/compose/.env \
-#     --env-file deploy/compose/sizing/4x16/infra.env \
-#     --env-file deploy/compose/sizing/4x16/core.env \
+#     -f docker-compose.yml \
+#     -f docker-compose.override.yml \
+#     --env-file env.d/infra/mongodb.env \
+#     --env-file env.d/infra/redis-for-epg.env \
+#     --env-file env.d/infra/redis-for-epc.env \
+#     --env-file env.d/core/eps.env \
+#     --env-file env.d/core/epc.env \
+#     --env-file env.d/core/epbo.env \
+#     --env-file env.d/core/epgp.env \
+#     --env-file env.d/core/epg.env \
+#     --env-file sizing/4x16/infra.env \
+#     --env-file sizing/4x16/core.env \
+#     --env-file .env \
 #     --profile full \
 #     up -d
 #

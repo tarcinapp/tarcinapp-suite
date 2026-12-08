@@ -7,10 +7,9 @@
 #
 # Profiles: core | epgp | full
 #
-# Optional overrides (all sourced from env.d/core/epgp.env, overrideable via .env):
-#   EPGP_IMAGE          — image name           (default: entity-persistence-gateway-policies)
-#   EPGP_IMAGE_TAG      — image tag to deploy  (default: latest)
-#   EPGP_PORT           — OPA HTTP port        (default: 8181)
+# Required variables — must be supplied via --env-file or .env:
+#   EPGP_PORT           — OPA HTTP port        (from env.d/core/epgp.env)
+#   APP_SHORTCODE       — application shortcode (from .env)
 #
 # Extension volumes (override per deployment or example):
 #   EPGP_EXTENSION_DIR  — host path mounted to /extension inside the container
@@ -21,8 +20,7 @@
 #
 # Network topology:
 #   EPGP sits on epg-net only.
-#   EPG reaches EPGP by container_name (entity-persistence-gateway-policies)
-#   which matches the default app.outbound.opa.host in EPG's app-outbound.yml.
+#   EPG reaches EPGP by container_name (entity-persistence-gateway-policies).
 # =============================================================================
 
 services:
@@ -36,23 +34,15 @@ services:
       - full
 
     # -------------------------------------------------------------------------
-    # Behaviour defaults — loaded from env.d/core/epgp.env (tracked, no secrets).
-    # Any variable can be overridden by setting it in .env.
-    # -------------------------------------------------------------------------
-    env_file:
-      - path: ../env.d/core/epgp.env
-        required: true
-
-    # -------------------------------------------------------------------------
-    # Command — override default CMD to bind on all interfaces (:8181) so EPG
-    # can reach OPA across epg-net. OPA defaults to localhost:8181 which only
-    # accepts loopback connections.
+    # Command — override default CMD to bind on all interfaces (:EPGP_PORT) so
+    # EPG can reach OPA across epg-net.  EPGP_PORT comes from env.d/core/epgp.env
+    # via --env-file on the CLI (Compose interpolation context).
     # -------------------------------------------------------------------------
     command:
       - run
       - --server
       - --addr
-      - ":${EPGP_PORT:-8181}"
+      - ":${EPGP_PORT}"
       - --ignore=*_test.rego
       - /policies
       - /extension/auth
@@ -60,13 +50,6 @@ services:
 
     # -------------------------------------------------------------------------
     # Extension volume — bind-mounts the extension directory into the container.
-    # The generic deployment mounts an empty directory; OPA starts cleanly and
-    # falls back to framework defaults for all policy decisions.
-    #
-    # To add application-specific task policies or override forbidden fields,
-    # point EPGP_EXTENSION_DIR at a directory that contains:
-    #   auth/   — .rego files for exec/calc task authorization
-    #   data/   — .json files for data overrides (e.g. policies/fields/data.json)
     # -------------------------------------------------------------------------
     volumes:
       - type: bind
@@ -75,9 +58,7 @@ services:
         read_only: true
 
     # -------------------------------------------------------------------------
-    # Healthcheck — OPA's built-in /health endpoint returns 200 when the server
-    # is up and all bundles (if configured) are activated.
-    # Note: `opa health` CLI sub-command was removed in OPA v1.x.
+    # Healthcheck — OPA's built-in /health endpoint.
     # The image is distroless (no shell/wget), so we use `opa eval` to query
     # OPA's REST API directly; exit code 0 = server reachable + query succeeded.
     # -------------------------------------------------------------------------
@@ -103,7 +84,6 @@ services:
 
     # -------------------------------------------------------------------------
     # Network — epg-net only; reachable by EPG via container_name DNS.
-    # The epg-net network object is defined in the root docker-compose.yml.
     # -------------------------------------------------------------------------
     networks:
       epg-net:

@@ -7,16 +7,23 @@
 #
 # Profiles: core | epbo | full
 #
-# Optional overrides (all sourced from env.d/core/epbo.env, overrideable via .env):
-#   EPBO_IMAGE                          — image name          (default: entity-persistence-base-orchestrator)
-#   EPBO_IMAGE_TAG                      — image tag to deploy  (default: latest)
-#   EPBO_PORT                           — container HTTP port  (default: 3002)
-#   EPBO_BACKEND_BASE_URL               — EPC base URL         (default: http://epc:3001)
-#   EPBO_LOG_LEVEL                      — log verbosity        (default: INFO)
-#   ENTITY_DEFAULT_KIND                 — default entity _kind (default: book)
-#   ENTITY_DEFAULT_VISIBILITY           — default _visibility  (default: public)
-#   ENTITY_AUTO_APPROVE_FOR_BOOK        — auto-approve "book"  (default: true)
-#   (and any other {TYPE}_{CONCERN}[_FOR_{KIND}] normalization vars)
+# Required variables — must be supplied via --env-file or .env:
+#   EPBO_PORT              — container HTTP port     (from env.d/core/epbo.env)
+#   EPBO_BACKEND_BASE_URL  — EPC base URL             (from env.d/core/epbo.env)
+#   EPBO_LOG_LEVEL         — log verbosity            (from env.d/core/epbo.env)
+#   APP_SHORTCODE          — application shortcode    (from .env)
+#
+# Quarkus env-var mapping (dots → underscores, uppercase):
+#   QUARKUS_HTTP_PORT  → quarkus.http.port
+#   BACKEND_BASE_URL   → backend.base-url
+#   EPBO_LOG_LEVEL     → epbo.log.level
+#   QUARKUS_LOG_LEVEL  → quarkus.log.level
+#
+# Normalization variables (read directly by NormalizationConfigService):
+#   ENTITY_DEFAULT_KIND, ENTITY_DEFAULT_VISIBILITY, ENTITY_AUTO_APPROVE
+#   LIST_*, RELATION_*, ENTITY_REACTION_*, LIST_REACTION_*
+#   These are domain-specific — set them in .env or an example's env.d file.
+#   They are NOT set here (suite has no domain defaults).
 #
 # Network topology:
 #   EPBO sits on both networks:
@@ -35,36 +42,25 @@ services:
       - full
 
     # -------------------------------------------------------------------------
-    # Behaviour defaults — loaded from env.d/core/epbo.env (tracked, no secrets).
-    # Any variable can be overridden by setting it in .env, which is loaded last.
-    # -------------------------------------------------------------------------
-    env_file:
-      - path: ../env.d/core/epbo.env
-        required: true
-
-    # -------------------------------------------------------------------------
-    # Environment — assembled values that cannot live in a tracked file, plus
-    # variables requiring Compose interpolation (e.g. APP_SHORTCODE from .env).
+    # Compose-interpolated environment — all values come from env.d/ files
+    # passed on the CLI via --env-file.  No :-fallbacks for variables that have
+    # env.d counterparts; a missing value fails loudly at parse time.
     # -------------------------------------------------------------------------
     environment:
-      # Quarkus HTTP
-      QUARKUS_HTTP_PORT: "${EPBO_PORT:-3002}"
+      # Quarkus HTTP port
+      QUARKUS_HTTP_PORT: "${EPBO_PORT}"
 
       # Backend target — EPC reachable by container_name within persistence-net
-      BACKEND_BASE_URL: "${EPBO_BACKEND_BASE_URL:-http://epc:3001}"
+      BACKEND_BASE_URL: "${EPBO_BACKEND_BASE_URL}"
 
-      # Logging — sets epbo.log.level which controls both the root logger and
-      # the com.tarcinapp category level (see application.properties).
-      EPBO_LOG_LEVEL: "${EPBO_LOG_LEVEL:-INFO}"
+      # Logging
+      QUARKUS_LOG_LEVEL: "${EPBO_LOG_LEVEL}"
 
-      # OpenTelemetry — disabled by default; override OTEL_EXPORTER_OTLP_ENDPOINT
-      # in .env to point at a collector and set QUARKUS_OTEL_SDK_DISABLED=false.
+      # OpenTelemetry — disabled by default
       QUARKUS_OTEL_SDK_DISABLED: "true"
 
     # -------------------------------------------------------------------------
     # Startup ordering — wait until EPC is healthy before starting EPBO.
-    # BackendStartupCheck will probe EPC on first request but the healthcheck
-    # dependency prevents premature route registration.
     # -------------------------------------------------------------------------
     depends_on:
       epc:
@@ -72,12 +68,10 @@ services:
 
     # -------------------------------------------------------------------------
     # Healthcheck — poll the EPBO /ping passthrough endpoint (proxied to EPC).
-    # A 200 response means the Quarkus HTTP server is up, Camel routes are
-    # registered, and the backend connection is established.
     # -------------------------------------------------------------------------
     healthcheck:
       test: ["CMD-SHELL",
-        "wget -qO- http://localhost:${EPBO_PORT:-3002}/ping > /dev/null 2>&1 && exit 0 || exit 1"]
+        "wget -qO- http://localhost:${EPBO_PORT}/ping > /dev/null 2>&1 && exit 0 || exit 1"]
       interval: 15s
       timeout: 10s
       retries: 5
@@ -96,8 +90,6 @@ services:
     # Networks:
     #   persistence-net — reaches EPC (backend) by DNS name
     #   epg-net         — reachable by EPG which proxies requests to EPBO
-    #
-    # Both network objects are defined in the root docker-compose.yml.
     # -------------------------------------------------------------------------
     networks:
       persistence-net:
