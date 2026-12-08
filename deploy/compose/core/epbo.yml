@@ -59,6 +59,34 @@ services:
       # OpenTelemetry — disabled by default
       QUARKUS_OTEL_SDK_DISABLED: "true"
 
+      # -----------------------------------------------------------------------
+      # Normalization variables — not set at the suite level (no defaults here).
+      # Examples override these via their env.d/core/epbo.env passed on the CLI.
+      # Empty fallback (:-) keeps the suite baseline working without them.
+      # EPBO injects these onto every write payload before it reaches EPS.
+      # -----------------------------------------------------------------------
+
+      # Default kinds — injected when _kind is absent from the payload
+      ENTITY_DEFAULT_KIND: "${ENTITY_DEFAULT_KIND:-}"
+      LIST_DEFAULT_KIND: "${LIST_DEFAULT_KIND:-}"
+      RELATION_DEFAULT_KIND: "${RELATION_DEFAULT_KIND:-}"
+      ENTITY_REACTION_DEFAULT_KIND: "${ENTITY_REACTION_DEFAULT_KIND:-}"
+      LIST_REACTION_DEFAULT_KIND: "${LIST_REACTION_DEFAULT_KIND:-}"
+
+      # Default visibility — injected when _visibility is absent
+      ENTITY_DEFAULT_VISIBILITY: "${ENTITY_DEFAULT_VISIBILITY:-}"
+      LIST_DEFAULT_VISIBILITY: "${LIST_DEFAULT_VISIBILITY:-}"
+      RELATION_DEFAULT_VISIBILITY: "${RELATION_DEFAULT_VISIBILITY:-}"
+      ENTITY_REACTION_DEFAULT_VISIBILITY: "${ENTITY_REACTION_DEFAULT_VISIBILITY:-}"
+      LIST_REACTION_DEFAULT_VISIBILITY: "${LIST_REACTION_DEFAULT_VISIBILITY:-}"
+
+      # Auto-approve — inject _validFromDateTime=now() when absent
+      ENTITY_AUTO_APPROVE: "${ENTITY_AUTO_APPROVE:-}"
+      LIST_AUTO_APPROVE: "${LIST_AUTO_APPROVE:-}"
+      RELATION_AUTO_APPROVE: "${RELATION_AUTO_APPROVE:-}"
+      ENTITY_REACTION_AUTO_APPROVE: "${ENTITY_REACTION_AUTO_APPROVE:-}"
+      LIST_REACTION_AUTO_APPROVE: "${LIST_REACTION_AUTO_APPROVE:-}"
+
     # -------------------------------------------------------------------------
     # Startup ordering — wait until EPC is healthy before starting EPBO.
     # -------------------------------------------------------------------------

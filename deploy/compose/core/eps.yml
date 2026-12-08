@@ -63,6 +63,36 @@ services:
       RESPONSE_LIMIT_ENTITY_REACTION: "${EPS_RESPONSE_LIMIT_ENTITY_REACTION}"
       RESPONSE_LIMIT_LIST_REACTION: "${EPS_RESPONSE_LIMIT_LIST_REACTION}"
 
+      # -----------------------------------------------------------------------
+      # Domain variables — not set at the suite level (no defaults here).
+      # Examples override these via their env.d/core/eps.env passed on the CLI.
+      # Empty fallback (:-) keeps the suite baseline working without them.
+      # -----------------------------------------------------------------------
+
+      # Allowed kinds — EPS rejects records with _kind not in this list
+      ENTITY_KINDS: "${ENTITY_KINDS:-}"
+      LIST_KINDS: "${LIST_KINDS:-}"
+      LIST_ENTITY_REL_KINDS: "${LIST_ENTITY_REL_KINDS:-}"
+      ENTITY_REACTION_KINDS: "${ENTITY_REACTION_KINDS:-}"
+      LIST_REACTION_KINDS: "${LIST_REACTION_KINDS:-}"
+
+      # Uniqueness scopes — LoopBack filter strings; EPC uses these for locking
+      ENTITY_UNIQUENESS: "${ENTITY_UNIQUENESS:-}"
+      LIST_UNIQUENESS: "${LIST_UNIQUENESS:-}"
+      RELATION_UNIQUENESS: "${RELATION_UNIQUENESS:-}"
+      ENTITY_REACTION_UNIQUENESS: "${ENTITY_REACTION_UNIQUENESS:-}"
+      LIST_REACTION_UNIQUENESS: "${LIST_REACTION_UNIQUENESS:-}"
+
+      # Record limits — JSON arrays of limit rules per record type
+      ENTITY_RECORD_LIMITS: "${ENTITY_RECORD_LIMITS:-}"
+      LIST_RECORD_LIMITS: "${LIST_RECORD_LIMITS:-}"
+      RELATION_RECORD_LIMITS: "${RELATION_RECORD_LIMITS:-}"
+      ENTITY_REACTION_RECORD_LIMITS: "${ENTITY_REACTION_RECORD_LIMITS:-}"
+      LIST_REACTION_RECORD_LIMITS: "${LIST_REACTION_RECORD_LIMITS:-}"
+
+      # Note: AUTOAPPROVE_* and VISIBILITY_* are intentionally absent.
+      # EPS does not read them. Normalization is handled exclusively by EPBO.
+
     # -------------------------------------------------------------------------
     # Startup ordering — wait until MongoDB is healthy (replica set initialised)
     # before accepting connections, as EPS requires the replication API for

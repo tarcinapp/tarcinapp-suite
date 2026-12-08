@@ -1,0 +1,169 @@
+# =============================================================================
+# Books Example — EPG OAS override
+#
+# Filename must match the classpath file it overrides: app-oas.yml
+# Mounted via the /opt/config/ volume; EPG's application.yml imports the
+# entire directory last so this file wins over the classpath default.
+#
+# Gives the books deployment its own API identity and domain controller aliases.
+#
+# Domain model:
+#   entities        → books   (kind: book)
+#   lists           → bookshelves (kind: bookshelf)
+#   relations       → contains   (kind: contains)
+#   entityReactions → likes      (kind: like)
+# =============================================================================
+
+app:
+  name: books-api
+
+  oas:
+    title: "Books API"
+    version: "1.0.0"
+    description: |
+      A simple books catalog API.
+      Manage books, bookshelves, memberships and likes.
+
+    contact:
+      name: "Books Team"
+      email: "books@example.com"
+      url: ""
+
+    servers:
+      - url: "http://localhost:8082"
+        description: "Local Development"
+
+    # -------------------------------------------------------------------------
+    # Controller aliases — domain projection over the generic API surface.
+    # Each alias maps a friendly path segment and kind to the generic routes.
+    # -------------------------------------------------------------------------
+    controllers:
+
+      # -----------------------------------------------------------------------
+      # ENTITIES — books
+      # Fields: _name (required), genre, publishedYear, pageCount, synopsis
+      # No redundant fields: title → _name, addedDate → _createdDateTime
+      # -----------------------------------------------------------------------
+      entities:
+        aliases:
+          - alias: books
+            kind: book
+            description: "Books in the catalog"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_name":         { "type": "string", "minLength": 1 },
+                  "genre":         { "type": "string" },
+                  "publishedYear": { "type": "integer", "minimum": 1000, "maximum": 2100 },
+                  "pageCount":     { "type": "integer", "minimum": 1 },
+                  "synopsis":      { "type": "string" }
+                },
+                "required": ["_name"]
+              }
+
+            through:
+              lists:
+                - alias: bookshelves
+                  kind: bookshelf
+                  description: "Bookshelves containing this book (read-only)"
+
+              reactions:
+                - alias: likes
+                  kind: like
+                  description: "Likes on this book"
+
+      # -----------------------------------------------------------------------
+      # LISTS — bookshelves
+      # Fields: _name (required), description, genre
+      # No redundant fields: public → _visibility (managed field)
+      # -----------------------------------------------------------------------
+      lists:
+        aliases:
+          - alias: bookshelves
+            kind: bookshelf
+            description: "Curated reading lists"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_name":       { "type": "string", "minLength": 1 },
+                  "description": { "type": "string" },
+                  "genre":       { "type": "string" }
+                },
+                "required": ["_name"]
+              }
+
+            through:
+              entities:
+                - alias: books
+                  kind: book
+                  description: "Books on this bookshelf"
+
+              reactions:
+                - alias: likes
+                  kind: like
+                  description: "Likes on this bookshelf"
+
+      # -----------------------------------------------------------------------
+      # RELATIONS — contains
+      # Directed: a bookshelf (list) contains a book (entity).
+      # Fields: order (display position within shelf), note (optional annotation)
+      # No redundant fields: addedDate → _createdDateTime (managed field)
+      # -----------------------------------------------------------------------
+      relations:
+        aliases:
+          - alias: contains
+            kind: contains
+            description: "Membership of a book in a bookshelf"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "order": { "type": "integer", "minimum": 0 },
+                  "note":  { "type": "string" }
+                },
+                "required": ["order"]
+              }
+
+      # -----------------------------------------------------------------------
+      # ENTITY REACTIONS — likes
+      # Schema-lite: only _entityId required (managed field, no custom fields).
+      # -----------------------------------------------------------------------
+      entityReactions:
+        aliases:
+          - alias: likes
+            kind: like
+            description: "Likes on books"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_entityId": { "type": "string" }
+                },
+                "required": ["_entityId"]
+              }
+
+      # -----------------------------------------------------------------------
+      # LIST REACTIONS — likes on bookshelves
+      # -----------------------------------------------------------------------
+      listReactions:
+        aliases:
+          - alias: likes
+            kind: like
+            description: "Likes on bookshelves"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_listId": { "type": "string" }
+                },
+                "required": ["_listId"]
+              }
+
+    tags: []

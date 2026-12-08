@@ -85,10 +85,13 @@ services:
       APP_LOGGING_TARCINAPP: "${EPG_LOG_LEVEL}"
 
     # -------------------------------------------------------------------------
-    # Spring config volume — files placed here override classpath YAML defaults.
-    # Spring Boot auto-discovers /opt/config/ at higher priority than classpath.
-    # The generic deployment mounts a minimal directory (OAS title/contact only).
-    # Examples override this by setting EPG_CONFIG_DIR in their .env.
+    # Spring config override volume — any .yml file placed in /opt/config/ that
+    # shares a name with a classpath config file overrides it at startup.
+    # Spring imports the entire directory last (optional:file:config/ in
+    # application.yml), so only files present take effect; an empty or absent
+    # directory is silently ignored.
+    # Examples drop their own app-oas.yml, application-auth.yml, etc. here.
+    # Override the mount source via EPG_CONFIG_DIR in the example's .env.
     # -------------------------------------------------------------------------
     volumes:
       - type: bind

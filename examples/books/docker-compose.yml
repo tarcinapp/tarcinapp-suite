@@ -1,0 +1,58 @@
+# =============================================================================
+# Books Example — Compose entrypoint
+#
+# A simple books catalog built on the tarcinapp suite.
+# Domain: books (entity), bookshelves (list), contains (relation), like (reaction)
+#
+# This file sets the Compose project name and includes the suite base,
+# then overrides only what differs for this example.
+#
+# Usage (from the tarcinapp-suite root):
+#   docker compose \
+#     -f examples/books/docker-compose.yml \
+#     --env-file deploy/compose/env.d/infra/mongodb.env \
+#     --env-file deploy/compose/env.d/infra/redis-for-epg.env \
+#     --env-file deploy/compose/env.d/infra/redis-for-epc.env \
+#     --env-file deploy/compose/env.d/core/eps.env \
+#     --env-file deploy/compose/env.d/core/epc.env \
+#     --env-file deploy/compose/env.d/core/epbo.env \
+#     --env-file deploy/compose/env.d/core/epgp.env \
+#     --env-file deploy/compose/env.d/core/epg.env \
+#     --env-file examples/books/env.d/core/eps.env \
+#     --env-file examples/books/env.d/core/epbo.env \
+#     --env-file deploy/compose/sizing/4x16/infra.env \
+#     --env-file deploy/compose/sizing/4x16/core.env \
+#     --env-file examples/books/.env \
+#     --profile full \
+#     up -d
+#
+# The examples/books/ env.d files are layered after the suite defaults so
+# they override only the variables they need to change.
+# =============================================================================
+
+name: books
+
+include:
+  - path: ../../deploy/compose/docker-compose.yml
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # EPG — override CORS to allow the books frontend origin, and point the
+  # Spring config volume at the books-specific OAS/config directory.
+  # ---------------------------------------------------------------------------
+  epg:
+    env_file:
+      - path: ./configs/core/epg/app.env
+        required: true
+    volumes:
+      # Mount the books config directory to /opt/config/ inside the container.
+      # Spring imports the entire directory after classpath defaults, so any
+      # .yml file here with a matching classpath name overrides it.
+      # Currently provides: application-auth.yml (RSA keypair) and app-oas.yml (Books API title/aliases).
+      - type: bind
+        source: ./configs/core/epg
+        target: /opt/config
+        read_only: true
+    ports:
+      - "${EPG_HOST_PORT:-8082}:8081"

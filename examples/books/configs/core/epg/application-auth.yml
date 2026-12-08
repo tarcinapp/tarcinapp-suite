@@ -1,0 +1,27 @@
+# =============================================================================
+# Books Example — EPG auth override
+#
+# Filename must match the classpath file it overrides: application-auth.yml
+# Mounted via the /opt/config/ volume; EPG's application.yml imports the
+# entire directory last so this file wins over the classpath default.
+#
+# This configures the internal RSA keypair for the books example.
+# The corresponding private key is documented in auth/README.md for minting
+# test tokens locally.
+#
+# To replace with an external provider (Auth0, Keycloak, etc.) change to:
+#   app:
+#     auth:
+#       providers:
+#         - issuer: "https://your-tenant.auth0.com/"
+#           jwk-set-uri: "https://your-tenant.auth0.com/.well-known/jwks.json"
+#           clockSkewSeconds: 60
+# =============================================================================
+
+app:
+  auth:
+    providers:
+      - issuer: "books-idp"
+        algorithm: RSA
+        public-key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApV5FWhed9aejC/uQfSPEhHdO3Ncr/B3Oy9e+Lt2055GGa3ePmaeL7V/+kOIsctVRL8cHoZ/dvllQjHTRVhyqXANI8/u3EyU7SR6pMfjMqbr0gVQzT9b6rq6g5pqrRqc8JZ8R1aaHxO0XQKcpiB+TuAVswi5gmbmwMuckRj07HCwG3Kbfe8l7yJEo2naposrWPWjN6asjdIQvElUJ4blPYe5iKhordUdu7ciX0/dcAPXKscjTgDbsFtEl1pAkDfsGsjIdBrGTz1VH8ytjS6o7GSLNKYybP+mscqe6p2fuWNGlUxLlHUY8Dnhi6Z2mE/tug4gBJQHvyRd+k3LYqatqdwIDAQAB"
+        clockSkewSeconds: 60
