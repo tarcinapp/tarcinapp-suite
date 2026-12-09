@@ -35,30 +35,14 @@ Instead of writing a backend from scratch, you configure Tarcinapp to project an
 | [`entity-persistence-gateway-policies`](https://github.com/tarcinapp/entity-persistence-gateway-policies) | Gateway & Security | OPA / Rego | Authorization policies. Defines who can do what to which record and which fields are forbidden per role. |
 | [`entity-persistence-universal-orchestrator`](https://github.com/tarcinapp/entity-persistence-universal-orchestrator) | Orchestration | Java 17 / Quarkus / Apache Camel | Business logic template. Pre/post-processor hooks for every backend endpoint. Clone and extend per product. |
 | [`tarcinapp-base-gui`](https://github.com/tarcinapp/tarcinapp-base-gui) | Client | React 18 / Vite / Tailwind CSS | Domain-agnostic admin UI. Builds navigation, forms, and data grids from the gateway's live OpenAPI spec. |
+| [`tarcinapp-ingress-proxy`](https://github.com/tarcinapp/tarcinapp-ingress-proxy) | Client & Entrance | Nginx | Edge reverse proxy. Routes API traffic to the gateway and serves static UI assets for examples. |
 | [`tarcinapp-suite`](https://github.com/tarcinapp/tarcinapp-suite) *(this repo)* | Documentation | — | Suite-level documentation, architecture reference, and AI-agent context files. |
 
 **Infrastructure services** (not repos — deployed instances of existing products):
-- **MongoDB** — primary data store
-- **Redis** — distributed locking, rate limiting, local caching
-- **Keycloak** — identity provider, JWT issuance
-- **OPA** — policy engine (runs alongside the gateway)
-- **RabbitMQ** — async work queue bus
-- **Redpanda / Kafka** — event backbone
-- **Meilisearch** — search engine
-- **S3 / MinIO** — object storage
-
-**Implemented repos** (available in this workspace):
-- `tarcinapp-ingress-proxy` — Nginx-based edge proxy (TIP); routes `{TIP_API_PREFIX}` → EPG, `/` → static UI; `Server_tokens off`, internal headers stripped
+MongoDB · Redis · Keycloak · OPA · RabbitMQ · Redpanda/Kafka · Meilisearch · S3/MinIO
 
 **Planned repos** (part of the full architecture vision, not yet created):
-- `tarcinapp-ui-server` — SSR engine for dynamic SaaS frontends
-- `entity-search-gateway` — read-only search gateway proxying Meilisearch
-- `entity-persistence-bff-orchestrator` — page-aggregator BFF for SSR UIs
-- `entity-search-indexer` — Camel Quarkus service that writes CDC events into Meilisearch
-- `entity-s3-orchestrator` — Camel Quarkus service for S3-compatible object storage
-- `entity-cdc-event-producer` — Debezium-based CDC connector config/wrapper
-- `entity-event-transformer` — Camel Quarkus domain event transformer
-- `entity-event-consumer` — Camel Quarkus reactive event consumer
+`tarcinapp-ui-server` · `entity-search-gateway` · `entity-persistence-bff-orchestrator` · `entity-search-indexer` · `entity-s3-orchestrator` · `entity-cdc-event-producer` · `entity-event-transformer` · `entity-event-consumer`
 
 ---
 
