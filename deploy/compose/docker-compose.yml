@@ -40,11 +40,15 @@
 #   epbo               — EPBO only; must be combined with infra
 #   epgp               — EPGP only; must be combined with infra (redis-for-epg)
 #   epg                — EPG only; must be combined with infra and epgp
-#   full               — everything (infra + core)
+#   tip                — TIP only; must be combined with at least epg
+#   full               — everything (infra + core + tip)
 #
 # Sizing env-files (optional, override resource limits):
 #   --env-file deploy/compose/sizing/4x16/infra.env
 #   --env-file deploy/compose/sizing/4x16/core.env
+#
+# TIP (tarcinapp-ingress-proxy) env-file (required when using tip or full profile):
+#   --env-file deploy/compose/env.d/core/tip.env
 # =============================================================================
 
 include:
@@ -53,12 +57,13 @@ include:
   - path: infra/redis-for-epc.yml
   - path: infra/mongo-standalone.yml
 
-  # Core application services — start order: eps → epc → epbo → epgp → epg.
+  # Core application services — start order: eps → epc → epbo → epgp → epg → tip.
   - path: core/eps.yml
   - path: core/epc.yml
   - path: core/epbo.yml
   - path: core/epgp.yml
   - path: core/epg.yml
+  - path: core/tip.yml
 
 networks:
   # -------------------------------------------------------------------------

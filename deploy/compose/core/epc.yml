@@ -47,7 +47,7 @@
 
 services:
   epc:
-    image: ${EPC_IMAGE:-entity-persistence-cache}:${EPC_IMAGE_TAG:-latest}
+    image: ${EPC_IMAGE:-tarcinapp/entity-persistence-cache}:${EPC_IMAGE_TAG:-latest}
     container_name: ${APP_SHORTCODE:-tarcinapp}-epc
 
     profiles:

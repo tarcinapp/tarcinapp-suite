@@ -1,0 +1,104 @@
+# =============================================================================
+# tarcinapp-suite — tarcinapp-ingress-proxy (TIP) service definition
+#
+# Included by deploy/compose/docker-compose.yml via the Compose V2 `include`
+# directive.  This file must NOT be executed in isolation; epg-net is defined
+# at the root level.
+#
+# Profiles: core | tip | full
+#
+# Required variables — must be supplied via --env-file or .env:
+#   TIP_HOST_PORT  — host-side port TIP binds on         (from env.d/core/tip.env)
+#   TIP_EPG_HOST   — EPG container DNS name               (from env.d/core/tip.env)
+#   TIP_EPG_PORT   — EPG internal port                    (from env.d/core/tip.env)
+#   APP_SHORTCODE  — application shortcode                 (from .env)
+#
+# Optional variables:
+#   TIP_API_PREFIX — URL prefix matched and stripped before forwarding to EPG  (from env.d/core/tip.env)
+#   TIP_STATIC_ROOT — filesystem path for static assets   (default: /usr/share/nginx/html)
+#   TIP_IMAGE      — image name                            (from .env)
+#   TIP_IMAGE_TAG  — image tag                             (from .env)
+#   TIP_CPUS       — CPU limit                             (from sizing env-file)
+#   TIP_MEM_LIMIT  — memory limit                          (from sizing env-file)
+#
+# Static UI assets:
+#   Examples bind-mount their ui/index.html over /usr/share/nginx/html/index.html
+#   in their own docker-compose.yml overrides.  No volume is declared here so
+#   the suite baseline works without any static files present.
+#
+# Network topology:
+#   TIP sits on epg-net only.
+#   It proxies /api/ → EPG by container DNS name.
+#   The browser connects to TIP on the exposed host port.
+# =============================================================================
+
+services:
+  tip:
+    image: ${TIP_IMAGE:-tarcinapp/tarcinapp-ingress-proxy}:${TIP_IMAGE_TAG:-latest}
+    container_name: ${APP_SHORTCODE:-tarcinapp}-tip
+
+    profiles:
+      - core
+      - tip
+      - full
+
+    # -------------------------------------------------------------------------
+    # Environment — routing targets injected into the nginx template by the
+    # container entrypoint (envsubst).  Values come from env.d/core/tip.env
+    # via --env-file on the CLI.
+    #
+    # TIP_API_PREFIX is stripped from inbound URLs before forwarding to EPG.
+    # It is INDEPENDENT of EPG's app.inbound.baseUri — configure both sides
+    # separately.  Examples override TIP_API_PREFIX to / so the UI fetches
+    # relative paths without a prefix.
+    # -------------------------------------------------------------------------
+    environment:
+      TIP_API_PREFIX: "${TIP_API_PREFIX:-/api/}"
+      TIP_EPG_HOST: "${TIP_EPG_HOST}"
+      TIP_EPG_PORT: "${TIP_EPG_PORT}"
+      TIP_STATIC_ROOT: "${TIP_STATIC_ROOT:-/usr/share/nginx/html}"
+
+    # -------------------------------------------------------------------------
+    # Host port — TIP is the only service that binds a port at the suite level.
+    # All other services are reachable only via TIP or through the
+    # docker-compose.override.yml for direct dev access.
+    # -------------------------------------------------------------------------
+    ports:
+      - "${TIP_HOST_PORT:-80}:80"
+
+    # -------------------------------------------------------------------------
+    # Startup ordering — wait until EPG is healthy before accepting traffic.
+    # -------------------------------------------------------------------------
+    depends_on:
+      epg:
+        condition: service_healthy
+
+    # -------------------------------------------------------------------------
+    # Healthcheck — nginx stub_status is not enabled by default; use a plain
+    # TCP connect to port 80 instead.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    # -------------------------------------------------------------------------
+    # Resource limits — override via a sizing env-file for different tiers.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "${TIP_CPUS:-0.25}"
+          memory: "${TIP_MEM_LIMIT:-64M}"
+
+    # -------------------------------------------------------------------------
+    # Networks — epg-net only; reaches EPG by container DNS.
+    # -------------------------------------------------------------------------
+    networks:
+      epg-net:
+        aliases:
+          - tip
+
+    restart: unless-stopped

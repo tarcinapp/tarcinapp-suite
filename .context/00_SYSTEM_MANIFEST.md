@@ -5,11 +5,11 @@
 > **Project status note:** This document describes the full architectural vision of the Tarcinapp Suite.
 >
 > **Implemented repos (available in this workspace):**
-> `entity-persistence-service` · `entity-persistence-gateway` · `entity-persistence-gateway-policies` · `entity-persistence-universal-orchestrator` · `tarcinapp-base-gui`
+> `entity-persistence-service` · `entity-persistence-gateway` · `entity-persistence-gateway-policies` · `entity-persistence-universal-orchestrator` · `tarcinapp-base-gui` · `tarcinapp-ingress-proxy`
 >
-> **Planned repos (not yet created):** `tarcinapp-ingress-proxy` · `tarcinapp-ui-server` · `entity-search-gateway` · `entity-persistence-bff-orchestrator` · `entity-search-indexer` · `entity-s3-orchestrator` · `entity-cdc-event-producer` · `entity-event-transformer` · `entity-event-consumer`
+> **Planned repos (not yet created):** `tarcinapp-ui-server` · `entity-search-gateway` · `entity-persistence-bff-orchestrator` · `entity-search-indexer` · `entity-s3-orchestrator` · `entity-cdc-event-producer` · `entity-event-transformer` · `entity-event-consumer`
 >
-> **Infrastructure services** (not repos — deployed instances of existing products): Keycloak · RabbitMQ · Redpanda · MongoDB · Redis · Meilisearch · S3/MinIO · OPA · Nginx · Postgres
+> **Infrastructure services** (not repos — deployed instances of existing products): Keycloak · RabbitMQ · Redpanda · MongoDB · Redis · Meilisearch · S3/MinIO · OPA · Postgres
 
 ---
 
@@ -98,10 +98,10 @@ The system supports standard HTTP verbs (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`
 
 Tarcinapp is a comprehensive architectural framework composed of six logical layers. Each layer has a specific responsibility and manages specific repositories.
 
-### I. Client & Entrance Layer *(planned — no repo yet)*
+### I. Client & Entrance Layer ✅ *(implemented — TIP; TUS planned)*
 * **Role:** The system's front door and traffic manager. It handles ingress, SSL termination, and routes requests to the appropriate internal services.
 * **Key Components:**
-    * `tarcinapp-ingress-proxy` (TIP) *(planned)*: An Nginx-based reverse proxy that sits at the very edge. It exposes the application to the internet and acts as the traffic controller, routing requests internally to either the UI Server or the API Gateways.
+    * `tarcinapp-ingress-proxy` (TIP) ✅: Nginx-based edge proxy. Routes `{TIP_API_PREFIX}` → EPG (prefix stripped before forwarding), and `/` → static UI assets. `TIP_API_PREFIX` is a runtime variable; it is fully independent of EPG's `app.inbound.baseUri`. The `Server` header is removed via a compiled `headers-more` module. Internal forwarding headers (`X-Real-IP`, `X-Forwarded-For`, `X-Forwarded-Proto`) are stripped from responses via `proxy_hide_header`. Configuration is injected via `envsubst` over `*.conf.tmpl` files at startup; examples bind-mount their `ui/index.html` for zero-rebuild static serving. When no `index.html` is mounted, `/` returns `404` with no body.
     * `tarcinapp-ui-server` (TUS) *(planned)*: A Server-Side Rendering (SSR) engine designed to power **dynamic SaaS frontends**. It sits securely **behind** the Nginx ingress proxy, rendering the application state on the server of the SaaS product.
 
 ### II. Identity Management (IdM) Layer *(infrastructure — no custom repo)*
@@ -173,7 +173,7 @@ classDef nginx fill:#212529,stroke:#000000,stroke-width:2px,color:#ffffff,rx:5,r
 subgraph Client_Lane [1. Client & Entrance]
     User((User))
     Nginx[tarcinapp-ingress-proxy - TIP - Nginx]:::nginx
-    UIS[tarcinapp-ui-server - TUS - SSR Engine]:::component
+    UIS[tarcinapp-ui-server - TUS - SSR Engine - planned]:::component
     User --> Nginx
     Nginx --> UIS
 end
@@ -231,9 +231,8 @@ subgraph Event_Layer [5. Event & Reaction Layer]
 end
 
 %% ===== ROUTING =====
-Nginx -->|/auth| KC
-Nginx -->|/api| TGW
-Nginx -->|/search| SGW
+Nginx -->|TIP_API_PREFIX| TGW
+Nginx -->|/search - planned| SGW
 
 %% ===== SSR FLOW =====
 UIS -->|SSR Data| BFF

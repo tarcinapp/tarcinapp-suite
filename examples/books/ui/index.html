@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books — tarcinapp example</title>
+  <style>
+    /* ------------------------------------------------------------------ */
+    /* Reset & base                                                         */
+    /* ------------------------------------------------------------------ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      background: #f7f8fa;
+      color: #1f2328;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Layout                                                               */
+    /* ------------------------------------------------------------------ */
+    header {
+      background: #1f2328;
+      color: #fff;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 48px;
+    }
+    header h1 { font-size: 16px; font-weight: 600; }
+    header span { font-size: 12px; color: #8b949e; }
+
+    .layout {
+      display: flex;
+      height: calc(100vh - 48px);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Sidebar                                                              */
+    /* ------------------------------------------------------------------ */
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 0;
+    }
+    .sidebar-section {
+      padding: 4px 16px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #57606a;
+    }
+    .sidebar nav a {
+      display: block;
+      padding: 6px 24px;
+      text-decoration: none;
+      color: #1f2328;
+      border-left: 3px solid transparent;
+      font-size: 13px;
+    }
+    .sidebar nav a:hover { background: #f7f8fa; }
+    .sidebar nav a.active {
+      border-left-color: #3b82d4;
+      background: #eff6ff;
+      font-weight: 500;
+    }
+
+    .sidebar-section.user-section {
+      margin-top: auto;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 12px;
+    }
+    .user-select {
+      margin: 4px 16px 0;
+      width: calc(100% - 32px);
+      padding: 5px 8px;
+      font-size: 12px;
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+      background: #fff;
+      color: #1f2328;
+      cursor: pointer;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Main content                                                         */
+    /* ------------------------------------------------------------------ */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .page-header h2 { font-size: 18px; font-weight: 600; }
+
+    /* ------------------------------------------------------------------ */
+    /* Toolbar                                                              */
+    /* ------------------------------------------------------------------ */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 4px;
+      border: 1px solid #d0d7de;
+      background: #fff;
+      color: #1f2328;
+      cursor: pointer;
+    }
+    button:hover { background: #f7f8fa; }
+    button.primary {
+      background: #3b82d4;
+      border-color: #3b82d4;
+      color: #fff;
+    }
+    button.primary:hover { background: #2563c0; border-color: #2563c0; }
+    button.danger { color: #cf222e; border-color: #ffa8a8; }
+    button.danger:hover { background: #fff0f0; }
+    button:disabled { opacity: 0.45; cursor: default; }
+
+    /* ------------------------------------------------------------------ */
+    /* Status & errors                                                      */
+    /* ------------------------------------------------------------------ */
+    .status-bar {
+      font-size: 12px;
+      color: #57606a;
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+    .status-bar.error { color: #cf222e; }
+
+    /* ------------------------------------------------------------------ */
+    /* Table                                                                */
+    /* ------------------------------------------------------------------ */
+    .table-wrap {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead { background: #f7f8fa; }
+    th {
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      color: #57606a;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f2f4;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f7f8fa; }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge.active   { background: #ddfbe7; color: #116329; }
+    .badge.pending  { background: #fff8c5; color: #9a6700; }
+    .badge.inactive { background: #f0f2f4; color: #57606a; }
+    .badge.public   { background: #ddf4ff; color: #0969da; }
+
+    .empty {
+      padding: 48px 24px;
+      text-align: center;
+      color: #57606a;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Modal                                                                */
+    /* ------------------------------------------------------------------ */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 8px;
+      width: 480px;
+      max-width: 95vw;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 16px; }
+    .form-row { margin-bottom: 14px; }
+    .form-row label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #57606a;
+      margin-bottom: 4px;
+    }
+    .form-row input, .form-row textarea, .form-row select {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    .form-row textarea { height: 80px; resize: vertical; }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ======================================================================
+     PRE-SIGNED TOKENS (books-idp — dev/test only)
+     These are the same tokens documented in auth/README.md.
+     All tokens expire 2027-08-01; mint new ones via jwt.io if needed.
+     ====================================================================== -->
+<script>
+const TOKENS = {
+  admin: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFkbWluLTAwMSIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImFkbWluQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLmFkbWluIl0sImdyb3VwcyI6W119.OiY4RVaFxPI0dLUXGUJLBX57hG6Uqk8bxNTtvIwMiu-tsToDKkH0Y6-NRPIH-u3Zo7uLWT0uN20ZsXDhs5honajUPfy0zYOuhPRqvHc-wX4MIN2eW8HMGuGol934VIBNUU_1C6gDV0uLUP89yTT5pfZkrI8M3X7oKQmWwirSkNaZ9eTB0evh47z-kBTRLVcXT_tKMMs_Oz6fVn7N-85Uasjtnz0T_HzA0sTYdbCGzvOGoMJ6Jhi6IHKxLB6wtxSqOBwd0iku5uq3oP0khHI3-AVj4UO8Nry-sANG5JW-xhya9tE-w5_YObm1keK97_Any4abDsaRD0BK94nIy4bPzA',
+  alice: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFsaWNlLTAwMiIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImFsaWNlQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLmVudGl0aWVzLmVkaXRvciIsImJvb2tzLmxpc3RzLmVkaXRvciIsImJvb2tzLnJlbGF0aW9ucy5lZGl0b3IiLCJib29rcy5saXN0cy5yZWFjdGlvbnMuZWRpdG9yIiwiYm9va3MuZW50aXRpZXMucmVhY3Rpb25zLmVkaXRvciJdLCJncm91cHMiOlsiY2F0YWxvZ3VlcnMiXX0.FK0YPZ36Vl5ntfcZ26j3rcJ-U0N9PxmcKE2GDKbX0B6HDB6N1yTQVtPGC3HJjB9066tiwI7ogTC9V3EyBPm9axSOeGnjONohzLqUdTEu4zIrnq0HQl6dzCOi8A0wcHO9skPGz9kUAziZ7hRXVRRQrFnOm-MnTqYTnf2_dbaU3ZcJfEsQviq47_G68hGK08U-wy_QoiL-eACFXMzQ0a62vI4jfkF3WavDOcKt7o45GeYJParnvc1a7yM3v8S6VahsgqCJJclIAwwgG0dq7oVHG4vMJFyKgG1-WbIG4AQlIgSs0wsdpumV2gbuJ8mutp2ISC5QNTTaDai-20bRacHx6A',
+  bob:   'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWJvYi0wMDMiLCJpc3MiOiJib29rcy1pZHAiLCJpYXQiOjE3OTY3NTM0NTAsImV4cCI6MTgyODI4OTQ1MCwiZW1haWwiOiJib2JAYm9va3MuZXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwicm9sZXMiOlsiYm9va3MubWVtYmVyIl0sImdyb3VwcyI6WyJyZWFkZXJzIl19.NbarV9qwuuQahJXEzi99ndi2nn2YUnEWNJ5uWp8nQXuyf6tIp79IdhTgUJHXP1Hg5GIWTo8brNKvS7cJ-0vv6MLmKhl6r0MOdwf6vAyldg4cxj8RY5YjeeHV9nRSMEzHoT5AxgZbLPVbMDG9QofILW6PihCefFbmZuD9etaCbjgtcgQ7qwueBt0b3MZwPV5MBr8RRjfbzbZlK-yLmWyQUkif57mbseRhsLIC4GfVuAODWpPLm2afVag42VHpQ6NKAsnVbL27ZWnNgBQDgjLiYTbj3SPZqFevHYQFge9Bmx2YE-0DISZMpS3IWiVZ30DoTsLfCjVclU0CciL98gCVcw',
+  carol: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWNhcm9sLTAwNCIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImNhcm9sQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLm1lbWJlciJdLCJncm91cHMiOlsicmVhZGVycyJdfQ.eFOuWwnx4tagQzkEoTctfBMcCYnmfNns-FrgvGOZakGm5se-fNkf-zVuNRkFx4hczKcO4nZUEG54krlh_NT_WhIgL6Rre_WKd5wCQnUAylmrHgDRZ5Pt7_17a14e89XBNpAbu42We7jjA2hpGorr-HgxjIgSXSiVtuZRJPtVrQGjOIAQPMx3gM5SFTg3kdRyxXQZYMfux0JXriB0JPaEyRfOvDo0cFyFtbIjGiEaVPaZhGAifUyiFKzYRAW7mLJPZTjhXAF3Ud2wJLOMI0kjgBkVesI6BY7IR41cljSNd9HdEa1t4PhNJt6Oom1REqIsBeJW3HyRyRikZlxRqd5ngg'
+};
+
+// API base — relative so it works via TIP proxy at any prefix.
+// With TIP_API_PREFIX=/ (books example default), TIP forwards the full path to
+// EPG unchanged.  EPG's app.inbound.baseUri=/ means routes are at /books,
+// /bookshelves, /contains, /likes — no prefix needed here.
+// To use a different TIP_API_PREFIX (e.g. /api/), set const API = '/api'.
+const API = '';
+
+/* ------------------------------------------------------------------ */
+/* State                                                                */
+/* ------------------------------------------------------------------ */
+let currentUser = 'admin';
+let currentPage = 'books';
+let editingId   = null;   // non-null while the create/edit modal is open
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                              */
+/* ------------------------------------------------------------------ */
+function token()   { return TOKENS[currentUser]; }
+function headers() {
+  return {
+    'Content-Type':  'application/json',
+    'Authorization': 'Bearer ' + token()
+  };
+}
+
+async function api(method, path, body) {
+  const opts = { method, headers: headers() };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(res.status + ' ' + res.statusText + (text ? ': ' + text : ''));
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+function setStatus(msg, isError) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = 'status-bar' + (isError ? ' error' : '');
+}
+
+/* ------------------------------------------------------------------ */
+/* Page routing                                                         */
+/* ------------------------------------------------------------------ */
+const PAGES = {
+  books:      { title: 'Books',      cols: ['_name','genre','publishedYear','pageCount','_validFromDateTime','_visibility'], detail: renderBooks },
+  bookshelves:{ title: 'Bookshelves',cols: ['_name','description','genre','_visibility'], detail: renderBookshelves },
+  contains:   { title: 'Contains',   cols: ['_listId','_entityId','order','note'], detail: renderContains },
+  likes:      { title: 'Likes',      cols: ['_entityId','_ownerUsers','_kind'], detail: renderLikes }
+};
+
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.sidebar nav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === page);
+  });
+  document.getElementById('page-title').textContent = PAGES[page].title;
+  loadPage();
+}
+
+/* ------------------------------------------------------------------ */
+/* Load & render                                                        */
+/* ------------------------------------------------------------------ */
+async function loadPage() {
+  setStatus('Loading…');
+  const tb = document.getElementById('table-body');
+  tb.innerHTML = '';
+  try {
+    const path = currentPage === 'likes' ? '/likes' : '/' + currentPage;
+    const data = await api('GET', path);
+    const rows = Array.isArray(data) ? data : (data.data ?? []);
+    renderTable(rows);
+    setStatus(rows.length + ' record(s) loaded.');
+  } catch(e) {
+    setStatus(e.message, true);
+  }
+}
+
+function renderTable(rows) {
+  const tb = document.getElementById('table-body');
+  const cols = PAGES[currentPage].cols;
+
+  if (!rows.length) {
+    tb.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '" class="empty">No records found.</td></tr>';
+    return;
+  }
+
+  tb.innerHTML = rows.map(row => {
+    const cells = cols.map(c => {
+      let v = row[c];
+      if (v == null) return '<td><span style="color:#8b949e">—</span></td>';
+      if (c === '_validFromDateTime') {
+        const d = new Date(v);
+        const badge = d <= new Date() ? 'active' : 'pending';
+        return '<td><span class="badge ' + badge + '">' + (badge === 'active' ? 'active' : 'pending') + '</span></td>';
+      }
+      if (c === '_visibility') return '<td><span class="badge public">' + v + '</span></td>';
+      if (Array.isArray(v)) return '<td>' + v.join(', ') + '</td>';
+      if (typeof v === 'string' && v.length > 60) return '<td title="' + v.replace(/"/g,'&quot;') + '">' + v.slice(0,60) + '…</td>';
+      return '<td>' + String(v) + '</td>';
+    }).join('');
+
+    const actions = currentUser === 'admin'
+      ? '<td style="white-space:nowrap">'
+        + '<button onclick="openEdit(\'' + row._id + '\')" style="padding:3px 10px;font-size:12px;margin-right:4px">Edit</button>'
+        + (currentPage === 'books' && row._validFromDateTime == null
+            ? '<button class="primary" onclick="approveBook(\'' + row._id + '\')" style="padding:3px 10px;font-size:12px;margin-right:4px">Approve</button>'
+            : '')
+        + '<button class="danger" onclick="deleteRecord(\'' + row._id + '\')" style="padding:3px 10px;font-size:12px">Delete</button>'
+        + '</td>'
+      : '<td></td>';
+
+    return '<tr>' + cells + actions + '</tr>';
+  }).join('');
+}
+
+function buildHeaders() {
+  const cols = PAGES[currentPage].cols;
+  const isAdmin = currentUser === 'admin';
+  return cols.map(c => '<th>' + c + '</th>').join('') + (isAdmin ? '<th>Actions</th>' : '<th></th>');
+}
+
+/* ------------------------------------------------------------------ */
+/* Create / Edit modal                                                  */
+/* ------------------------------------------------------------------ */
+const FORMS = {
+  books: [
+    { name: '_name',         label: 'Title *',         type: 'text',   required: true },
+    { name: 'genre',         label: 'Genre',           type: 'text' },
+    { name: 'publishedYear', label: 'Published year',  type: 'number' },
+    { name: 'pageCount',     label: 'Page count',      type: 'number' },
+    { name: 'synopsis',      label: 'Synopsis',        type: 'textarea' }
+  ],
+  bookshelves: [
+    { name: '_name',       label: 'Name *',       type: 'text', required: true },
+    { name: 'description', label: 'Description',  type: 'textarea' },
+    { name: 'genre',       label: 'Genre',         type: 'text' }
+  ],
+  contains: [
+    { name: '_listId',   label: 'Bookshelf ID *', type: 'text', required: true },
+    { name: '_entityId', label: 'Book ID *',      type: 'text', required: true },
+    { name: 'order',     label: 'Order *',        type: 'number', required: true },
+    { name: 'note',      label: 'Note',           type: 'text' }
+  ],
+  likes: [
+    { name: '_entityId', label: 'Book ID *', type: 'text', required: true }
+  ]
+};
+
+function openCreate() {
+  editingId = null;
+  document.getElementById('modal-title').textContent = 'Create ' + PAGES[currentPage].title.slice(0,-1);
+  buildForm(null);
+  document.getElementById('modal').classList.add('open');
+}
+
+async function openEdit(id) {
+  editingId = id;
+  document.getElementById('modal-title').textContent = 'Edit record';
+  setStatus('Loading record…');
+  try {
+    const path = currentPage === 'likes' ? '/likes/' + id : '/' + currentPage + '/' + id;
+    const rec = await api('GET', path);
+    buildForm(rec);
+    document.getElementById('modal').classList.add('open');
+    setStatus('');
+  } catch(e) {
+    setStatus(e.message, true);
+  }
+}
+
+function buildForm(rec) {
+  const fields = FORMS[currentPage] || [];
+  document.getElementById('form-fields').innerHTML = fields.map(f => {
+    const val = rec ? (rec[f.name] ?? '') : '';
+    const id  = 'field-' + f.name;
+    const input = f.type === 'textarea'
+      ? '<textarea id="' + id + '" name="' + f.name + '">' + val + '</textarea>'
+      : '<input id="' + id + '" name="' + f.name + '" type="' + f.type + '" value="' + val + '"'
+        + (f.required ? ' required' : '') + '/>';
+    return '<div class="form-row"><label for="' + id + '">' + f.label + '</label>' + input + '</div>';
+  }).join('');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  editingId = null;
+}
+
+async function saveRecord() {
+  const fields = FORMS[currentPage] || [];
+  const body = {};
+  for (const f of fields) {
+    const el = document.getElementById('field-' + f.name);
+    if (!el) continue;
+    const val = el.value.trim();
+    if (!val) { if (f.required) { setStatus('Field "' + f.label + '" is required.', true); return; } continue; }
+    body[f.name] = f.type === 'number' ? Number(val) : val;
+  }
+
+  try {
+    if (editingId) {
+      const path = currentPage === 'likes' ? '/likes/' + editingId : '/' + currentPage + '/' + editingId;
+      await api('PATCH', path, body);
+      setStatus('Record updated.');
+    } else {
+      const path = currentPage === 'likes' ? '/likes' : '/' + currentPage;
+      await api('POST', path, body);
+      setStatus('Record created.');
+    }
+    closeModal();
+    loadPage();
+  } catch(e) {
+    setStatus(e.message, true);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Book approval (admin only — sets _validFromDateTime to now)         */
+/* ------------------------------------------------------------------ */
+async function approveBook(id) {
+  try {
+    await api('PATCH', '/books/' + id, { _validFromDateTime: new Date().toISOString() });
+    setStatus('Book approved.');
+    loadPage();
+  } catch(e) {
+    setStatus(e.message, true);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Delete                                                               */
+/* ------------------------------------------------------------------ */
+async function deleteRecord(id) {
+  if (!confirm('Delete this record?')) return;
+  try {
+    const path = currentPage === 'likes' ? '/likes/' + id : '/' + currentPage + '/' + id;
+    await api('DELETE', path);
+    setStatus('Record deleted.');
+    loadPage();
+  } catch(e) {
+    setStatus(e.message, true);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* User switcher                                                        */
+/* ------------------------------------------------------------------ */
+function switchUser(u) {
+  currentUser = u;
+  document.getElementById('user-label').textContent = u + ' (' + { admin:'admin', alice:'editor', bob:'member', carol:'member' }[u] + ')';
+  loadPage();
+}
+
+/* ------------------------------------------------------------------ */
+/* Boot                                                                 */
+/* ------------------------------------------------------------------ */
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('user-select').value = currentUser;
+  navigate('books');
+});
+</script>
+
+<!-- ================================================================ -->
+<!-- Shell                                                              -->
+<!-- ================================================================ -->
+<header>
+  <h1>Books</h1>
+  <span>tarcinapp example · entity-persistence-gateway</span>
+</header>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">Resources</div>
+    <nav>
+      <a href="#" data-page="books"       onclick="navigate('books');       return false;">Books</a>
+      <a href="#" data-page="bookshelves" onclick="navigate('bookshelves'); return false;">Bookshelves</a>
+      <a href="#" data-page="contains"    onclick="navigate('contains');    return false;">Contains</a>
+      <a href="#" data-page="likes"       onclick="navigate('likes');       return false;">Likes</a>
+    </nav>
+
+    <div class="sidebar-section user-section">Active user</div>
+    <select id="user-select" class="user-select" onchange="switchUser(this.value)">
+      <option value="admin">admin (admin)</option>
+      <option value="alice">alice (editor)</option>
+      <option value="bob">bob (member)</option>
+      <option value="carol">carol (member)</option>
+    </select>
+    <div style="padding:6px 16px 0;font-size:11px;color:#57606a" id="user-label">admin (admin)</div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+    <div class="page-header">
+      <h2 id="page-title">Books</h2>
+      <div class="toolbar">
+        <button onclick="loadPage()">↻ Refresh</button>
+        <button class="primary" onclick="openCreate()">+ Create</button>
+      </div>
+    </div>
+
+    <div id="status" class="status-bar"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead id="table-head"><tr></tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- ================================================================ -->
+<!-- Create / Edit modal                                                -->
+<!-- ================================================================ -->
+<div id="modal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3 id="modal-title">Create</h3>
+    <div id="form-fields"></div>
+    <div class="modal-actions">
+      <button onclick="closeModal()">Cancel</button>
+      <button class="primary" onclick="saveRecord()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Re-render table headers whenever the page changes -->
+<script>
+const _origNavigate = navigate;
+// patch table headers on each navigate call
+(function() {
+  const orig = navigate;
+  window.navigate = function(page) {
+    orig(page);
+    document.getElementById('table-head').querySelector('tr').innerHTML = buildHeaders();
+  };
+})();
+</script>
+
+</body>
+</html>

@@ -33,7 +33,7 @@
 
 services:
   epbo:
-    image: ${EPBO_IMAGE:-entity-persistence-base-orchestrator}:${EPBO_IMAGE_TAG:-latest}
+    image: ${EPBO_IMAGE:-tarcinapp/entity-persistence-base-orchestrator}:${EPBO_IMAGE_TAG:-latest}
     container_name: ${APP_SHORTCODE:-tarcinapp}-epbo
 
     profiles:

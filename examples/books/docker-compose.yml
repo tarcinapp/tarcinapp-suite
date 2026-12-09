@@ -18,6 +18,7 @@
 #     --env-file deploy/compose/env.d/core/epbo.env \
 #     --env-file deploy/compose/env.d/core/epgp.env \
 #     --env-file deploy/compose/env.d/core/epg.env \
+#     --env-file deploy/compose/env.d/core/tip.env \
 #     --env-file examples/books/env.d/core/eps.env \
 #     --env-file examples/books/env.d/core/epbo.env \
 #     --env-file deploy/compose/sizing/4x16/infra.env \
@@ -28,6 +29,11 @@
 #
 # The examples/books/ env.d files are layered after the suite defaults so
 # they override only the variables they need to change.
+#
+# Profiles:
+#   full  — infra + core services + TIP + UI          (default for demos)
+#   core  — infra + core services only (no TIP/UI)    (headless / CI)
+#   tip   — TIP only (combine with a running core)
 # =============================================================================
 
 name: books
@@ -38,8 +44,10 @@ include:
 services:
 
   # ---------------------------------------------------------------------------
-  # EPG — override CORS to allow the books frontend origin, and point the
-  # Spring config volume at the books-specific OAS/config directory.
+  # EPG — point the Spring config volume at the books-specific config directory.
+  # CORS is no longer needed here: TIP is the single origin browsers call,
+  # so EPG only receives requests from TIP (same Docker network, not a browser).
+  # The port binding is kept as a convenience for direct API access (curl/Postman).
   # ---------------------------------------------------------------------------
   epg:
     volumes:
@@ -47,7 +55,7 @@ services:
       # Spring imports the entire directory after classpath defaults, so any
       # .yml file here with a matching classpath name overrides it.
       # Currently provides:
-      #   app-inbound.yml          — CORS origin patterns for local dev
+      #   app-inbound.yml          — CORS origin patterns (kept for direct access)
       #   application-auth.yml     — RSA keypair for the books-idp issuer
       #   app-oas.yml              — Books API title, version and domain aliases
       #   application-route-toggles.yml — disables generic routes
@@ -57,3 +65,29 @@ services:
         read_only: true
     ports:
       - "${EPG_HOST_PORT:-8082}:8081"
+
+  # ---------------------------------------------------------------------------
+  # TIP — tarcinapp-ingress-proxy
+  #
+  # Single entry point for the browser:
+  #   http://localhost:${TIP_HOST_PORT:-80}/     → books UI (index.html)
+  #   http://localhost:${TIP_HOST_PORT:-80}/books → EPG /books (via TIP_API_PREFIX=/)
+  #
+  # TIP_API_PREFIX=/ means TIP forwards ALL paths (except /auth/) directly to
+  # EPG with no prefix stripping.  The UI fetches /books, TIP forwards /books,
+  # EPG matches /books because its app.inbound.baseUri=/ + alias books.
+  #
+  # This is independent of the suite default (TIP_API_PREFIX=/api/).  The books
+  # example chooses / for clean, prefix-free API URLs in the demo UI.
+  #
+  # The UI index.html is bind-mounted over the image's default html root so
+  # TIP serves the books demo app without a rebuild.
+  # ---------------------------------------------------------------------------
+  tip:
+    environment:
+      TIP_API_PREFIX: "/"
+    volumes:
+      - type: bind
+        source: ./ui/index.html
+        target: /usr/share/nginx/html/index.html
+        read_only: true

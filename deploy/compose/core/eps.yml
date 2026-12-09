@@ -24,7 +24,7 @@
 
 services:
   eps:
-    image: ${EPS_IMAGE:-entity-persistence-service}:${EPS_IMAGE_TAG:-latest}
+    image: ${EPS_IMAGE:-tarcinapp/entity-persistence-service}:${EPS_IMAGE_TAG:-latest}
     container_name: ${APP_SHORTCODE:-tarcinapp}-eps
 
     profiles:

@@ -25,7 +25,7 @@
 
 services:
   epgp:
-    image: ${EPGP_IMAGE:-entity-persistence-gateway-policies}:${EPGP_IMAGE_TAG:-latest}
+    image: ${EPGP_IMAGE:-tarcinapp/entity-persistence-gateway-policies}:${EPGP_IMAGE_TAG:-latest}
     container_name: ${APP_SHORTCODE:-tarcinapp}-epgp
 
     profiles:

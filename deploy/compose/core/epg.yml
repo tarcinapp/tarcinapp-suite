@@ -35,7 +35,7 @@
 
 services:
   epg:
-    image: ${EPG_IMAGE:-entity-persistence-gateway}:${EPG_IMAGE_TAG:-latest}
+    image: ${EPG_IMAGE:-tarcinapp/entity-persistence-gateway}:${EPG_IMAGE_TAG:-latest}
     container_name: ${APP_SHORTCODE:-tarcinapp}-epg
 
     profiles:

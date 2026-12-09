@@ -42,14 +42,15 @@ Instead of writing a backend from scratch, you configure Tarcinapp to project an
 - **Redis** — distributed locking, rate limiting, local caching
 - **Keycloak** — identity provider, JWT issuance
 - **OPA** — policy engine (runs alongside the gateway)
-- **Nginx** — ingress proxy, TLS termination
 - **RabbitMQ** — async work queue bus
 - **Redpanda / Kafka** — event backbone
 - **Meilisearch** — search engine
 - **S3 / MinIO** — object storage
 
+**Implemented repos** (available in this workspace):
+- `tarcinapp-ingress-proxy` — Nginx-based edge proxy (TIP); routes `{TIP_API_PREFIX}` → EPG, `/` → static UI; `Server_tokens off`, internal headers stripped
+
 **Planned repos** (part of the full architecture vision, not yet created):
-- `tarcinapp-ingress-proxy` — custom Nginx configuration repo for edge routing
 - `tarcinapp-ui-server` — SSR engine for dynamic SaaS frontends
 - `entity-search-gateway` — read-only search gateway proxying Meilisearch
 - `entity-persistence-bff-orchestrator` — page-aggregator BFF for SSR UIs
@@ -67,27 +68,31 @@ Instead of writing a backend from scratch, you configure Tarcinapp to project an
 
 ```
 Browser / API Client
-  └── entity-persistence-gateway  (Spring Cloud Gateway)
-        ↔ OPA  (entity-persistence-gateway-policies)
-        ↔ Redis  (locks, rate limiting, caching)
-        └── entity-persistence-universal-orchestrator  (optional)
-              └── entity-persistence-service  (Node.js LoopBack 4)
-                    └── MongoDB
+  └── tarcinapp-ingress-proxy  (Nginx — TIP)
+        ├── {TIP_API_PREFIX}  →  entity-persistence-gateway  (Spring Cloud Gateway)
+        │                           ↔ OPA  (entity-persistence-gateway-policies)
+        │                           ↔ Redis  (locks, rate limiting, caching)
+        │                           └── entity-persistence-base-orchestrator
+        │                                 └── entity-persistence-cache
+        │                                       └── entity-persistence-service  (Node.js LoopBack 4)
+        │                                             └── MongoDB
+        └── /  →  static UI  (examples bind-mount index.html)
 ```
 
 ### Full target topology (includes planned components)
 
 ```
 Browser / API Client
-  └── Nginx (tarcinapp-ingress-proxy)  [planned repo]
-        ├── /auth  →  Keycloak  [infrastructure]
-        ├── /api   →  entity-persistence-gateway  (Spring Cloud Gateway)
-        │               ↔ OPA  (entity-persistence-gateway-policies)
-        │               ↔ Redis  [infrastructure]
-        │               └── entity-persistence-universal-orchestrator  (optional)
-        │                     └── entity-persistence-service  (Node.js LoopBack 4)
-        │                           └── MongoDB  [infrastructure]
-        └── /search →  entity-search-gateway  [planned repo]  →  Meilisearch  [infrastructure]
+  └── tarcinapp-ingress-proxy  (Nginx — TIP)
+        ├── {TIP_API_PREFIX}  →  entity-persistence-gateway  (Spring Cloud Gateway)
+        │                           ↔ OPA  (entity-persistence-gateway-policies)
+        │                           ↔ Redis  [infrastructure]
+        │                           └── entity-persistence-base-orchestrator
+        │                                 └── entity-persistence-cache
+        │                                       └── entity-persistence-service  (Node.js LoopBack 4)
+        │                                             └── MongoDB  [infrastructure]
+        ├── /search  →  entity-search-gateway  [planned]  →  Meilisearch  [infrastructure]
+        └── /  →  static UI  (tarcinapp-ui-server SSR  [planned]  or static index.html)
 ```
 
 The gateway is the system's **Policy Enforcement Point**: every request is authenticated, authorized, schema-validated, and field-masked before any data is touched. The backing service (`entity-persistence-service`) is intentionally dumb — it stores and retrieves JSON, nothing more. All domain intelligence lives in configuration and OPA policies.

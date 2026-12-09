@@ -29,9 +29,23 @@ app:
       email: "books@example.com"
       url: ""
 
+    # -------------------------------------------------------------------------
+    # OPERATOR NOTICE — set this to the PUBLIC address clients use to reach
+    # this API.  When TIP is the entry point, this must be TIP's host + the
+    # TIP_API_PREFIX (without trailing slash), NOT EPG's internal host:port.
+    #
+    # Books example topology:
+    #   TIP_HOST_PORT  = 80  (TIP_API_PREFIX=/ → no path prefix after host)
+    #   EPG direct     = 8082  (kept for curl / Postman without TIP)
+    #
+    # The first entry is the canonical entry point (TIP).
+    # The second entry documents the direct EPG fallback for development tools.
+    # -------------------------------------------------------------------------
     servers:
+      - url: "http://localhost"
+        description: "Local Development via TIP (TIP_API_PREFIX=/)"
       - url: "http://localhost:8082"
-        description: "Local Development"
+        description: "Local Development (direct EPG access, no TIP)"
 
     # -------------------------------------------------------------------------
     # Controller aliases — domain projection over the generic API surface.
