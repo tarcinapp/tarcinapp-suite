@@ -42,14 +42,15 @@ services:
   # Spring config volume at the books-specific OAS/config directory.
   # ---------------------------------------------------------------------------
   epg:
-    env_file:
-      - path: ./configs/core/epg/app.env
-        required: true
     volumes:
       # Mount the books config directory to /opt/config/ inside the container.
       # Spring imports the entire directory after classpath defaults, so any
       # .yml file here with a matching classpath name overrides it.
-      # Currently provides: application-auth.yml (RSA keypair) and app-oas.yml (Books API title/aliases).
+      # Currently provides:
+      #   app-inbound.yml          — CORS origin patterns for local dev
+      #   application-auth.yml     — RSA keypair for the books-idp issuer
+      #   app-oas.yml              — Books API title, version and domain aliases
+      #   application-route-toggles.yml — disables generic routes
       - type: bind
         source: ./configs/core/epg
         target: /opt/config

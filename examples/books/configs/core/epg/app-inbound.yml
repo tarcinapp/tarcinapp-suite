@@ -1,0 +1,20 @@
+# =============================================================================
+# Books Example — EPG inbound override
+#
+# Filename must match the classpath file it overrides: app-inbound.yml
+# Mounted via the /opt/config/ volume; EPG's application.yml imports the
+# entire directory last so this file wins over the classpath default.
+#
+# Sets the CORS origin pattern for local development of the books frontend.
+# To restrict to a production origin instead, replace with:
+#   app:
+#     inbound:
+#       cors:
+#         allowedOriginPatterns: ""
+#         allowedOrigins: "https://books.example.com"
+# =============================================================================
+
+app:
+  inbound:
+    cors:
+      allowedOriginPatterns: "http://localhost:*"

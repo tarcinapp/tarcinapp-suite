@@ -1,0 +1,106 @@
+{
+  "global_defaults": [
+    {
+      "role": "admin",
+      "operations": {
+        "find":   ["_parents"],
+        "create": ["_parents"],
+        "update": ["_parents"]
+      }
+    },
+    {
+      "role": "editor",
+      "operations": {
+        "find":   ["_recordType", "_parents"],
+        "create": ["_recordType", "_createdDateTime", "_lastUpdatedDateTime", "_lastUpdatedBy", "_createdBy", "_idempotencyKey", "_parents"],
+        "update": ["_recordType", "_kind", "_createdDateTime", "_lastUpdatedDateTime", "_lastUpdatedBy", "_createdBy", "_idempotencyKey", "_parents"]
+      }
+    },
+    {
+      "role": "member",
+      "operations": {
+        "find":   ["_recordType", "_version", "_idempotencyKey", "_application", "_parents"],
+        "create": ["_recordType", "_ownerUsers", "_createdDateTime", "_lastUpdatedDateTime", "_lastUpdatedBy", "_createdBy", "_validFromDateTime", "_validUntilDateTime", "_application", "_version", "_idempotencyKey", "_parents"],
+        "update": ["_recordType", "_kind", "_createdDateTime", "_lastUpdatedDateTime", "_lastUpdatedBy", "_createdBy", "_validFromDateTime", "_validUntilDateTime", "_application", "_version", "_idempotencyKey", "_parents"]
+      }
+    },
+    {
+      "role": "visitor",
+      "operations": {
+        "find": ["_recordType", "_validFromDateTime", "_validUntilDateTime", "_visibility", "_version", "_lastUpdatedBy", "_lastUpdatedDateTime", "_idempotencyKey", "_viewerUsers", "_viewerGroups", "_application", "_parents"]
+      }
+    }
+  ],
+  "definitions": {
+    "entities": {
+      "default": [
+        {
+          "role": "member",
+          "operations": {
+            "create": ["_slug"],
+            "update": ["_slug"]
+          }
+        }
+      ],
+      "kinds": {}
+    },
+    "lists": {
+      "default": [
+        {
+          "role": "member",
+          "operations": {
+            "create": ["_slug"],
+            "update": ["_slug"]
+          }
+        }
+      ],
+      "kinds": {}
+    },
+    "relations": {
+      "default": [
+        {
+          "role": "admin",
+          "operations": {
+            "update": ["_fromMetadata", "_toMetadata"]
+          }
+        },
+        {
+          "role": "editor",
+          "operations": {
+            "update": ["_fromMetadata", "_toMetadata"]
+          }
+        },
+        {
+          "role": "member",
+          "operations": {
+            "update": ["_entityId", "_listId", "_fromMetadata", "_toMetadata"],
+            "create": []
+          }
+        }
+      ],
+      "kinds": {}
+    },
+    "entityReactions": {
+      "default": [
+        {
+          "role": "member",
+          "operations": {
+            "update": ["_entityId"]
+          }
+        }
+      ],
+      "kinds": {}
+    },
+    "listReactions": {
+      "default": [
+        {
+          "role": "member",
+          "operations": {
+            "update": ["_listId"]
+          }
+        }
+      ],
+      "kinds": {}
+    }
+  }
+}

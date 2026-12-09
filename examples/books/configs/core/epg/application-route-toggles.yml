@@ -1,0 +1,21 @@
+# =============================================================================
+# Books Example — EPG route toggle override
+#
+# Filename must match the classpath file it overrides: application-route-toggles.yml
+# Mounted via the /opt/config/ volume; EPG's application.yml imports the
+# entire directory last so this file wins over the classpath default.
+#
+# Disables generic routes so only the domain-aliased routes are exposed:
+#   /api/v1/books, /api/v1/bookshelves, /api/v1/contains,
+#   /api/v1/likes, /api/v1/bookshelves/{id}/entities/books, etc.
+#
+# generic     — the unaliased base routes (/api/v1/entities, /api/v1/lists, etc.)
+# hierarchical — parent/child tree routes (already off in the suite baseline)
+# =============================================================================
+
+app:
+  toggles:
+    tags:
+      "off":
+      - generic
+      - hierarchical
