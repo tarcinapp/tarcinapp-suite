@@ -73,23 +73,21 @@ services:
   # ---------------------------------------------------------------------------
   # TIP — tarcinapp-ingress-proxy
   #
-  # Single entry point for the browser:
-  #   http://localhost:${TIP_HOST_PORT:-80}/     → books UI (index.html)
-  #   http://localhost:${TIP_HOST_PORT:-80}/books → EPG /books (via TIP_API_PREFIX=/)
+  # Single entry point for the browser, using the suite default
+  # TIP_API_PREFIX=/api/ (from env.d/core/tip.env):
+  #   http://localhost:${TIP_HOST_PORT:-80}/           → books UI (index.html)
+  #   http://localhost:${TIP_HOST_PORT:-80}/api/books  → EPG /books
   #
-  # TIP_API_PREFIX=/ means TIP forwards ALL paths (except /auth/) directly to
-  # EPG with no prefix stripping.  The UI fetches /books, TIP forwards /books,
-  # EPG matches /books because its app.inbound.baseUri=/ + alias books.
-  #
-  # This is independent of the suite default (TIP_API_PREFIX=/api/).  The books
-  # example chooses / for clean, prefix-free API URLs in the demo UI.
+  # TIP strips /api/ before forwarding, so the UI fetches /api/books, TIP
+  # forwards /books, and EPG matches /books because its app.inbound.baseUri=/
+  # + alias books.  The prefix cannot be / here: TIP would emit two
+  # `location /` blocks (API proxy and static UI) and nginx would refuse to
+  # start.  The UI (ui/index.html) uses const API = '/api' to match.
   #
   # The UI index.html is bind-mounted over the image's default html root so
   # TIP serves the books demo app without a rebuild.
   # ---------------------------------------------------------------------------
   tip:
-    environment:
-      TIP_API_PREFIX: "/"
     volumes:
       - type: bind
         source: ./ui/index.html

@@ -257,12 +257,12 @@ const TOKENS = {
   carol: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWNhcm9sLTAwNCIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImNhcm9sQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLm1lbWJlciJdLCJncm91cHMiOlsicmVhZGVycyJdfQ.eFOuWwnx4tagQzkEoTctfBMcCYnmfNns-FrgvGOZakGm5se-fNkf-zVuNRkFx4hczKcO4nZUEG54krlh_NT_WhIgL6Rre_WKd5wCQnUAylmrHgDRZ5Pt7_17a14e89XBNpAbu42We7jjA2hpGorr-HgxjIgSXSiVtuZRJPtVrQGjOIAQPMx3gM5SFTg3kdRyxXQZYMfux0JXriB0JPaEyRfOvDo0cFyFtbIjGiEaVPaZhGAifUyiFKzYRAW7mLJPZTjhXAF3Ud2wJLOMI0kjgBkVesI6BY7IR41cljSNd9HdEa1t4PhNJt6Oom1REqIsBeJW3HyRyRikZlxRqd5ngg'
 };
 
-// API base — relative so it works via TIP proxy at any prefix.
-// With TIP_API_PREFIX=/ (books example default), TIP forwards the full path to
-// EPG unchanged.  EPG's app.inbound.baseUri=/ means routes are at /books,
-// /bookshelves, /contains, /likes — no prefix needed here.
-// To use a different TIP_API_PREFIX (e.g. /api/), set const API = '/api'.
-const API = '';
+// API base — must match TIP_API_PREFIX (suite default /api/).  TIP strips the
+// prefix before forwarding, and EPG's app.inbound.baseUri=/ means routes are at
+// /entities/books, /lists/bookshelves, /relations/contains and
+// /entity-reactions/likes (see PAGES below).  The prefix cannot be / because
+// TIP also serves this UI at /.
+const API = '/api';
 
 /* ------------------------------------------------------------------ */
 /* State                                                                */
@@ -304,11 +304,16 @@ function setStatus(msg, isError) {
 /* Page routing                                                         */
 /* ------------------------------------------------------------------ */
 const PAGES = {
-  books:      { title: 'Books',      cols: ['_name','genre','publishedYear','pageCount','_validFromDateTime','_visibility'], detail: renderBooks },
-  bookshelves:{ title: 'Bookshelves',cols: ['_name','description','genre','_visibility'], detail: renderBookshelves },
-  contains:   { title: 'Contains',   cols: ['_listId','_entityId','order','note'], detail: renderContains },
-  likes:      { title: 'Likes',      cols: ['_entityId','_ownerUsers','_kind'], detail: renderLikes }
+  books:      { title: 'Books',      endpoint: '/entities/books',        cols: ['_name','genre','publishedYear','pageCount','_validFromDateTime','_visibility'], detail: renderBooks },
+  bookshelves:{ title: 'Bookshelves',endpoint: '/lists/bookshelves',      cols: ['_name','description','genre','_visibility'], detail: renderBookshelves },
+  contains:   { title: 'Contains',   endpoint: '/relations/contains',      cols: ['_listId','_entityId','order','note'], detail: renderContains },
+  likes:      { title: 'Likes',      endpoint: '/entity-reactions/likes', cols: ['_entityId','_ownerUsers','_kind'], detail: renderLikes }
 };
+
+// Collection URL of the current page, optionally with a record id.
+function endpoint(id) {
+  return PAGES[currentPage].endpoint + (id ? '/' + id : '');
+}
 
 function navigate(page) {
   currentPage = page;
@@ -327,8 +332,7 @@ async function loadPage() {
   const tb = document.getElementById('table-body');
   tb.innerHTML = '';
   try {
-    const path = currentPage === 'likes' ? '/likes' : '/' + currentPage;
-    const data = await api('GET', path);
+    const data = await api('GET', endpoint());
     const rows = Array.isArray(data) ? data : (data.data ?? []);
     renderTable(rows);
     setStatus(rows.length + ' record(s) loaded.');
@@ -420,8 +424,7 @@ async function openEdit(id) {
   document.getElementById('modal-title').textContent = 'Edit record';
   setStatus('Loading record…');
   try {
-    const path = currentPage === 'likes' ? '/likes/' + id : '/' + currentPage + '/' + id;
-    const rec = await api('GET', path);
+    const rec = await api('GET', endpoint(id));
     buildForm(rec);
     document.getElementById('modal').classList.add('open');
     setStatus('');
@@ -461,12 +464,10 @@ async function saveRecord() {
 
   try {
     if (editingId) {
-      const path = currentPage === 'likes' ? '/likes/' + editingId : '/' + currentPage + '/' + editingId;
-      await api('PATCH', path, body);
+      await api('PATCH', endpoint(editingId), body);
       setStatus('Record updated.');
     } else {
-      const path = currentPage === 'likes' ? '/likes' : '/' + currentPage;
-      await api('POST', path, body);
+      await api('POST', endpoint(), body);
       setStatus('Record created.');
     }
     closeModal();
@@ -481,7 +482,7 @@ async function saveRecord() {
 /* ------------------------------------------------------------------ */
 async function approveBook(id) {
   try {
-    await api('PATCH', '/books/' + id, { _validFromDateTime: new Date().toISOString() });
+    await api('PATCH', PAGES.books.endpoint + '/' + id, { _validFromDateTime: new Date().toISOString() });
     setStatus('Book approved.');
     loadPage();
   } catch(e) {
@@ -495,8 +496,7 @@ async function approveBook(id) {
 async function deleteRecord(id) {
   if (!confirm('Delete this record?')) return;
   try {
-    const path = currentPage === 'likes' ? '/likes/' + id : '/' + currentPage + '/' + id;
-    await api('DELETE', path);
+    await api('DELETE', endpoint(id));
     setStatus('Record deleted.');
     loadPage();
   } catch(e) {

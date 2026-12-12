@@ -106,6 +106,7 @@ docker compose \
   --env-file deploy/compose/env.d/core/epbo.env \
   --env-file deploy/compose/env.d/core/epgp.env \
   --env-file deploy/compose/env.d/core/epg.env \
+  --env-file deploy/compose/env.d/core/tip.env \
   --env-file examples/books/env.d/core/eps.env \
   --env-file examples/books/env.d/core/epbo.env \
   --env-file deploy/compose/sizing/4x16/infra.env \
@@ -117,12 +118,14 @@ docker compose \
 
 ## API endpoints (after startup)
 
-- Gateway: `http://localhost:8082/api/v1/`
-- Books: `http://localhost:8082/api/v1/books`
-- Bookshelves: `http://localhost:8082/api/v1/bookshelves`
-- Contains: `http://localhost:8082/api/v1/contains`
-- Likes: `http://localhost:8082/api/v1/likes`
-- Books on a shelf: `http://localhost:8082/api/v1/bookshelves/{id}/entities/books`
-- Shelves for a book: `http://localhost:8082/api/v1/books/{id}/lists/bookshelves`
-- Likes on a book: `http://localhost:8082/api/v1/books/{id}/reactions/likes`
-- OpenAPI spec: `http://localhost:8082/openapi.json`
+Through TIP (`http://localhost/api`, `TIP_API_PREFIX=/api/`) or directly on EPG (`http://localhost:8082`, without the `/api` prefix):
+
+- Books UI: `http://localhost/`
+- Books: `http://localhost/api/entities/books`
+- Bookshelves: `http://localhost/api/lists/bookshelves`
+- Contains: `http://localhost/api/relations/contains`
+- Likes: `http://localhost/api/entity-reactions/likes`
+- Books on a shelf: `http://localhost/api/lists/bookshelves/{id}/entities/books`
+- Shelves for a book: `http://localhost/api/entities/books/{id}/lists/bookshelves`
+- Likes on a book: `http://localhost/api/entities/books/{id}/reactions/likes`
+- OpenAPI spec: `http://localhost/api/openapi.json`

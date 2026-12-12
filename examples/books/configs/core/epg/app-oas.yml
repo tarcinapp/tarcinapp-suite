@@ -35,17 +35,17 @@ app:
     # TIP_API_PREFIX (without trailing slash), NOT EPG's internal host:port.
     #
     # Books example topology:
-    #   TIP_HOST_PORT  = 80  (TIP_API_PREFIX=/ → no path prefix after host)
+    #   TIP_HOST_PORT  = 80  (TIP_API_PREFIX=/api/ → canonical URL = http://localhost/api)
     #   EPG direct     = 8082  (kept for curl / Postman without TIP)
     #
     # The first entry is the canonical entry point (TIP).
     # The second entry documents the direct EPG fallback for development tools.
     # -------------------------------------------------------------------------
     servers:
-      - url: "http://localhost"
-        description: "Local Development via TIP (TIP_API_PREFIX=/)"
+      - url: "http://localhost/api"
+        description: "Local development"
       - url: "http://localhost:8082"
-        description: "Local Development (direct EPG access, no TIP)"
+        description: "Local development (direct access, no /api prefix)"
 
     # -------------------------------------------------------------------------
     # Controller aliases — domain projection over the generic API surface.
