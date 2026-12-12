@@ -39,9 +39,9 @@ services:
   # Expose when you need to hit the gateway directly from the host (e.g. Postman,
   # curl, frontend dev server).
   # ---------------------------------------------------------------------------
-   epg:
-     ports:
-       - "${EPG_HOST_PORT:-8081}:8081"
+  # epg:
+  #   ports:
+  #     - "${EPG_HOST_PORT:-8081}:8081"
 
   # ---------------------------------------------------------------------------
   # EPBO — Entity Persistence Base Orchestrator

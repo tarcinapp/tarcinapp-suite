@@ -7,21 +7,32 @@
 #
 # Profiles: core | epg | full
 #
+# Where configuration lives:
+#   - Environment variables (Compose variables from env.d/ and .env, mapped to
+#     Spring properties in the environment: block below): wiring to other
+#     containers (protocols, hosts, ports, Redis DB index), secrets, and
+#     log level.
+#   - Mounted YAML at /opt/config: gateway behaviour and API definition (OAS
+#     metadata, inbound settings incl. CORS, auth provider, route toggles ...).  The
+#     suite ships generic defaults in configs/core/epg; an example points
+#     EPG_CONFIG_DIR / the volume at its own directory to override them.
+#   - Precedence: container environment variables beat the mounted YAML files,
+#     so a key must not be set in both places.
+#
 # Required variables — must be supplied via --env-file or .env:
-#   REDIS_FOR_EPG_PASSWORD   — Redis authentication password          (from .env)
 #   REDIS_FOR_EPG_HOST       — Redis container DNS name               (from env.d/infra/redis-for-epg.env)
 #   REDIS_FOR_EPG_PORT       — Redis port                             (from env.d/infra/redis-for-epg.env)
+#   EPG_REDIS_DATABASE       — Redis logical database index           (from env.d/core/epg.env)
+#   REDIS_FOR_EPG_PASSWORD   — Redis authentication password          (from .env)
+#   EPG_BACKEND_PROTOCOL     — EPBO protocol                          (from env.d/core/epg.env)
 #   EPG_BACKEND_HOST         — EPBO container DNS name                (from env.d/core/epg.env)
 #   EPG_BACKEND_PORT         — EPBO port                              (from env.d/core/epg.env)
+#   EPG_OPA_PROTOCOL         — EPGP (OPA) protocol                    (from env.d/core/epg.env)
 #   EPG_OPA_HOST             — EPGP container DNS name                (from env.d/core/epg.env)
 #   EPG_OPA_PORT             — EPGP port                              (from env.d/core/epg.env)
 #   EPG_PORT                 — container HTTP port                    (from env.d/core/epg.env)
 #   EPG_LOG_LEVEL            — log verbosity                          (from env.d/core/epg.env)
 #   APP_SHORTCODE            — application shortcode                  (from .env)
-#
-# Direct container injection (env_file: configs/core/epg/app.env):
-#   APP_INBOUND_CORS_ALLOWEDORIGINS        — CORS exact origins       (suite default: empty)
-#   APP_INBOUND_CORS_ALLOWEDORIGINPATTERNS — CORS origin patterns     (suite default: http://localhost:*)
 #
 # Spring config volume (override per deployment or example):
 #   EPG_CONFIG_DIR  — host path mounted to /opt/config inside the container
@@ -44,16 +55,6 @@ services:
       - full
 
     # -------------------------------------------------------------------------
-    # Direct container injection — variables the application reads by their
-    # exact name.  No Compose interpolation happens here.
-    # APP_INBOUND_CORS_* are Spring Boot env-var bindings for
-    # app.inbound.cors.allowedOrigins / app.inbound.cors.allowedOriginPatterns.
-    # -------------------------------------------------------------------------
-    env_file:
-      - path: ../configs/core/epg/app.env
-        required: true
-
-    # -------------------------------------------------------------------------
     # Compose-interpolated environment — all values come from env.d/ files
     # passed on the CLI via --env-file.  No :-fallbacks here for variables
     # that have env.d counterparts; a missing value fails loudly at parse time.
@@ -63,22 +64,22 @@ services:
       APP_SHORTCODE: "${APP_SHORTCODE}"
 
       # Outbound — backend routing target (EPBO on epg-net)
+      APP_OUTBOUND_ROUTING_TARGET_PROTOCOL: "${EPG_BACKEND_PROTOCOL}"
       APP_OUTBOUND_ROUTING_TARGET_HOST: "${EPG_BACKEND_HOST}"
       APP_OUTBOUND_ROUTING_TARGET_PORT: "${EPG_BACKEND_PORT}"
-      APP_OUTBOUND_ROUTING_TARGET_PROTOCOL: "http"
 
       # Outbound — OPA policy server (EPGP on epg-net)
+      APP_OUTBOUND_OPA_PROTOCOL: "${EPG_OPA_PROTOCOL}"
       APP_OUTBOUND_OPA_HOST: "${EPG_OPA_HOST}"
       APP_OUTBOUND_OPA_PORT: "${EPG_OPA_PORT}"
-      APP_OUTBOUND_OPA_PROTOCOL: "http"
 
       # Outbound — Redis (redis-for-epg on epg-net)
       APP_OUTBOUND_REDIS_HOST: "${REDIS_FOR_EPG_HOST}"
       APP_OUTBOUND_REDIS_PORT: "${REDIS_FOR_EPG_PORT}"
-      APP_OUTBOUND_REDIS_DATABASE: "0"
+      APP_OUTBOUND_REDIS_DATABASE: "${EPG_REDIS_DATABASE}"
       APP_OUTBOUND_REDIS_PASSWORD: "${REDIS_FOR_EPG_PASSWORD}"
 
-      # Inbound — port
+      # Inbound — port (CORS lives in configs/core/epg/app-inbound.yml)
       APP_INBOUND_PORT: "${EPG_PORT}"
 
       # Logging

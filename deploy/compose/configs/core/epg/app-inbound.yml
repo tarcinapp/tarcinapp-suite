@@ -8,8 +8,16 @@
 # EPG.  Setting this to 1 tells EPG to trust the first X-Forwarded-For entry
 # as the real client IP, which is used for IP-based rate limiting and audit
 # logging.  Increase for each additional proxy hop between TIP and EPG.
+#
+# cors — suite default: allow all localhost ports via pattern.
+# To restrict to exact origins instead, replace with:
+#   cors:
+#     allowedOriginPatterns: ""
+#     allowedOrigins: "https://app.example.com"
 # =============================================================================
 
 app:
   inbound:
     trustedProxyCount: 1
+    cors:
+      allowedOriginPatterns: "http://localhost:*"

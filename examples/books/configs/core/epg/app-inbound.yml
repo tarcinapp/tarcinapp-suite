@@ -5,16 +5,22 @@
 # Mounted via the /opt/config/ volume; EPG's application.yml imports the
 # entire directory last so this file wins over the classpath default.
 #
-# Sets the CORS origin pattern for local development of the books frontend.
-# To restrict to a production origin instead, replace with:
-#   app:
-#     inbound:
-#       cors:
-#         allowedOriginPatterns: ""
-#         allowedOrigins: "https://books.example.com"
+# This directory replaces the suite's configs/core/epg mount, so every
+# override the books example needs must be present here.
+#
+# trustedProxyCount: 1 — TIP (nginx) is the single reverse proxy in front of
+# EPG.  EPG then trusts the first X-Forwarded-For entry as the real client IP
+# (used for IP-based rate limiting and audit logging).
+#
+# cors — origin pattern for local development of the books frontend and
+# direct API access.  To restrict to a production origin instead, replace with:
+#   cors:
+#     allowedOriginPatterns: ""
+#     allowedOrigins: "https://books.example.com"
 # =============================================================================
 
 app:
   inbound:
+    trustedProxyCount: 1
     cors:
       allowedOriginPatterns: "http://localhost:*"

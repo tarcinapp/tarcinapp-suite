@@ -53,9 +53,13 @@ services:
     # relative paths without a prefix.
     # -------------------------------------------------------------------------
     environment:
+      # Single-app mode — used when TIP_APPS is not set
       TIP_API_PREFIX: "${TIP_API_PREFIX:-/api/}"
-      TIP_EPG_HOST: "${TIP_EPG_HOST}"
-      TIP_EPG_PORT: "${TIP_EPG_PORT}"
+      TIP_EPG_HOST: "${TIP_EPG_HOST:-epg}"
+      TIP_EPG_PORT: "${TIP_EPG_PORT:-8081}"
+      # Multi-app mode — set to comma-separated prefix:host:port triplets
+      # e.g. TIP_APPS=/books/:books-epg:8081,/inventory/:inventory-epg:8081
+      TIP_APPS: "${TIP_APPS:-}"
       TIP_STATIC_ROOT: "${TIP_STATIC_ROOT:-/usr/share/nginx/html}"
 
     # -------------------------------------------------------------------------

@@ -45,8 +45,8 @@ services:
 
   # ---------------------------------------------------------------------------
   # EPG — point the Spring config volume at the books-specific config directory.
-  # CORS is no longer needed here: TIP is the single origin browsers call,
-  # so EPG only receives requests from TIP (same Docker network, not a browser).
+  # CORS is set in that directory's app-inbound.yml (kept for direct browser
+  # access to EPG; TIP is the normal single origin).
   # The port binding is kept as a convenience for direct API access (curl/Postman).
   # ---------------------------------------------------------------------------
   epg:
@@ -54,8 +54,12 @@ services:
       # Mount the books config directory to /opt/config/ inside the container.
       # Spring imports the entire directory after classpath defaults, so any
       # .yml file here with a matching classpath name overrides it.
+      # Note: this replaces the base mount (deploy/compose/configs/core/epg),
+      # so anything the suite sets there must be repeated here.  Wiring values
+      # (Redis DB, hosts) come from environment variables, which win over
+      # these files.
       # Currently provides:
-      #   app-inbound.yml          — CORS origin patterns (kept for direct access)
+      #   app-inbound.yml          — trustedProxyCount: 1, CORS origin patterns
       #   application-auth.yml     — RSA keypair for the books-idp issuer
       #   app-oas.yml              — Books API title, version and domain aliases
       #   application-route-toggles.yml — disables generic routes

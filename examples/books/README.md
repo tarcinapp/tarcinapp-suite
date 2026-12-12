@@ -63,10 +63,11 @@ examples/books/
 │   └── README.md               — RSA keypair, pre-signed tokens, minting guide
 ├── configs/
 │   └── core/
-│       └── epg/
-│           ├── app.env         — CORS direct-inject (env_file:)
-│           ├── app-auth.yml    — auth provider (RSA public key, issuer)
-│           └── app-oas.yml     — API identity + domain controller aliases
+│       └── epg/                — mounted at /opt/config (replaces the suite's configs/core/epg)
+│           ├── app-inbound.yml               — trustedProxyCount: 1, CORS origin patterns
+│           ├── application-auth.yml          — auth provider (RSA public key, issuer)
+│           ├── application-route-toggles.yml — disables generic routes
+│           └── app-oas.yml                   — API identity + domain controller aliases
 └── env.d/
     └── core/
         ├── eps.env             — allowed kinds, uniqueness, record limits
