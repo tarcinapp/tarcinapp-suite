@@ -108,7 +108,7 @@ Set by application logic only. User input is ignored.
 | Field | Type | Description |
 |:---|:---|:---|
 | `_version` | `integer` | Optimistic locking version. Auto-incremented on every single-record `PUT`/`PATCH`. **Not** incremented by bulk `PATCH /entities?where[...]`. On a conflict (stale version submitted), EPS returns `409 Conflict` with code `OPTIMISTIC-LOCKING-CONFLICT`. Callers should re-fetch the record and retry with the current version. |
-| `_idempotencyKey` | `string` | Hash for deduplication. Computed from configured idempotency fields (see *Idempotency Key* section). Never returned in responses but queryable. |
+| `_idempotencyKey` | `string` | Stored when the client supplies an `X-Idempotency-Key` request header on a create call. EPS uses it to detect and deduplicate retried requests. Never returned in responses but queryable via `filter[where][_idempotencyKey]`. |
 | `_parentsCount` | `integer` | Cached count of `_parents` array. Never in responses but filterable: `filter[where][_parentsCount]=0` finds root items. |
 | `_ownerUsersCount` | `integer` | Cached count of `_ownerUsers`. Filterable. |
 | `_ownerGroupsCount` | `integer` | Cached count of `_ownerGroups`. Filterable. |
@@ -355,28 +355,29 @@ Relations have no `_ownerUsers`. Authorization is derived from the list (must ow
 
 ## Idempotency Key
 
-EPS supports configurable idempotency to prevent duplicate records on retried requests.
+EPS supports header-driven idempotency to deduplicate retried create requests.
 
 ### How it works
 
-1. At record creation time, EPS computes an `_idempotencyKey` — a hash of the values of a configured set of fields on the incoming record.
-2. If an existing record in the same collection already has the same `_idempotencyKey`, EPS treats the request as a duplicate and **returns the existing record** with HTTP `200 OK` instead of creating a new one (`201 Created`).
-3. The `_idempotencyKey` field is never returned in API responses but is available for direct `filter[where]` querying.
+1. The client supplies an `X-Idempotency-Key: <value>` header on a `POST` create request.
+2. EPS checks whether a record already exists in the same collection with `_idempotencyKey` equal to that value.
+3. If found, EPS returns the **existing record** with HTTP `200 OK` — no new document is created.
+4. If not found, EPS writes the key's value onto the new document as `_idempotencyKey` before persisting it, so future retries are detected.
+5. `_idempotencyKey` is never returned in API responses but is queryable via `filter[where][_idempotencyKey]`.
 
-### Configuration
+### No server-side field-hash configuration
 
-Idempotency fields are configured per record type, with optional per-kind overrides:
+There are **no `IDEMPOTENCY_ENTITY`, `IDEMPOTENCY_LIST`, or similar environment variables** in EPS. The idempotency key is never computed automatically from payload fields. It is exclusively the value passed by the caller in the `X-Idempotency-Key` header. If the header is absent, no idempotency check is performed and the request is treated as a fresh create.
 
-```bash
-IDEMPOTENCY_ENTITY=               # e.g.: kind,name,createdBy
-IDEMPOTENCY_ENTITY_FOR_BOOK=      # override for _kind=book
-IDEMPOTENCY_LIST=
-IDEMPOTENCY_LIST_ENTITY_REL=
-IDEMPOTENCY_ENTITY_REACTION=
-IDEMPOTENCY_LIST_REACTION=
+The idempotency path in the controller ([`entities.controller.ts`](../../entity-persistence-service/src/controllers/entities.controller.ts)) reads:
+
+```typescript
+const idempotencyKey = this.req.headers['x-idempotency-key'];
+if (idempotencyKey) {
+  options = { ...options, idempotencyKey: String(idempotencyKey) };
+}
+return this.entityRepository.create(entity, options);
 ```
-
-> **Important:** Idempotency field names are specified **without** the underscore prefix and **before** managed field population. Use `name` (not `_name`), `kind` (not `_kind`), `createdBy` (not `_createdBy`). This is because the hash is computed before slug generation and other auto-fill steps run.
 
 ### Known limitation
 
@@ -386,6 +387,6 @@ If the earlier idempotent record was created as `_visibility: private` by a diff
 
 ## Related Documents
 - `00_SYSTEM_MANIFEST.md §4` — Managed fields table (concise version)
-- `10_COMPONENT_entity-persistence-service.md` — Configuration: allowed kinds, uniqueness, record limits, idempotency env vars
+- `10_COMPONENT_entity-persistence-service.md` — Configuration: allowed kinds, uniqueness, record limits
 - `21_CONCEPT_security-and-authorization.md` — How visibility and ownership drive access control; the full visibility × activeness matrix
 - `23_CONCEPT_query-language.md` — Filtering by managed fields, sets, and lookup resolution

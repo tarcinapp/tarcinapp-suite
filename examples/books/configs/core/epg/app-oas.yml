@@ -8,10 +8,15 @@
 # Gives the books deployment its own API identity and domain controller aliases.
 #
 # Domain model:
-#   entities        → books   (kind: book)
-#   lists           → bookshelves (kind: bookshelf)
-#   relations       → contains   (kind: contains)
-#   entityReactions → likes      (kind: like)
+#   entities        → books        (kind: book)
+#   lists           → bookshelves  (kind: bookshelf)
+#   lists           → home-sliders (kind: home-slider)
+#   lists           → top-sellers  (kind: top-seller)
+#   relations       → contains     (kind: contains)
+#   entityReactions → likes        (kind: like)
+#   entityReactions → dislikes     (kind: dislike)
+#   listReactions   → likes        (kind: like)
+#   listReactions   → dislikes     (kind: dislike)
 # =============================================================================
 
 app:
@@ -22,7 +27,8 @@ app:
     version: "1.0.0"
     description: |
       A simple books catalog API.
-      Manage books, bookshelves, memberships and likes.
+      Manage books, bookshelves, editorial lists (home-slider, top-seller),
+      memberships, likes, and dislikes.
 
     contact:
       name: "Books Team"
@@ -72,7 +78,27 @@ app:
                   "genre":         { "type": "string" },
                   "publishedYear": { "type": "integer", "minimum": 1000, "maximum": 2100 },
                   "pageCount":     { "type": "integer", "minimum": 1 },
-                  "isbnk":         { "type": "string" }
+                  "isbnk":         { "type": "string" },
+                  "cover": {
+                    "description": "Book cover colour: a single hex colour string or an ordered array of 2–5 hex colours for a linear gradient.",
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                        "description": "Single solid colour"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                        },
+                        "minItems": 2,
+                        "maxItems": 5,
+                        "description": "Gradient stops (linear, left-to-right)"
+                      }
+                    ]
+                  }
                 },
                 "required": ["_name"]
               }
@@ -83,18 +109,32 @@ app:
                   kind: bookshelf
                   description: "Bookshelves containing this book (read-only)"
 
+                - alias: home-sliders
+                  kind: home-slider
+                  description: "Home-slider lists this book appears in (read-only)"
+
+                - alias: top-sellers
+                  kind: top-seller
+                  description: "Top-seller lists this book appears in (read-only)"
+
               reactions:
                 - alias: likes
                   kind: like
                   description: "Likes on this book"
+
+                - alias: dislikes
+                  kind: dislike
+                  description: "Dislikes on this book"
 
                 - alias: comments
                   kind: comment
                   description: "Comments on this book"
 
       # -----------------------------------------------------------------------
-      # LISTS — bookshelves
-      # Fields: _name (required), description, genre
+      # LISTS — bookshelves, home-sliders, top-sellers
+      # bookshelves: user-created reading lists (_name, description, genre)
+      # home-sliders: editorial hero banner lists (_name, subtitle) — admin-approved
+      # top-sellers:  editorial top-seller lists  (_name, subtitle) — admin-approved
       # No redundant fields: public → _visibility (managed field)
       # -----------------------------------------------------------------------
       lists:
@@ -125,9 +165,61 @@ app:
                   kind: like
                   description: "Likes on this bookshelf"
 
+                - alias: dislikes
+                  kind: dislike
+                  description: "Dislikes on this bookshelf"
+
                 - alias: comments
                   kind: comment
                   description: "Comments on this bookshelf"
+
+          # -----------------------------------------------------------------------
+          # HOME-SLIDER — editorial hero banner list (admin-approved, max 1 active public)
+          # Fields: _name (required), subtitle
+          # -----------------------------------------------------------------------
+          - alias: home-sliders
+            kind: home-slider
+            description: "Editorial hero banner list (admin-approved, at most one active public)"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_name":    { "type": "string", "minLength": 1 },
+                  "subtitle": { "type": "string" }
+                },
+                "required": ["_name"]
+              }
+
+            through:
+              entities:
+                - alias: books
+                  kind: book
+                  description: "Books featured in the home slider"
+
+          # -----------------------------------------------------------------------
+          # TOP-SELLER — editorial top-seller list (admin-approved, max 1 active public)
+          # Fields: _name (required), subtitle
+          # -----------------------------------------------------------------------
+          - alias: top-sellers
+            kind: top-seller
+            description: "Editorial top-seller list (admin-approved, at most one active public)"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_name":    { "type": "string", "minLength": 1 },
+                  "subtitle": { "type": "string" }
+                },
+                "required": ["_name"]
+              }
+
+            through:
+              entities:
+                - alias: books
+                  kind: book
+                  description: "Books on the top-seller list"
 
       # -----------------------------------------------------------------------
       # RELATIONS — contains
@@ -152,8 +244,9 @@ app:
               }
 
       # -----------------------------------------------------------------------
-      # ENTITY REACTIONS — likes
+      # ENTITY REACTIONS — likes, dislikes
       # Schema-lite: only _entityId required (managed field, no custom fields).
+      # Uniqueness enforced by EPS: one active public like/dislike per user per book.
       # -----------------------------------------------------------------------
       entityReactions:
         aliases:
@@ -161,6 +254,23 @@ app:
             kind: like
             description: "Likes on books"
             validationEnabled: true
+            children: []
+            parents: []
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_entityId": { "type": "string" }
+                },
+                "required": ["_entityId"]
+              }
+
+          - alias: dislikes
+            kind: dislike
+            description: "Dislikes on books"
+            validationEnabled: true
+            children: []
+            parents: []
             schema: |
               {
                 "type": "object",
@@ -199,7 +309,8 @@ app:
                   }
 
       # -----------------------------------------------------------------------
-      # LIST REACTIONS — likes and comments on bookshelves
+      # LIST REACTIONS — likes, dislikes and comments on bookshelves
+      # Uniqueness enforced by EPS: one active public like/dislike per user per list.
       # -----------------------------------------------------------------------
       listReactions:
         aliases:
@@ -207,6 +318,23 @@ app:
             kind: like
             description: "Likes on bookshelves"
             validationEnabled: true
+            children: []
+            parents: []
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_listId": { "type": "string" }
+                },
+                "required": ["_listId"]
+              }
+
+          - alias: dislikes
+            kind: dislike
+            description: "Dislikes on bookshelves"
+            validationEnabled: true
+            children: []
+            parents: []
             schema: |
               {
                 "type": "object",

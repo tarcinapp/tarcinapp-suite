@@ -17,6 +17,11 @@
 #   cors:
 #     allowedOriginPatterns: ""
 #     allowedOrigins: "https://books.example.com"
+#
+# controllerBasePaths — domain-friendly URL segments:
+#   entities        → catalog         (/api/v1/catalog/books)
+#   entityReactions → book-reactions  (/api/v1/book-reactions/likes)
+#   lists, relations, listReactions left at their suite defaults.
 # =============================================================================
 
 app:
@@ -24,3 +29,6 @@ app:
     trustedProxyCount: 1
     cors:
       allowedOriginPatterns: "http://localhost:*"
+    controllerBasePaths:
+      entities:        catalog
+      entityReactions: book-reactions
