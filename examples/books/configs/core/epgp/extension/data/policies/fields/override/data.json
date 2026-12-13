@@ -3,7 +3,7 @@
     {
       "role": "admin",
       "operations": {
-        "find":   ["_parents"],
+        "find":   [],
         "create": ["_parents", "_children", "_childrenCount", "_parentsCount", "_ownerUsersCount", "_ownerGroupsCount", "_viewerUsersCount", "_viewerGroupsCount"],
         "update": ["_parents", "_children", "_childrenCount", "_parentsCount", "_ownerUsersCount", "_ownerGroupsCount", "_viewerUsersCount", "_viewerGroupsCount"]
       }
@@ -11,7 +11,7 @@
     {
       "role": "editor",
       "operations": {
-        "find":   ["_recordType", "_parents"],
+        "find":   ["_recordType"],
         "create": ["_recordType", "_createdDateTime", "_lastUpdatedDateTime", "_lastUpdatedBy", "_createdBy", "_idempotencyKey", "_parents", "_children", "_childrenCount", "_parentsCount", "_ownerUsersCount", "_ownerGroupsCount", "_viewerUsersCount", "_viewerGroupsCount"],
         "update": ["_recordType", "_kind", "_createdDateTime", "_lastUpdatedDateTime", "_lastUpdatedBy", "_createdBy", "_idempotencyKey", "_parents", "_children", "_childrenCount", "_parentsCount", "_ownerUsersCount", "_ownerGroupsCount", "_viewerUsersCount", "_viewerGroupsCount"]
       }
@@ -19,7 +19,7 @@
     {
       "role": "member",
       "operations": {
-        "find":   ["_recordType", "_version", "_idempotencyKey", "_application", "_parents"],
+        "find":   ["_recordType", "_version", "_idempotencyKey", "_application"],
         "create": ["_recordType", "_ownerUsers", "_createdDateTime", "_lastUpdatedDateTime", "_lastUpdatedBy", "_createdBy", "_validFromDateTime", "_validUntilDateTime", "_application", "_version", "_idempotencyKey", "_parents", "_children", "_childrenCount", "_parentsCount", "_ownerUsersCount", "_ownerGroupsCount", "_viewerUsersCount", "_viewerGroupsCount"],
         "update": ["_recordType", "_kind", "_createdDateTime", "_lastUpdatedDateTime", "_lastUpdatedBy", "_createdBy", "_validFromDateTime", "_validUntilDateTime", "_application", "_version", "_idempotencyKey", "_parents", "_children", "_childrenCount", "_parentsCount", "_ownerUsersCount", "_ownerGroupsCount", "_viewerUsersCount", "_viewerGroupsCount"]
       }
@@ -27,7 +27,7 @@
     {
       "role": "visitor",
       "operations": {
-        "find": ["_recordType", "_validFromDateTime", "_validUntilDateTime", "_visibility", "_version", "_lastUpdatedBy", "_lastUpdatedDateTime", "_idempotencyKey", "_viewerUsers", "_viewerGroups", "_application", "_parents"]
+        "find": ["_recordType", "_validFromDateTime", "_validUntilDateTime", "_visibility", "_version", "_lastUpdatedBy", "_lastUpdatedDateTime", "_idempotencyKey", "_viewerUsers", "_viewerGroups", "_application"]
       }
     }
   ],
@@ -35,10 +35,29 @@
     "entities": {
       "default": [
         {
+          "role": "admin",
+          "operations": {
+            "find": ["_parents", "_children"]
+          }
+        },
+        {
+          "role": "editor",
+          "operations": {
+            "find": ["_parents", "_children"]
+          }
+        },
+        {
           "role": "member",
           "operations": {
+            "find": ["_parents", "_children"],
             "create": ["_slug"],
             "update": ["_slug"]
+          }
+        },
+        {
+          "role": "visitor",
+          "operations": {
+            "find": ["_parents", "_children"]
           }
         }
       ],
@@ -47,10 +66,29 @@
     "lists": {
       "default": [
         {
+          "role": "admin",
+          "operations": {
+            "find": ["_parents", "_children"]
+          }
+        },
+        {
+          "role": "editor",
+          "operations": {
+            "find": ["_parents", "_children"]
+          }
+        },
+        {
           "role": "member",
           "operations": {
+            "find": ["_parents", "_children"],
             "create": ["_slug"],
             "update": ["_slug"]
+          }
+        },
+        {
+          "role": "visitor",
+          "operations": {
+            "find": ["_parents", "_children"]
           }
         }
       ],
@@ -61,20 +99,29 @@
         {
           "role": "admin",
           "operations": {
+            "find": ["_parents", "_children"],
             "update": ["_fromMetadata", "_toMetadata"]
           }
         },
         {
           "role": "editor",
           "operations": {
+            "find": ["_parents", "_children"],
             "update": ["_fromMetadata", "_toMetadata"]
           }
         },
         {
           "role": "member",
           "operations": {
+            "find": ["_parents", "_children"],
             "update": ["_entityId", "_listId", "_fromMetadata", "_toMetadata"],
             "create": []
+          }
+        },
+        {
+          "role": "visitor",
+          "operations": {
+            "find": ["_parents", "_children"]
           }
         }
       ],
