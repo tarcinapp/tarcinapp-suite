@@ -55,7 +55,7 @@ app:
 
       # -----------------------------------------------------------------------
       # ENTITIES — books
-      # Fields: _name (required), genre, publishedYear, pageCount, synopsis
+      # Fields: _name (required), genre, publishedYear, pageCount, isbnk
       # No redundant fields: title → _name, addedDate → _createdDateTime
       # -----------------------------------------------------------------------
       entities:
@@ -72,7 +72,7 @@ app:
                   "genre":         { "type": "string" },
                   "publishedYear": { "type": "integer", "minimum": 1000, "maximum": 2100 },
                   "pageCount":     { "type": "integer", "minimum": 1 },
-                  "synopsis":      { "type": "string" }
+                  "isbnk":         { "type": "string" }
                 },
                 "required": ["_name"]
               }
@@ -87,6 +87,10 @@ app:
                 - alias: likes
                   kind: like
                   description: "Likes on this book"
+
+                - alias: comments
+                  kind: comment
+                  description: "Comments on this book"
 
       # -----------------------------------------------------------------------
       # LISTS — bookshelves
@@ -120,6 +124,10 @@ app:
                 - alias: likes
                   kind: like
                   description: "Likes on this bookshelf"
+
+                - alias: comments
+                  kind: comment
+                  description: "Comments on this bookshelf"
 
       # -----------------------------------------------------------------------
       # RELATIONS — contains
@@ -162,8 +170,36 @@ app:
                 "required": ["_entityId"]
               }
 
+          - alias: comments
+            kind: comment
+            description: "Comments on books"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_entityId": { "type": "string" },
+                  "content":   { "type": "string", "minLength": 1 }
+                },
+                "required": ["_entityId", "content"]
+              }
+            children:
+              - alias: replies
+                kind: comment
+                description: "Replies to a comment"
+                validationEnabled: true
+                schema: |
+                  {
+                    "type": "object",
+                    "properties": {
+                      "_entityId": { "type": "string" },
+                      "content":   { "type": "string", "minLength": 1 }
+                    },
+                    "required": ["_entityId", "content"]
+                  }
+
       # -----------------------------------------------------------------------
-      # LIST REACTIONS — likes on bookshelves
+      # LIST REACTIONS — likes and comments on bookshelves
       # -----------------------------------------------------------------------
       listReactions:
         aliases:
@@ -179,5 +215,33 @@ app:
                 },
                 "required": ["_listId"]
               }
+
+          - alias: comments
+            kind: comment
+            description: "Comments on bookshelves"
+            validationEnabled: true
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_listId": { "type": "string" },
+                  "content": { "type": "string", "minLength": 1 }
+                },
+                "required": ["_listId", "content"]
+              }
+            children:
+              - alias: replies
+                kind: comment
+                description: "Replies to a comment"
+                validationEnabled: true
+                schema: |
+                  {
+                    "type": "object",
+                    "properties": {
+                      "_listId": { "type": "string" },
+                      "content": { "type": "string", "minLength": 1 }
+                    },
+                    "required": ["_listId", "content"]
+                  }
 
     tags: []

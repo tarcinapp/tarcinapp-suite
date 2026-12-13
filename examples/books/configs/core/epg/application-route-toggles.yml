@@ -17,5 +17,19 @@ app:
   toggles:
     tags:
       "off":
-      - generic
-      - hierarchical
+        - generic
+    routes:
+      "off":
+        # Disable Entity hierarchy routes (only comments support hierarchy)
+        - findEntityChildrenByKindAlias
+        - createEntityChildByKindAlias
+        - findEntityParentsByKindAlias
+        - findEntityHierarchyByKindAlias
+        - createEntityHierarchyByKindAlias
+
+        # Disable List hierarchy routes (only comments support hierarchy)
+        - findListChildrenByKindAlias
+        - createListChildByKindAlias
+        - findListParentsByKindAlias
+        - findListHierarchyByKindAlias
+        - createListHierarchyByKindAlias
