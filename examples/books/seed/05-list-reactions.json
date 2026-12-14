@@ -1,0 +1,215 @@
+[
+  {
+    "_comment": "============================================================",
+    "_comment2": "LIST REACTIONS — likes, dislikes, comments on bookshelves.",
+    "_comment3": "Routes:",
+    "_comment4": "  POST /list-reactions/likes    (_listId required)",
+    "_comment5": "  POST /list-reactions/dislikes  (_listId required)",
+    "_comment6": "  POST /list-reactions/comments  (_listId + content required)",
+    "_comment7": "  POST /list-reactions/comments/{id}/replies  (threaded)",
+    "_comment8": "Uniqueness: one active public like per user per list;",
+    "_comment9": "            one active public dislike per user per list.",
+    "_comment10": "LIST_REACTION_AUTO_APPROVE=true so _validFromDateTime is injected.",
+    "_comment11": "admin supplies _ownerUsers + _createdDateTime for history.",
+    "_comment12": "============================================================",
+
+    "route": "/list-reactions/likes",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "list-like:alice-likes-bob-shelf",
+        "body": {
+          "_listId": "$ref:shelf:bob-favourites",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-06-07T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:carol-likes-bob-shelf",
+        "body": {
+          "_listId": "$ref:shelf:bob-favourites",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-06-08T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:bob-likes-alice-classics",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-01-25T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:carol-likes-alice-classics",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-01-26T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:bob-likes-alice-scifi",
+        "body": {
+          "_listId": "$ref:shelf:alice-scifi",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-02-15T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:carol-likes-alice-scifi",
+        "body": {
+          "_listId": "$ref:shelf:alice-scifi",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-02-20T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:alice-likes-carol-dystopia",
+        "body": {
+          "_listId": "$ref:shelf:carol-dystopia",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-11-10T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:bob-likes-carol-nonfiction",
+        "body": {
+          "_listId": "$ref:shelf:carol-nonfiction",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-09-01T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:alice-likes-carol-nonfiction",
+        "body": {
+          "_listId": "$ref:shelf:carol-nonfiction",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-09-02T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:bob-likes-alice-tech",
+        "body": {
+          "_listId": "$ref:shelf:alice-tech",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-10-10T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:carol-likes-alice-tech",
+        "body": {
+          "_listId": "$ref:shelf:alice-tech",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-10-12T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "list-like:bob-likes-alice-fantasy",
+        "body": {
+          "_listId": "$ref:shelf:alice-fantasy",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-06-15T10:00:00.000Z"
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "DISLIKES on bookshelves — demonstrates that users can disagree.",
+    "route": "/list-reactions/dislikes",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "list-dislike:carol-dislikes-bob-toread",
+        "body": {
+          "_listId": "$ref:shelf:bob-to-read",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-10-01T10:00:00.000Z"
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "COMMENTS on bookshelves.",
+    "route": "/list-reactions/comments",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "shelf-comment:bob-on-alice-classics",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-01-26T10:00:00.000Z",
+          "content": "Perfect curation. This should be required reading for any literature fan."
+        }
+      },
+      {
+        "ref": "shelf-comment:carol-on-alice-classics",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-01-27T10:00:00.000Z",
+          "content": "Great list! Would love to see some more 20th-century picks added."
+        }
+      },
+      {
+        "ref": "shelf-comment:carol-on-alice-scifi",
+        "body": {
+          "_listId": "$ref:shelf:alice-scifi",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-02-20T10:00:00.000Z",
+          "content": "Solid list! I'd add The Left Hand of Darkness but this is already excellent."
+        }
+      },
+      {
+        "ref": "shelf-comment:alice-on-carol-nonfiction",
+        "body": {
+          "_listId": "$ref:shelf:carol-nonfiction",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-09-03T10:00:00.000Z",
+          "content": "Sapiens and Thinking Fast and Slow together — that's a devastating combo for changing how you see the world."
+        }
+      },
+      {
+        "ref": "shelf-comment:bob-on-alice-tech",
+        "body": {
+          "_listId": "$ref:shelf:alice-tech",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-10-11T10:00:00.000Z",
+          "content": "Bookmarking this. Clean Code and Pragmatic Programmer on the same shelf is exactly what I needed."
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "REPLIES to shelf comments — demonstrates threaded list reactions.",
+    "route": "/list-reactions/comments/{shelf-comment:carol-on-alice-classics}/replies",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "shelf-reply:alice-to-carol-classics",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-01-28T10:00:00.000Z",
+          "content": "Great suggestion! I'm planning to add some Hemingway and Fitzgerald next."
+        }
+      }
+    ]
+  },
+  {
+    "route": "/list-reactions/comments/{shelf-comment:bob-on-alice-tech}/replies",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "shelf-reply:alice-to-bob-tech",
+        "body": {
+          "_listId": "$ref:shelf:alice-tech",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-10-12T10:00:00.000Z",
+          "content": "Design Patterns is also on there! Great for understanding the patterns these books reference."
+        }
+      }
+    ]
+  }
+]

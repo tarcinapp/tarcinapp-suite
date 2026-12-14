@@ -1,0 +1,86 @@
+# =============================================================================
+# tarcinapp-suite — Seed tool service definition
+#
+# Included by an example's docker-compose.yml via the Compose V2 `include`
+# directive or run directly with `docker compose run --rm seed`.
+#
+# Profile: seed
+#
+# The seed container:
+#   1. Waits for EPG to be healthy (transitively: full chain is up).
+#   2. POSTs every item in the example's seed directory through EPG using the
+#      admin JWT and each item's declared "as" user token.
+#   3. Exits 0 on success, non-zero on any HTTP error.
+#
+# Required variables — supplied via --env-file or .env:
+#   SEED_EPG_BASE_URL   — internal EPG base URL reachable on epg-net
+#                         e.g. http://epg:8081
+#   SEED_DIR            — absolute path inside the container to the seed files
+#                         e.g. /seed/books  (bind-mounted by the example)
+#   SEED_TOKENS_<USER>  — JWT for each named actor (see seed/README.md)
+#                         e.g. SEED_TOKENS_ADMIN, SEED_TOKENS_ALICE, ...
+#
+# The example's docker-compose.yml overrides the `seed` service to:
+#   - bind-mount  ./seed          → /seed/<example>
+#   - bind-mount  ./auth/tokens   → /tokens  (optional; can use env vars)
+#   - set SEED_DIR=/seed/<example>
+#   - set SEED_TOKENS_* from the example's .env
+# =============================================================================
+
+services:
+  seed:
+    image: node:22-alpine
+    container_name: ${APP_SHORTCODE:-tarcinapp}-seed
+
+    profiles:
+      - seed
+
+    working_dir: /app
+
+    # -------------------------------------------------------------------------
+    # The runner is mounted read-only from the suite configs tree.
+    # The example's seed data is mounted separately at /seed.
+    # -------------------------------------------------------------------------
+    volumes:
+      - type: bind
+        source: ../configs/tools/seed
+        target: /app
+        read_only: true
+
+    # -------------------------------------------------------------------------
+    # Environment — base URL and seed directory injected at runtime.
+    # Token variables (SEED_TOKENS_*) are set by the example's .env or
+    # the --env-file for each named actor.
+    # -------------------------------------------------------------------------
+    environment:
+      SEED_EPG_BASE_URL: "${SEED_EPG_BASE_URL:-http://epg:8081}"
+      SEED_DIR: "${SEED_DIR:-/seed}"
+
+      # Actor tokens — examples override these in their own .env
+      SEED_TOKENS_ADMIN:  "${SEED_TOKENS_ADMIN:-}"
+      SEED_TOKENS_ALICE:  "${SEED_TOKENS_ALICE:-}"
+      SEED_TOKENS_BOB:    "${SEED_TOKENS_BOB:-}"
+      SEED_TOKENS_CAROL:  "${SEED_TOKENS_CAROL:-}"
+
+    # -------------------------------------------------------------------------
+    # Command — node runner is the entrypoint; no npm install needed.
+    # -------------------------------------------------------------------------
+    command: ["node", "seed.mjs"]
+
+    # -------------------------------------------------------------------------
+    # Startup ordering — wait until EPG is healthy so the full chain
+    # (EPG → EPBO → EPC → EPS → MongoDB) is ready.
+    # -------------------------------------------------------------------------
+    depends_on:
+      epg:
+        condition: service_healthy
+
+    # -------------------------------------------------------------------------
+    # Networks — epg-net only; calls EPG directly by container DNS name,
+    # bypassing TIP so no X-Forwarded-For requirement.
+    # -------------------------------------------------------------------------
+    networks:
+      epg-net:
+
+    # One-shot: never restart after seeding completes.
+    restart: "no"

@@ -1,0 +1,406 @@
+[
+  {
+    "_comment": "============================================================",
+    "_comment2": "CONTAINS — membership of books in bookshelves.",
+    "_comment3": "Route: POST /relations/contains",
+    "_comment4": "Required fields: _listId, _entityId, order (integer >= 0).",
+    "_comment5": "Uniqueness rules prevent: same book twice in same shelf,",
+    "_comment6": "  and duplicate order values within the same shelf.",
+    "_comment7": "RELATION_AUTO_APPROVE=true so no _validFromDateTime needed.",
+    "_comment8": "The shelf OWNER calls this. Admin can call for any shelf.",
+    "_comment9": "============================================================",
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:classics-hobbit",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_entityId": "$ref:book:hobbit",
+          "_createdDateTime": "2023-01-19T10:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:classics-lotr",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_entityId": "$ref:book:lotr-fellowship",
+          "_createdDateTime": "2023-01-19T10:01:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:classics-1984",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_entityId": "$ref:book:1984",
+          "_createdDateTime": "2023-03-16T10:00:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:classics-brave-new-world",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_entityId": "$ref:book:brave-new-world",
+          "_createdDateTime": "2023-04-02T10:00:00.000Z",
+          "order": 4
+        }
+      },
+      {
+        "ref": "contains:classics-crime-punishment",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_entityId": "$ref:book:crime-and-punishment",
+          "_createdDateTime": "2023-07-16T10:00:00.000Z",
+          "order": 5
+        }
+      },
+      {
+        "ref": "contains:classics-to-kill",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_entityId": "$ref:book:to-kill-a-mockingbird",
+          "_createdDateTime": "2023-11-02T10:00:00.000Z",
+          "order": 6
+        }
+      },
+      {
+        "ref": "contains:classics-gatsby",
+        "body": {
+          "_listId": "$ref:shelf:alice-classics",
+          "_entityId": "$ref:book:great-gatsby",
+          "_createdDateTime": "2023-11-11T10:00:00.000Z",
+          "order": 7
+        }
+      }
+    ]
+  },
+  {
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:scifi-dune",
+        "body": {
+          "_listId": "$ref:shelf:alice-scifi",
+          "_entityId": "$ref:book:dune",
+          "_createdDateTime": "2023-02-02T11:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:scifi-foundation",
+        "body": {
+          "_listId": "$ref:shelf:alice-scifi",
+          "_entityId": "$ref:book:foundation",
+          "_createdDateTime": "2023-02-11T11:00:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:scifi-neuromancer",
+        "body": {
+          "_listId": "$ref:shelf:alice-scifi",
+          "_entityId": "$ref:book:neuromancer",
+          "_createdDateTime": "2023-03-06T14:00:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:scifi-hitchhiker",
+        "body": {
+          "_listId": "$ref:shelf:alice-scifi",
+          "_entityId": "$ref:book:hitchhikers-guide",
+          "_createdDateTime": "2023-04-21T12:00:00.000Z",
+          "order": 4
+        }
+      },
+      {
+        "ref": "contains:scifi-enders",
+        "body": {
+          "_listId": "$ref:shelf:alice-scifi",
+          "_entityId": "$ref:book:enders-game",
+          "_createdDateTime": "2023-05-11T08:00:00.000Z",
+          "order": 5
+        }
+      }
+    ]
+  },
+  {
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:fantasy-hobbit",
+        "body": {
+          "_listId": "$ref:shelf:alice-fantasy",
+          "_entityId": "$ref:book:hobbit",
+          "_createdDateTime": "2023-05-31T09:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:fantasy-lotr",
+        "body": {
+          "_listId": "$ref:shelf:alice-fantasy",
+          "_entityId": "$ref:book:lotr-fellowship",
+          "_createdDateTime": "2023-05-31T09:01:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:fantasy-name-of-wind",
+        "body": {
+          "_listId": "$ref:shelf:alice-fantasy",
+          "_entityId": "$ref:book:name-of-the-wind",
+          "_createdDateTime": "2023-05-31T09:02:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:fantasy-way-of-kings",
+        "body": {
+          "_listId": "$ref:shelf:alice-fantasy",
+          "_entityId": "$ref:book:way-of-kings",
+          "_createdDateTime": "2023-06-11T09:00:00.000Z",
+          "order": 4
+        }
+      }
+    ]
+  },
+  {
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:tech-clean-code",
+        "body": {
+          "_listId": "$ref:shelf:alice-tech",
+          "_entityId": "$ref:book:clean-code",
+          "_createdDateTime": "2023-10-06T08:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:tech-pragmatic",
+        "body": {
+          "_listId": "$ref:shelf:alice-tech",
+          "_entityId": "$ref:book:pragmatic-programmer",
+          "_createdDateTime": "2023-11-21T14:00:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:tech-design-patterns",
+        "body": {
+          "_listId": "$ref:shelf:alice-tech",
+          "_entityId": "$ref:book:design-patterns",
+          "_createdDateTime": "2023-10-06T08:01:00.000Z",
+          "order": 3
+        }
+      }
+    ]
+  },
+  {
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:bob-hobbit",
+        "body": {
+          "_listId": "$ref:shelf:bob-favourites",
+          "_entityId": "$ref:book:hobbit",
+          "_createdDateTime": "2023-06-02T12:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:bob-dune",
+        "body": {
+          "_listId": "$ref:shelf:bob-favourites",
+          "_entityId": "$ref:book:dune",
+          "_createdDateTime": "2023-06-03T12:00:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:bob-hitchhiker",
+        "body": {
+          "_listId": "$ref:shelf:bob-favourites",
+          "_entityId": "$ref:book:hitchhikers-guide",
+          "_createdDateTime": "2023-06-04T12:00:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:bob-toread-way",
+        "body": {
+          "_listId": "$ref:shelf:bob-to-read",
+          "_entityId": "$ref:book:way-of-kings",
+          "_createdDateTime": "2023-09-11T15:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:bob-toread-sapiens",
+        "body": {
+          "_listId": "$ref:shelf:bob-to-read",
+          "_entityId": "$ref:book:sapiens",
+          "_createdDateTime": "2023-09-11T15:01:00.000Z",
+          "order": 2
+        }
+      }
+    ]
+  },
+  {
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:carol-nonfiction-sapiens",
+        "body": {
+          "_listId": "$ref:shelf:carol-nonfiction",
+          "_entityId": "$ref:book:sapiens",
+          "_createdDateTime": "2023-08-26T14:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:carol-nonfiction-atomic",
+        "body": {
+          "_listId": "$ref:shelf:carol-nonfiction",
+          "_entityId": "$ref:book:atomic-habits",
+          "_createdDateTime": "2023-08-27T14:00:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:carol-nonfiction-thinking",
+        "body": {
+          "_listId": "$ref:shelf:carol-nonfiction",
+          "_entityId": "$ref:book:thinking-fast-slow",
+          "_createdDateTime": "2023-09-06T10:00:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:carol-dystopia-1984",
+        "body": {
+          "_listId": "$ref:shelf:carol-dystopia",
+          "_entityId": "$ref:book:1984",
+          "_createdDateTime": "2023-11-06T10:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:carol-dystopia-brave",
+        "body": {
+          "_listId": "$ref:shelf:carol-dystopia",
+          "_entityId": "$ref:book:brave-new-world",
+          "_createdDateTime": "2023-11-06T10:01:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:carol-dystopia-road",
+        "body": {
+          "_listId": "$ref:shelf:carol-dystopia",
+          "_entityId": "$ref:book:the-road",
+          "_createdDateTime": "2023-11-06T10:02:00.000Z",
+          "order": 3
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "home-slider membership — admin adds featured books to the slider",
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:slider-dune",
+        "body": {
+          "_listId": "$ref:home-slider:featured",
+          "_entityId": "$ref:book:dune",
+          "_createdDateTime": "2023-12-01T09:00:00.000Z",
+          "order": 1,
+          "note": "December featured title"
+        }
+      },
+      {
+        "ref": "contains:slider-atomic-habits",
+        "body": {
+          "_listId": "$ref:home-slider:featured",
+          "_entityId": "$ref:book:atomic-habits",
+          "_createdDateTime": "2023-12-01T09:01:00.000Z",
+          "order": 2,
+          "note": "Popular self-help pick"
+        }
+      },
+      {
+        "ref": "contains:slider-hitchhiker",
+        "body": {
+          "_listId": "$ref:home-slider:featured",
+          "_entityId": "$ref:book:hitchhikers-guide",
+          "_createdDateTime": "2023-12-01T09:02:00.000Z",
+          "order": 3,
+          "note": "Feel-good classic"
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "top-seller membership — admin populates the top-sellers list",
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:topseller-atomic",
+        "body": {
+          "_listId": "$ref:top-seller:current",
+          "_entityId": "$ref:book:atomic-habits",
+          "_createdDateTime": "2023-12-01T09:30:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:topseller-sapiens",
+        "body": {
+          "_listId": "$ref:top-seller:current",
+          "_entityId": "$ref:book:sapiens",
+          "_createdDateTime": "2023-12-01T09:31:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:topseller-dune",
+        "body": {
+          "_listId": "$ref:top-seller:current",
+          "_entityId": "$ref:book:dune",
+          "_createdDateTime": "2023-12-01T09:32:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:topseller-way-of-kings",
+        "body": {
+          "_listId": "$ref:top-seller:current",
+          "_entityId": "$ref:book:way-of-kings",
+          "_createdDateTime": "2023-12-01T09:33:00.000Z",
+          "order": 4
+        }
+      },
+      {
+        "ref": "contains:topseller-pragmatic",
+        "body": {
+          "_listId": "$ref:top-seller:current",
+          "_entityId": "$ref:book:pragmatic-programmer",
+          "_createdDateTime": "2023-12-01T09:34:00.000Z",
+          "order": 5
+        }
+      }
+    ]
+  }
+]

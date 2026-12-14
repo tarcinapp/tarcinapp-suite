@@ -1,0 +1,152 @@
+[
+  {
+    "_comment": "============================================================",
+    "_comment2": "BOOKSHELVES — user-created reading lists.",
+    "_comment3": "Lists with auto-approve=true get _validFromDateTime injected",
+    "_comment4": "by EPBO automatically; no need to supply it here.",
+    "_comment5": "admin creates all shelves with explicit _ownerUsers so that",
+    "_comment6": "the records are owned by the right user, and admin can supply",
+    "_comment7": "_createdDateTime to give the catalog a realistic history.",
+    "_comment8": "============================================================",
+
+    "route": "/lists/bookshelves",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "shelf:alice-classics",
+        "body": {
+          "_name": "Essential Classics",
+          "_ownerUsers": ["user-alice-002"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-01-18T10:00:00.000Z",
+          "description": "The literary works every reader should experience at least once.",
+          "genre": "Classic Literature"
+        }
+      },
+      {
+        "ref": "shelf:alice-scifi",
+        "body": {
+          "_name": "Best of Sci-Fi",
+          "_ownerUsers": ["user-alice-002"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-02-05T11:00:00.000Z",
+          "description": "Landmark science-fiction novels that defined the genre.",
+          "genre": "Science Fiction"
+        }
+      },
+      {
+        "ref": "shelf:alice-fantasy",
+        "body": {
+          "_name": "Fantasy Essentials",
+          "_ownerUsers": ["user-alice-002"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-05-30T09:00:00.000Z",
+          "description": "From Middle-earth to the Stormlight Archive — the fantasy canon.",
+          "genre": "Fantasy"
+        }
+      },
+      {
+        "ref": "shelf:alice-tech",
+        "body": {
+          "_name": "Developer Bookshelf",
+          "_ownerUsers": ["user-alice-002"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-10-05T08:00:00.000Z",
+          "description": "Timeless books for software engineers and architects.",
+          "genre": "Technology"
+        }
+      },
+      {
+        "ref": "shelf:bob-favourites",
+        "body": {
+          "_name": "Bob's All-Time Favourites",
+          "_ownerUsers": ["user-bob-003"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-06-01T12:00:00.000Z",
+          "description": "The books I keep coming back to.",
+          "genre": "Mixed"
+        }
+      },
+      {
+        "ref": "shelf:bob-to-read",
+        "body": {
+          "_name": "Bob's To-Read List",
+          "_ownerUsers": ["user-bob-003"],
+          "_visibility": "protected",
+          "_createdDateTime": "2023-09-10T15:00:00.000Z",
+          "description": "My reading queue — work in progress.",
+          "genre": "Mixed"
+        }
+      },
+      {
+        "ref": "shelf:carol-nonfiction",
+        "body": {
+          "_name": "Carol's Non-Fiction Picks",
+          "_ownerUsers": ["user-carol-004"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-08-25T14:00:00.000Z",
+          "description": "Understanding the real world through great writing.",
+          "genre": "Non-Fiction"
+        }
+      },
+      {
+        "ref": "shelf:carol-dystopia",
+        "body": {
+          "_name": "Carol's Dystopia Corner",
+          "_ownerUsers": ["user-carol-004"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-11-05T10:00:00.000Z",
+          "description": "Dark visions of the future. Recommended with caution.",
+          "genre": "Dystopian Fiction"
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "============================================================",
+    "_comment2": "HOME-SLIDER — editorial hero banner.",
+    "_comment3": "Requires admin approval (LIST_AUTO_APPROVE_FOR_HOME_SLIDER=false).",
+    "_comment4": "Max 1 active public at a time.",
+    "_comment5": "admin creates AND approves by supplying _validFromDateTime.",
+    "_comment6": "============================================================",
+
+    "route": "/lists/home-sliders",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "home-slider:featured",
+        "body": {
+          "_name": "Featured This Month",
+          "_ownerUsers": ["user-admin-001"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-12-01T08:00:00.000Z",
+          "_validFromDateTime": "2023-12-01T08:30:00.000Z",
+          "subtitle": "Our hand-picked highlights for December"
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "============================================================",
+    "_comment2": "TOP-SELLERS — editorial bestseller list.",
+    "_comment3": "Requires admin approval (LIST_AUTO_APPROVE_FOR_TOP_SELLER=false).",
+    "_comment4": "Max 1 active public at a time.",
+    "_comment5": "============================================================",
+
+    "route": "/lists/top-sellers",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "top-seller:current",
+        "body": {
+          "_name": "Top Sellers — Q4 2023",
+          "_ownerUsers": ["user-admin-001"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-12-01T08:00:00.000Z",
+          "_validFromDateTime": "2023-12-01T08:30:00.000Z",
+          "subtitle": "The most-read titles of the quarter"
+        }
+      }
+    ]
+  }
+]

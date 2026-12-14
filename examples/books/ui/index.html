@@ -3,602 +3,1390 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Books — tarcinapp example</title>
+  <title>Readly — Book Catalog</title>
   <style>
-    /* ------------------------------------------------------------------ */
-    /* Reset & base                                                         */
-    /* ------------------------------------------------------------------ */
+    /* ── Reset & Base ─────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
-      font-size: 14px;
-      line-height: 1.6;
-      background: #f7f8fa;
-      color: #1f2328;
+    :root {
+      --cream:       #f9f4ef;
+      --cream-dark:  #f2e9e1;
+      --brown-dark:  #3c2a1e;
+      --brown-mid:   #6b4c3b;
+      --brown-light: #9e7b65;
+      --accent:      #c0392b;
+      --accent-dark: #96281c;
+      --gold:        #c9a84c;
+      --text:        #2c1810;
+      --text-muted:  #7a5c4e;
+      --text-light:  #b08c7d;
+      --divider:     #e3d5ca;
+      --white:       #ffffff;
+      --badge-bg:    #fdf5ef;
+      --shadow:      0 2px 12px rgba(60,42,30,.12);
+      --shadow-lg:   0 8px 32px rgba(60,42,30,.18);
+      --radius:      10px;
+      --radius-sm:   6px;
+      --font-serif:  Georgia, 'Times New Roman', serif;
+      --font-sans:   'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
-    /* ------------------------------------------------------------------ */
-    /* Layout                                                               */
-    /* ------------------------------------------------------------------ */
-    header {
-      background: #1f2328;
-      color: #fff;
+    body {
+      font-family: var(--font-sans);
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Top Nav ──────────────────────────────────────────────── */
+    .topnav {
+      background: var(--brown-dark);
+      color: var(--white);
       padding: 0 24px;
       display: flex;
       align-items: center;
-      gap: 16px;
-      height: 48px;
+      gap: 24px;
+      height: 54px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.35);
     }
-    header h1 { font-size: 16px; font-weight: 600; }
-    header span { font-size: 12px; color: #8b949e; }
-
-    .layout {
-      display: flex;
-      height: calc(100vh - 48px);
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Sidebar                                                              */
-    /* ------------------------------------------------------------------ */
-    .sidebar {
-      width: 220px;
+    .topnav-brand {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      cursor: pointer;
       flex-shrink: 0;
-      background: #fff;
-      border-right: 1px solid #e5e7eb;
+    }
+    .topnav-tabs {
       display: flex;
-      flex-direction: column;
-      padding: 16px 0;
-    }
-    .sidebar-section {
-      padding: 4px 16px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #57606a;
-    }
-    .sidebar nav a {
-      display: block;
-      padding: 6px 24px;
-      text-decoration: none;
-      color: #1f2328;
-      border-left: 3px solid transparent;
-      font-size: 13px;
-    }
-    .sidebar nav a:hover { background: #f7f8fa; }
-    .sidebar nav a.active {
-      border-left-color: #3b82d4;
-      background: #eff6ff;
-      font-weight: 500;
-    }
-
-    .sidebar-section.user-section {
-      margin-top: auto;
-      border-top: 1px solid #e5e7eb;
-      padding-top: 12px;
-    }
-    .user-select {
-      margin: 4px 16px 0;
-      width: calc(100% - 32px);
-      padding: 5px 8px;
-      font-size: 12px;
-      border: 1px solid #d0d7de;
-      border-radius: 4px;
-      background: #fff;
-      color: #1f2328;
-      cursor: pointer;
-    }
-
-    /* ------------------------------------------------------------------ */
-    /* Main content                                                         */
-    /* ------------------------------------------------------------------ */
-    .main {
+      gap: 4px;
       flex: 1;
-      overflow-y: auto;
-      padding: 24px;
     }
-
-    .page-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-    .page-header h2 { font-size: 18px; font-weight: 600; }
-
-    /* ------------------------------------------------------------------ */
-    /* Toolbar                                                              */
-    /* ------------------------------------------------------------------ */
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    button {
+    .topnav-tab {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,.65);
+      font-size: 14px;
+      font-family: var(--font-sans);
       padding: 6px 14px;
-      font-size: 13px;
-      border-radius: 4px;
-      border: 1px solid #d0d7de;
-      background: #fff;
-      color: #1f2328;
+      border-radius: var(--radius-sm);
       cursor: pointer;
+      transition: all .18s;
     }
-    button:hover { background: #f7f8fa; }
-    button.primary {
-      background: #3b82d4;
-      border-color: #3b82d4;
-      color: #fff;
+    .topnav-tab:hover { background: rgba(255,255,255,.1); color: var(--white); }
+    .topnav-tab.active { background: rgba(255,255,255,.18); color: var(--white); font-weight: 600; }
+    .topnav-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
-    button.primary:hover { background: #2563c0; border-color: #2563c0; }
-    button.danger { color: #cf222e; border-color: #ffa8a8; }
-    button.danger:hover { background: #fff0f0; }
-    button:disabled { opacity: 0.45; cursor: default; }
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--white);
+      flex-shrink: 0;
+    }
+    .user-select-wrap { position: relative; }
+    .user-select-wrap select {
+      background: var(--brown-mid);
+      border: 1px solid rgba(255,255,255,.25);
+      color: var(--white);
+      padding: 5px 28px 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      cursor: pointer;
+      appearance: none;
+    }
+    .user-select-wrap select option {
+      background: var(--brown-dark);
+      color: var(--white);
+    }
+    .user-select-wrap::after {
+      content: '▾';
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      pointer-events: none; color: rgba(255,255,255,.6); font-size: 11px;
+    }
 
-    /* ------------------------------------------------------------------ */
-    /* Status & errors                                                      */
-    /* ------------------------------------------------------------------ */
-    .status-bar {
-      font-size: 12px;
-      color: #57606a;
-      margin-bottom: 12px;
-      min-height: 18px;
+    /* ── Layout ───────────────────────────────────────────────── */
+    .content-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
     }
-    .status-bar.error { color: #cf222e; }
 
-    /* ------------------------------------------------------------------ */
-    /* Table                                                                */
-    /* ------------------------------------------------------------------ */
-    .table-wrap {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 6px;
+    /* ── View containers ──────────────────────────────────────── */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ── Status toast ─────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      background: var(--brown-dark); color: var(--white);
+      padding: 12px 20px; border-radius: var(--radius-sm);
+      font-size: 13px; box-shadow: var(--shadow-lg);
+      opacity: 0; transform: translateY(10px);
+      transition: all .25s; pointer-events: none;
+      max-width: 340px;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.error { background: #8b1a1a; }
+
+    /* ── Hero Slider ──────────────────────────────────────────── */
+    .hero-section { margin: 28px 0 36px; }
+    .hero-label {
+      font-family: var(--font-serif);
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 2px;
+      color: var(--brown-light);
+      margin-bottom: 14px;
+    }
+    .hero-slider-wrap { position: relative; overflow: hidden; border-radius: 14px; }
+    .hero-slides { display: flex; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+    .hero-slide {
+      min-width: 100%;
+      display: flex;
+      align-items: stretch;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 240px;
+    }
+    .hero-slide-cover {
+      width: 160px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 15px; font-weight: bold;
+      color: rgba(255,255,255,.9);
+      text-align: center; padding: 20px;
+      position: relative;
+    }
+    .hero-slide-cover-title {
+      position: relative; z-index: 2;
+      text-shadow: 0 1px 4px rgba(0,0,0,.4);
+    }
+    .hero-slide-info {
+      flex: 1;
+      padding: 32px 36px;
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 10px;
+    }
+    .hero-editorial-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--accent);
+      background: rgba(192,57,43,.08);
+      padding: 3px 10px; border-radius: 20px;
+      align-self: flex-start;
+    }
+    .hero-slide-title {
+      font-family: var(--font-serif);
+      font-size: 26px; font-weight: bold;
+      color: var(--brown-dark);
+      line-height: 1.2;
+    }
+    .hero-slide-meta { font-size: 13px; color: var(--text-muted); }
+    .hero-slide-genre {
+      display: inline-block;
+      background: var(--cream-dark);
+      color: var(--brown-mid);
+      font-size: 12px; font-weight: 600;
+      padding: 3px 10px; border-radius: 20px;
+      align-self: flex-start;
+    }
+    .hero-slide-btn {
+      margin-top: 8px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent);
+      color: var(--white);
+      border: none; border-radius: var(--radius-sm);
+      padding: 9px 20px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      align-self: flex-start;
+      transition: background .18s;
+    }
+    .hero-slide-btn:hover { background: var(--accent-dark); }
+    .slider-dots {
+      display: flex; justify-content: center; gap: 8px; margin-top: 14px;
+    }
+    .slider-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--divider); cursor: pointer; transition: all .2s;
+    }
+    .slider-dot.active { background: var(--brown-mid); transform: scale(1.3); }
+    .slider-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,.85); border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px; color: var(--brown-dark);
+      box-shadow: var(--shadow); z-index: 2;
+      transition: all .18s;
+    }
+    .slider-nav:hover { background: var(--white); }
+    .slider-nav.prev { left: 12px; }
+    .slider-nav.next { right: 12px; }
+
+    /* ── Section Headers ──────────────────────────────────────── */
+    .section-header {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin: 36px 0 16px;
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 20px; font-weight: bold; color: var(--brown-dark);
+    }
+    .section-link {
+      font-size: 13px; color: var(--accent);
+      cursor: pointer; font-weight: 600;
+    }
+    .section-link:hover { text-decoration: underline; }
+
+    /* ── Horizontal Scroll Rail ───────────────────────────────── */
+    .book-rail {
+      display: flex; gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--divider) transparent;
+    }
+    .book-rail::-webkit-scrollbar { height: 5px; }
+    .book-rail::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 3px; }
+
+    /* ── Book Card ────────────────────────────────────────────── */
+    .book-card {
+      flex-shrink: 0;
+      width: 130px;
+      cursor: pointer;
+      transition: transform .2s;
+    }
+    .book-card:hover { transform: translateY(-3px); }
+    .book-card:hover .book-card-cover { box-shadow: 0 8px 24px rgba(60,42,30,.25); }
+    .book-card-cover {
+      width: 130px; height: 190px;
+      border-radius: var(--radius-sm);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 12px;
+      font-family: var(--font-serif);
+      font-size: 12px; font-weight: bold;
+      color: rgba(255,255,255,.92);
+      text-shadow: 0 1px 3px rgba(0,0,0,.35);
+      box-shadow: 0 4px 14px rgba(60,42,30,.2);
+      transition: box-shadow .2s;
+      position: relative;
       overflow: hidden;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
+    .book-card-cover::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.08) 0%, transparent 60%);
+      pointer-events: none;
     }
-    thead { background: #f7f8fa; }
-    th {
-      padding: 10px 14px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 12px;
-      color: #57606a;
-      border-bottom: 1px solid #e5e7eb;
+    .book-card-title {
+      font-size: 12px; font-weight: 600;
+      color: var(--brown-dark);
+      margin-top: 10px;
+      line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    td {
-      padding: 10px 14px;
-      border-bottom: 1px solid #f0f2f4;
-      vertical-align: top;
-    }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #f7f8fa; }
-
-    .badge {
-      display: inline-block;
-      padding: 1px 7px;
-      border-radius: 10px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-    .badge.active   { background: #ddfbe7; color: #116329; }
-    .badge.pending  { background: #fff8c5; color: #9a6700; }
-    .badge.inactive { background: #f0f2f4; color: #57606a; }
-    .badge.public   { background: #ddf4ff; color: #0969da; }
-
-    .empty {
-      padding: 48px 24px;
-      text-align: center;
-      color: #57606a;
+    .book-card-genre {
+      font-size: 11px; color: var(--text-light);
+      margin-top: 3px;
     }
 
-    /* ------------------------------------------------------------------ */
-    /* Modal                                                                */
-    /* ------------------------------------------------------------------ */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.4);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
+    /* ── Top Sellers Rail ─────────────────────────────────────── */
+    .topseller-card {
+      flex-shrink: 0;
+      width: 280px;
+      display: flex; gap: 14px; align-items: flex-start;
+      background: var(--white);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      padding: 14px;
+      cursor: pointer;
+      transition: all .2s;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 8px;
-      width: 480px;
-      max-width: 95vw;
-      padding: 24px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    .topseller-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .topseller-rank {
+      font-family: var(--font-serif);
+      font-size: 28px; font-weight: bold;
+      color: var(--gold);
+      line-height: 1; flex-shrink: 0;
+      min-width: 28px;
     }
-    .modal h3 { font-size: 16px; margin-bottom: 16px; }
-    .form-row { margin-bottom: 14px; }
-    .form-row label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #57606a;
-      margin-bottom: 4px;
-    }
-    .form-row input, .form-row textarea, .form-row select {
-      width: 100%;
-      padding: 7px 10px;
-      font-size: 13px;
-      border: 1px solid #d0d7de;
+    .topseller-cover {
+      width: 56px; height: 80px;
       border-radius: 4px;
-      font-family: inherit;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(60,42,30,.2);
     }
-    .form-row textarea { height: 80px; resize: vertical; }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
+    .topseller-info { flex: 1; min-width: 0; }
+    .topseller-title {
+      font-family: var(--font-serif);
+      font-size: 14px; font-weight: bold;
+      color: var(--brown-dark);
+      line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .topseller-genre {
+      font-size: 11px; color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .topseller-likes {
+      font-size: 12px; color: var(--accent);
+      margin-top: 6px; display: flex; align-items: center; gap: 4px;
+    }
+
+    /* ── Books Grid ───────────────────────────────────────────── */
+    .search-bar {
+      display: flex; gap: 10px; align-items: center;
+      margin: 24px 0 20px;
+    }
+    .search-input {
+      flex: 1; padding: 10px 16px;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-sm);
+      font-size: 14px; background: var(--white);
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--brown-light); }
+    .genre-filter {
+      padding: 9px 14px;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-sm);
+      font-size: 13px; background: var(--white);
+      color: var(--text); cursor: pointer;
+    }
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 20px;
+    }
+    .books-grid .book-card { width: auto; }
+    .books-grid .book-card-cover { width: 100%; }
+
+    /* ── Book Detail ──────────────────────────────────────────── */
+    .book-detail-wrap { padding: 28px 0; }
+    .book-detail-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--accent);
+      cursor: pointer; margin-bottom: 24px;
+      font-weight: 600;
+    }
+    .book-detail-back:hover { text-decoration: underline; }
+    .book-detail-layout {
+      display: flex; gap: 40px; align-items: flex-start;
+    }
+    .book-detail-cover-wrap { flex-shrink: 0; }
+    .book-detail-cover {
+      width: 180px; height: 265px;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 32px rgba(60,42,30,.25);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-serif); font-size: 16px; font-weight: bold;
+      color: rgba(255,255,255,.92);
+      text-align: center; padding: 16px;
+      text-shadow: 0 1px 4px rgba(0,0,0,.4);
+      position: relative; overflow: hidden;
+    }
+    .book-detail-cover::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .book-detail-info { flex: 1; }
+    .book-detail-title {
+      font-family: var(--font-serif);
+      font-size: 30px; font-weight: bold;
+      color: var(--brown-dark); line-height: 1.2; margin-bottom: 8px;
+    }
+    .book-detail-meta {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+    }
+    .detail-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--cream-dark);
+      color: var(--brown-mid);
+      font-size: 12px; font-weight: 600;
+      padding: 4px 12px; border-radius: 20px;
+    }
+    .detail-badge.genre { background: #fdf5ef; color: var(--accent-dark); }
+    .book-detail-actions {
+      display: flex; gap: 12px; align-items: center; margin: 20px 0;
+    }
+    .btn-like, .btn-dislike {
+      display: flex; align-items: center; gap: 6px;
+      border: 2px solid var(--divider);
+      background: var(--white);
+      color: var(--brown-mid);
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all .18s;
+    }
+    .btn-like:hover  { border-color: var(--accent); color: var(--accent); background: rgba(192,57,43,.05); }
+    .btn-like.liked  { border-color: var(--accent); color: var(--accent); background: rgba(192,57,43,.08); }
+    .btn-dislike:hover   { border-color: #b45309; color: #b45309; background: rgba(180,83,9,.05); }
+    .btn-dislike.disliked { border-color: #b45309; color: #b45309; background: rgba(180,83,9,.08); }
+    .btn-like .like-count, .btn-dislike .dislike-count { font-size: 13px; }
+    .book-detail-isbn { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+    /* ── Comments ─────────────────────────────────────────────── */
+    .comments-section { margin-top: 40px; }
+    .comments-title {
+      font-family: var(--font-serif);
+      font-size: 20px; font-weight: bold;
+      color: var(--brown-dark);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--divider);
+    }
+    .comment-compose {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin-bottom: 24px;
+    }
+    .comment-compose-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--white);
+      flex-shrink: 0;
+    }
+    .comment-textarea {
+      flex: 1; padding: 10px 14px;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-sm);
+      font-size: 14px; font-family: var(--font-sans);
+      resize: none; min-height: 70px;
+      color: var(--text); background: var(--white);
+      outline: none;
+    }
+    .comment-textarea:focus { border-color: var(--brown-light); }
+    .comment-submit {
+      background: var(--accent); color: var(--white);
+      border: none; border-radius: var(--radius-sm);
+      padding: 8px 18px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background .18s; align-self: flex-end;
+    }
+    .comment-submit:hover { background: var(--accent-dark); }
+
+    /* Comment tree */
+    .comment-tree { display: flex; flex-direction: column; gap: 0; }
+    .comment-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .comment-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: var(--white);
+      flex-shrink: 0;
+    }
+    .comment-author { font-size: 13px; font-weight: 700; color: var(--brown-dark); }
+    .comment-date { font-size: 12px; color: var(--text-light); }
+    .comment-body { font-size: 14px; color: var(--text); line-height: 1.6; padding-left: 44px; }
+    .comment-actions {
+      display: flex; gap: 14px; padding-left: 44px; margin-top: 8px;
+    }
+    .comment-action-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 12px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 4px;
+      padding: 2px 0; transition: color .15s;
+    }
+    .comment-action-btn:hover { color: var(--accent); }
+
+    /* Replies */
+    .comment-replies {
+      margin-left: 44px;
+      margin-top: 12px;
+      border-left: 2px solid var(--divider);
+      padding-left: 16px;
+    }
+    .reply-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--cream-dark);
+    }
+    .reply-item:last-child { border-bottom: none; }
+    .reply-compose {
+      display: flex; gap: 10px; align-items: flex-start;
+      margin-top: 12px;
+    }
+    .reply-textarea {
+      flex: 1; padding: 8px 12px;
+      border: 1px solid var(--divider);
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-family: var(--font-sans);
+      resize: none; min-height: 56px;
+      color: var(--text); background: var(--white);
+      outline: none;
+    }
+    .reply-textarea:focus { border-color: var(--brown-light); }
+
+    /* ── Bookshelves Grid ─────────────────────────────────────── */
+    .shelves-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
       margin-top: 20px;
+    }
+    .shelf-card {
+      background: var(--white);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .shelf-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .shelf-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .shelf-card-title {
+      font-family: var(--font-serif);
+      font-size: 16px; font-weight: bold;
+      color: var(--brown-dark); line-height: 1.3;
+    }
+    .shelf-card-owner { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+    .shelf-card-desc {
+      font-size: 13px; color: var(--text-muted);
+      margin-top: 8px; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .shelf-card-footer {
+      display: flex; align-items: center; gap: 10px; margin-top: 12px;
+    }
+    .shelf-genre-badge {
+      font-size: 11px; font-weight: 600;
+      background: var(--badge-bg); color: var(--brown-mid);
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .shelf-book-previews {
+      display: flex; gap: 4px; margin-top: 12px;
+    }
+    .shelf-preview-cover {
+      width: 32px; height: 46px; border-radius: 3px;
+      box-shadow: 0 1px 4px rgba(60,42,30,.2);
+    }
+    .shelf-more {
+      width: 32px; height: 46px; border-radius: 3px;
+      background: var(--cream-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--text-muted); font-weight: 600;
+    }
+
+    /* ── Shelf Detail ─────────────────────────────────────────── */
+    .shelf-detail-header {
+      background: var(--white);
+      border: 1px solid var(--divider);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      display: flex; align-items: flex-start; gap: 20px;
+    }
+    .shelf-icon {
+      width: 56px; height: 56px; border-radius: var(--radius-sm);
+      background: var(--brown-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .shelf-detail-title {
+      font-family: var(--font-serif);
+      font-size: 24px; font-weight: bold; color: var(--brown-dark);
+    }
+    .shelf-detail-desc {
+      font-size: 14px; color: var(--text-muted);
+      margin-top: 6px; line-height: 1.6;
+    }
+    .shelf-detail-books {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── Loading ──────────────────────────────────────────────── */
+    .loader {
+      display: flex; align-items: center; justify-content: center;
+      padding: 60px; color: var(--text-light);
+      font-size: 14px; gap: 10px;
+    }
+    .spinner {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--divider);
+      border-top-color: var(--brown-mid);
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--text-muted);
+    }
+    .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: .4; }
+    .empty-state-text { font-size: 15px; }
+
+    /* ── Pending Badge ────────────────────────────────────────── */
+    .pending-badge {
+      display: inline-block;
+      background: #fff3cd; color: #856404;
+      font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px;
+      text-transform: uppercase; letter-spacing: .5px;
+    }
+
+    @media (max-width: 700px) {
+      .book-detail-layout { flex-direction: column; }
+      .hero-slide-cover { width: 120px; min-height: 180px; }
+      .hero-slide-info { padding: 20px; }
+      .hero-slide-title { font-size: 20px; }
+      .topnav-tabs { display: none; }
     }
   </style>
 </head>
 <body>
 
-<!-- ======================================================================
-     PRE-SIGNED TOKENS (books-idp — dev/test only)
-     These are the same tokens documented in auth/README.md.
-     All tokens expire 2027-08-01; mint new ones via jwt.io if needed.
-     ====================================================================== -->
+<!-- ── Top Nav ──────────────────────────────────────────────────── -->
+<nav class="topnav">
+  <div class="topnav-brand" onclick="navigate('home')">📖 Readly</div>
+  <div class="topnav-tabs">
+    <button class="topnav-tab active" data-view="home"       onclick="navigate('home')">Home</button>
+    <button class="topnav-tab"        data-view="books"      onclick="navigate('books')">Browse Books</button>
+    <button class="topnav-tab"        data-view="bookshelves" onclick="navigate('bookshelves')">Bookshelves</button>
+  </div>
+  <div class="topnav-user">
+    <div class="user-avatar" id="nav-avatar" style="background:#6b4c3b">A</div>
+    <div class="user-select-wrap">
+      <select id="user-select" onchange="switchUser(this.value)">
+        <option value="admin">admin</option>
+        <option value="alice">alice (editor)</option>
+        <option value="bob">bob (reader)</option>
+        <option value="carol">carol (reader)</option>
+      </select>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Toast ────────────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ── Content ──────────────────────────────────────────────────── -->
+<div class="content-wrap">
+
+  <!-- HOME VIEW -->
+  <div id="view-home" class="view active">
+    <!-- Hero slider (home-slider) -->
+    <div class="hero-section">
+      <div class="hero-label">✦ Featured This Month</div>
+      <div class="hero-slider-wrap" id="hero-slider-wrap">
+        <div class="hero-slides" id="hero-slides"></div>
+        <button class="slider-nav prev" onclick="heroNav(-1)">&#8249;</button>
+        <button class="slider-nav next" onclick="heroNav(1)">&#8250;</button>
+      </div>
+      <div class="slider-dots" id="hero-dots"></div>
+    </div>
+
+    <!-- Top Sellers rail -->
+    <div class="section-header">
+      <div class="section-title">🏆 Top Sellers</div>
+      <div class="section-link" onclick="navigate('books')">See all books →</div>
+    </div>
+    <div class="book-rail" id="topseller-rail"></div>
+
+    <!-- Editor's Picks (all books, curated look) -->
+    <div class="section-header">
+      <div class="section-title">✦ Editor's Picks</div>
+      <div class="section-link" onclick="navigate('books')">Browse all →</div>
+    </div>
+    <div class="book-rail" id="editors-rail"></div>
+  </div>
+
+  <!-- BOOKS VIEW -->
+  <div id="view-books" class="view">
+    <div class="search-bar">
+      <input class="search-input" id="book-search" type="text" placeholder="Search books by title or genre…" oninput="filterBooks()">
+      <select class="genre-filter" id="genre-filter" onchange="filterBooks()">
+        <option value="">All Genres</option>
+      </select>
+    </div>
+    <div id="books-grid" class="books-grid"></div>
+  </div>
+
+  <!-- BOOKSHELVES VIEW -->
+  <div id="view-bookshelves" class="view">
+    <div class="section-header" style="margin-top:24px">
+      <div class="section-title">Community Bookshelves</div>
+    </div>
+    <div id="shelves-grid" class="shelves-grid"></div>
+  </div>
+
+  <!-- BOOK DETAIL VIEW -->
+  <div id="view-book-detail" class="view">
+    <div class="book-detail-wrap">
+      <div class="book-detail-back" onclick="goBack()">← Back</div>
+      <div id="book-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- SHELF DETAIL VIEW -->
+  <div id="view-shelf-detail" class="view">
+    <div class="book-detail-wrap">
+      <div class="book-detail-back" onclick="navigate('bookshelves')">← Bookshelves</div>
+      <div id="shelf-detail-content"></div>
+    </div>
+  </div>
+
+</div>
+
 <script>
+// ── Auth ──────────────────────────────────────────────────────────
 const TOKENS = {
   admin: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFkbWluLTAwMSIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImFkbWluQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLmFkbWluIl0sImdyb3VwcyI6W119.OiY4RVaFxPI0dLUXGUJLBX57hG6Uqk8bxNTtvIwMiu-tsToDKkH0Y6-NRPIH-u3Zo7uLWT0uN20ZsXDhs5honajUPfy0zYOuhPRqvHc-wX4MIN2eW8HMGuGol934VIBNUU_1C6gDV0uLUP89yTT5pfZkrI8M3X7oKQmWwirSkNaZ9eTB0evh47z-kBTRLVcXT_tKMMs_Oz6fVn7N-85Uasjtnz0T_HzA0sTYdbCGzvOGoMJ6Jhi6IHKxLB6wtxSqOBwd0iku5uq3oP0khHI3-AVj4UO8Nry-sANG5JW-xhya9tE-w5_YObm1keK97_Any4abDsaRD0BK94nIy4bPzA',
-  alice: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFsaWNlLTAwMiIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImFsaWNlQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLmVudGl0aWVzLmVkaXRvciIsImJvb2tzLmxpc3RzLmVkaXRvciIsImJvb2tzLnJlbGF0aW9ucy5lZGl0b3IiLCJib29rcy5saXN0cy5yZWFjdGlvbnMuZWRpdG9yIiwiYm9va3MuZW50aXRpZXMucmVhY3Rpb25zLmVkaXRvciJdLCJncm91cHMiOlsiY2F0YWxvZ3VlcnMiXX0.FK0YPZ36Vl5ntfcZ26j3rcJ-U0N9PxmcKE2GDKbX0B6HDB6N1yTQVtPGC3HJjB9066tiwI7ogTC9V3EyBPm9axSOeGnjONohzLqUdTEu4zIrnq0HQl6dzCOi8A0wcHO9skPGz9kUAziZ7hRXVRRQrFnOm-MnTqYTnf2_dbaU3ZcJfEsQviq47_G68hGK08U-wy_QoiL-eACFXMzQ0a62vI4jfkF3WavDOcKt7o45GeYJParnvc1a7yM3v8S6VahsgqCJJclIAwwgG0dq7oVHG4vMJFyKgG1-WbIG4AQlIgSs0wsdpumV2gbuJ8mutp2ISC5QNTTaDai-20bRacHx6A',
+  alice: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFsaWNlLTAwMiIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImFsaWNlQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLmVudGl0aWVzLmVkaXRvciIsImJvb2tzLmxpc3RzLmVkaXRvciIsImJvb2tzLnJlbGF0aW9ucy5lZGl0b3IiLCJib29rcy5saXN0UmVhY3Rpb25zLmVkaXRvciIsImJvb2tzLmVudGl0eVJlYWN0aW9ucy5lZGl0b3IiXSwiZ3JvdXBzIjpbImNhdGFsb2d1ZXJzIl19.V2tMV_9IWRYuPSb5mDikgmoF5lQLyiZ1-5q4j6javIbkFwl10HweUgV2CCGi7d7J2sz5VEYtcMyjZ6R5ecqhw1Gefo5Q_Uo3XQrxiISoErEyRXrdUwptTN5OK0n9TQjoBSoCZ_3gVLgKfRJipK1TuT6KCFBXeArjhA9QIuIs4zZGyFwz_DcOx4I6QIPKHtzTfZiFYmXhEITrvd7sfjoO2kQqomrpo-wMwW3GLlk-b-L0KC_tRzlZchzpGyOFGXZr5mlW48h5Z2_nUGJeq9yeugxXEcULvY8shB5_4nLb-jzqmkGJx3SKwFXA96TopTzI5Nz78QWDIcnD2-bP6L-lkg',
   bob:   'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWJvYi0wMDMiLCJpc3MiOiJib29rcy1pZHAiLCJpYXQiOjE3OTY3NTM0NTAsImV4cCI6MTgyODI4OTQ1MCwiZW1haWwiOiJib2JAYm9va3MuZXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwicm9sZXMiOlsiYm9va3MubWVtYmVyIl0sImdyb3VwcyI6WyJyZWFkZXJzIl19.NbarV9qwuuQahJXEzi99ndi2nn2YUnEWNJ5uWp8nQXuyf6tIp79IdhTgUJHXP1Hg5GIWTo8brNKvS7cJ-0vv6MLmKhl6r0MOdwf6vAyldg4cxj8RY5YjeeHV9nRSMEzHoT5AxgZbLPVbMDG9QofILW6PihCefFbmZuD9etaCbjgtcgQ7qwueBt0b3MZwPV5MBr8RRjfbzbZlK-yLmWyQUkif57mbseRhsLIC4GfVuAODWpPLm2afVag42VHpQ6NKAsnVbL27ZWnNgBQDgjLiYTbj3SPZqFevHYQFge9Bmx2YE-0DISZMpS3IWiVZ30DoTsLfCjVclU0CciL98gCVcw',
   carol: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWNhcm9sLTAwNCIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImNhcm9sQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLm1lbWJlciJdLCJncm91cHMiOlsicmVhZGVycyJdfQ.eFOuWwnx4tagQzkEoTctfBMcCYnmfNns-FrgvGOZakGm5se-fNkf-zVuNRkFx4hczKcO4nZUEG54krlh_NT_WhIgL6Rre_WKd5wCQnUAylmrHgDRZ5Pt7_17a14e89XBNpAbu42We7jjA2hpGorr-HgxjIgSXSiVtuZRJPtVrQGjOIAQPMx3gM5SFTg3kdRyxXQZYMfux0JXriB0JPaEyRfOvDo0cFyFtbIjGiEaVPaZhGAifUyiFKzYRAW7mLJPZTjhXAF3Ud2wJLOMI0kjgBkVesI6BY7IR41cljSNd9HdEa1t4PhNJt6Oom1REqIsBeJW3HyRyRikZlxRqd5ngg'
 };
 
-// API base — must match TIP_API_PREFIX (suite default /api/).  TIP strips the
-// prefix before forwarding, and EPG's app.inbound.baseUri=/ means routes are at
-// /entities/books, /lists/bookshelves, /relations/contains and
-// /entity-reactions/likes (see PAGES below).  The prefix cannot be / because
-// TIP also serves this UI at /.
+const USER_SUBS = {
+  admin: 'user-admin-001',
+  alice: 'user-alice-002',
+  bob:   'user-bob-003',
+  carol: 'user-carol-004'
+};
+
+const USER_COLORS = {
+  admin: '#c0392b', alice: '#1565c0', bob: '#1b4332', carol: '#7209b7'
+};
+
 const API = '/api';
-
-/* ------------------------------------------------------------------ */
-/* State                                                                */
-/* ------------------------------------------------------------------ */
 let currentUser = 'admin';
-let currentPage = 'books';
-let editingId   = null;   // non-null while the create/edit modal is open
+let currentView = 'home';
+let previousView = 'home';
+let allBooks = [];
+let heroSlideIndex = 0;
+let heroInterval = null;
+let currentBookId = null;
 
-/* ------------------------------------------------------------------ */
-/* Helpers                                                              */
-/* ------------------------------------------------------------------ */
 function token()   { return TOKENS[currentUser]; }
-function headers() {
-  return {
-    'Content-Type':  'application/json',
-    'Authorization': 'Bearer ' + token()
-  };
+function userSub() { return USER_SUBS[currentUser]; }
+function userColor(key) {
+  if (!key) return '#888';
+  const u = key.replace('user-','').replace(/-\d+$/,'');
+  return USER_COLORS[u] || '#6b4c3b';
+}
+function userLabel(sub) {
+  if (!sub) return '?';
+  const u = sub.replace('user-','').replace(/-\d+$/,'');
+  return u.charAt(0).toUpperCase() + u.slice(1);
+}
+function userInitial(sub) {
+  return userLabel(sub).charAt(0).toUpperCase();
+}
+
+function headers(json = true) {
+  const h = { 'Authorization': 'Bearer ' + token() };
+  if (json) h['Content-Type'] = 'application/json';
+  return h;
 }
 
 async function api(method, path, body) {
   const opts = { method, headers: headers() };
-  if (body !== undefined) opts.body = JSON.stringify(body);
-  const res = await fetch(API + path, opts);
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(res.status + ' ' + res.statusText + (text ? ': ' + text : ''));
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({ message: r.statusText }));
+    throw new Error(err.message || err.error?.message || r.statusText);
   }
-  if (res.status === 204) return null;
-  return res.json();
+  if (r.status === 204) return null;
+  return r.json();
 }
 
-function setStatus(msg, isError) {
-  const el = document.getElementById('status');
+// ── Toast ─────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
   el.textContent = msg;
-  el.className = 'status-bar' + (isError ? ' error' : '');
+  el.className = 'show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 3000);
 }
 
-/* ------------------------------------------------------------------ */
-/* Page routing                                                         */
-/* ------------------------------------------------------------------ */
-const PAGES = {
-  books:      { title: 'Books',      endpoint: '/entities/books',        cols: ['_name','genre','publishedYear','pageCount','_validFromDateTime','_visibility'], detail: renderBooks },
-  bookshelves:{ title: 'Bookshelves',endpoint: '/lists/bookshelves',      cols: ['_name','description','genre','_visibility'], detail: renderBookshelves },
-  contains:   { title: 'Contains',   endpoint: '/relations/contains',      cols: ['_listId','_entityId','order','note'], detail: renderContains },
-  likes:      { title: 'Likes',      endpoint: '/entity-reactions/likes', cols: ['_entityId','_ownerUsers','_kind'], detail: renderLikes }
-};
-
-// Collection URL of the current page, optionally with a record id.
-function endpoint(id) {
-  return PAGES[currentPage].endpoint + (id ? '/' + id : '');
+// ── Cover gradient ────────────────────────────────────────────────
+function coverGradient(cover) {
+  if (!cover) return 'linear-gradient(135deg, #6b4c3b, #3c2a1e)';
+  if (Array.isArray(cover)) {
+    if (cover.length === 1) return `background-color: ${cover[0]}`;
+    return `linear-gradient(145deg, ${cover.join(', ')})`;
+  }
+  return cover;
 }
 
-function navigate(page) {
-  currentPage = page;
-  document.querySelectorAll('.sidebar nav a').forEach(a => {
-    a.classList.toggle('active', a.dataset.page === page);
+function coverStyle(cover) {
+  if (!cover) return 'background: linear-gradient(135deg, #6b4c3b, #3c2a1e)';
+  if (Array.isArray(cover)) {
+    if (cover.length === 1) return `background: ${cover[0]}`;
+    return `background: linear-gradient(145deg, ${cover.join(', ')})`;
+  }
+  return `background: ${cover}`;
+}
+
+// ── Navigation ────────────────────────────────────────────────────
+function navigate(view) {
+  previousView = currentView;
+  currentView = view;
+
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.topnav-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.view === view);
   });
-  document.getElementById('page-title').textContent = PAGES[page].title;
-  loadPage();
+
+  const el = document.getElementById('view-' + view);
+  if (el) el.classList.add('active');
+
+  if (view === 'home' && allBooks.length === 0) loadHome();
+  if (view === 'books') renderBooksGrid();
+  if (view === 'bookshelves') loadShelves();
 }
 
-/* ------------------------------------------------------------------ */
-/* Load & render                                                        */
-/* ------------------------------------------------------------------ */
-async function loadPage() {
-  setStatus('Loading…');
-  const tb = document.getElementById('table-body');
-  tb.innerHTML = '';
+function goBack() {
+  navigate(previousView === 'book-detail' ? 'books' : previousView);
+}
+
+function switchUser(u) {
+  currentUser = u;
+  const col = USER_COLORS[u] || '#6b4c3b';
+  const av = document.getElementById('nav-avatar');
+  av.style.background = col;
+  av.textContent = u.charAt(0).toUpperCase();
+  toast(`Switched to ${u}`);
+  // Reload current view
+  if (currentView === 'home') loadHome();
+  if (currentView === 'book-detail' && currentBookId) openBookDetail(currentBookId);
+}
+
+// ── Load all books once ───────────────────────────────────────────
+async function ensureBooks() {
+  if (allBooks.length) return allBooks;
+  allBooks = await api('GET', '/catalog/books?limit=100');
+  return allBooks;
+}
+
+// ── Home view ─────────────────────────────────────────────────────
+async function loadHome() {
+  await Promise.all([loadHeroSlider(), loadTopSellers(), loadEditorialPicks()]);
+}
+
+async function loadHeroSlider() {
+  const wrap = document.getElementById('hero-slides');
+  const dots = document.getElementById('hero-dots');
+  wrap.innerHTML = '<div class="loader"><div class="spinner"></div> Loading…</div>';
   try {
-    const data = await api('GET', endpoint());
-    const rows = Array.isArray(data) ? data : (data.data ?? []);
-    renderTable(rows);
-    setStatus(rows.length + ' record(s) loaded.');
+    const sliders = await api('GET', '/lists/home-sliders');
+    if (!sliders.length) { wrap.innerHTML = ''; return; }
+    const sliderId = sliders[0]._id;
+    const sliderMeta = sliders[0];
+    const books = await api('GET', `/lists/home-sliders/${sliderId}/catalog/books`);
+    if (!books.length) { wrap.innerHTML = ''; return; }
+
+    wrap.innerHTML = '';
+    dots.innerHTML = '';
+
+    books.forEach((book, i) => {
+      const cs = coverStyle(book.cover);
+      const slide = document.createElement('div');
+      slide.className = 'hero-slide';
+      const isPending = !book._validFromDateTime;
+      slide.innerHTML = `
+        <div class="hero-slide-cover" style="${cs}">
+          <div class="hero-slide-cover-title">${esc(book._name)}</div>
+        </div>
+        <div class="hero-slide-info" style="background: var(--white)">
+          <span class="hero-editorial-tag">✦ ${esc(sliderMeta._name)}</span>
+          <div class="hero-slide-title">${esc(book._name)}</div>
+          <div class="hero-slide-meta">${book.publishedYear || ''} · ${book.pageCount ? book.pageCount + ' pages' : ''}</div>
+          <span class="hero-slide-genre">${esc(book.genre || 'General')}</span>
+          ${isPending ? '<span class="pending-badge">Pending approval</span>' : ''}
+          <button class="hero-slide-btn" onclick="openBookDetail('${book._id}')">View Details →</button>
+        </div>`;
+      wrap.appendChild(slide);
+
+      const dot = document.createElement('div');
+      dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+      dot.onclick = () => goToSlide(i);
+      dots.appendChild(dot);
+    });
+
+    heroSlideIndex = 0;
+    clearInterval(heroInterval);
+    heroInterval = setInterval(() => heroNav(1), 5000);
   } catch(e) {
-    setStatus(e.message, true);
+    wrap.innerHTML = `<div class="loader">Could not load slider: ${esc(e.message)}</div>`;
   }
 }
 
-function renderTable(rows) {
-  const tb = document.getElementById('table-body');
-  const cols = PAGES[currentPage].cols;
+function heroNav(dir) {
+  const slides = document.querySelectorAll('.hero-slide');
+  if (!slides.length) return;
+  heroSlideIndex = (heroSlideIndex + dir + slides.length) % slides.length;
+  goToSlide(heroSlideIndex);
+}
 
-  if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="' + (cols.length + 1) + '" class="empty">No records found.</td></tr>';
+function goToSlide(i) {
+  heroSlideIndex = i;
+  const wrap = document.getElementById('hero-slides');
+  wrap.style.transform = `translateX(-${i * 100}%)`;
+  document.querySelectorAll('.slider-dot').forEach((d, idx) => {
+    d.classList.toggle('active', idx === i);
+  });
+}
+
+async function loadTopSellers() {
+  const rail = document.getElementById('topseller-rail');
+  rail.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  try {
+    const sellers = await api('GET', '/lists/top-sellers');
+    if (!sellers.length) { rail.innerHTML = ''; return; }
+    const books = await api('GET', `/lists/top-sellers/${sellers[0]._id}/catalog/books`);
+
+    // Get like counts
+    const likes = await api('GET', '/book-reactions/likes?limit=1000');
+    const likeCounts = {};
+    likes.forEach(l => { likeCounts[l._entityId] = (likeCounts[l._entityId] || 0) + 1; });
+
+    rail.innerHTML = '';
+    books.forEach((book, i) => {
+      const cs = coverStyle(book.cover);
+      const lc = likeCounts[book._id] || 0;
+      const card = document.createElement('div');
+      card.className = 'topseller-card';
+      card.onclick = () => openBookDetail(book._id);
+      card.innerHTML = `
+        <div class="topseller-rank">${i + 1}</div>
+        <div class="topseller-cover" style="${cs}"></div>
+        <div class="topseller-info">
+          <div class="topseller-title">${esc(book._name)}</div>
+          <div class="topseller-genre">${esc(book.genre || '')}</div>
+          <div class="topseller-likes">♥ ${lc} likes</div>
+        </div>`;
+      rail.appendChild(card);
+    });
+  } catch(e) {
+    rail.innerHTML = `<div class="loader">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadEditorialPicks() {
+  const rail = document.getElementById('editors-rail');
+  rail.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+  try {
+    const books = await ensureBooks();
+    // Show Fantasy + Sci-Fi first as "editor's picks"
+    const picks = books.filter(b => b._validFromDateTime)
+      .sort(() => 0.5 - Math.random()).slice(0, 12);
+    rail.innerHTML = '';
+    picks.forEach(book => {
+      rail.appendChild(makeBookCard(book));
+    });
+  } catch(e) {
+    rail.innerHTML = `<div class="loader">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+// ── Books grid ────────────────────────────────────────────────────
+async function renderBooksGrid() {
+  const grid = document.getElementById('books-grid');
+  if (allBooks.length === 0) {
+    grid.innerHTML = '<div class="loader"><div class="spinner"></div> Loading…</div>';
+    try {
+      await ensureBooks();
+    } catch(e) {
+      grid.innerHTML = `<div class="loader">Error: ${esc(e.message)}</div>`;
+      return;
+    }
+  }
+
+  // Populate genre filter
+  const genres = [...new Set(allBooks.map(b => b.genre).filter(Boolean))].sort();
+  const sel = document.getElementById('genre-filter');
+  sel.innerHTML = '<option value="">All Genres</option>';
+  genres.forEach(g => {
+    const o = document.createElement('option'); o.value = g; o.textContent = g;
+    sel.appendChild(o);
+  });
+
+  filterBooks();
+}
+
+function filterBooks() {
+  const q = document.getElementById('book-search').value.toLowerCase();
+  const genre = document.getElementById('genre-filter').value;
+  const grid = document.getElementById('books-grid');
+  grid.innerHTML = '';
+
+  const filtered = allBooks.filter(b => {
+    const title = (b._name || '').toLowerCase();
+    const bg = b.genre || '';
+    return (!q || title.includes(q) || bg.toLowerCase().includes(q))
+        && (!genre || bg === genre);
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📚</div><div class="empty-state-text">No books found</div></div>';
     return;
   }
 
-  tb.innerHTML = rows.map(row => {
-    const cells = cols.map(c => {
-      let v = row[c];
-      if (v == null) return '<td><span style="color:#8b949e">—</span></td>';
-      if (c === '_validFromDateTime') {
-        const d = new Date(v);
-        const badge = d <= new Date() ? 'active' : 'pending';
-        return '<td><span class="badge ' + badge + '">' + (badge === 'active' ? 'active' : 'pending') + '</span></td>';
-      }
-      if (c === '_visibility') return '<td><span class="badge public">' + v + '</span></td>';
-      if (Array.isArray(v)) return '<td>' + v.join(', ') + '</td>';
-      if (typeof v === 'string' && v.length > 60) return '<td title="' + v.replace(/"/g,'&quot;') + '">' + v.slice(0,60) + '…</td>';
-      return '<td>' + String(v) + '</td>';
-    }).join('');
-
-    const actions = currentUser === 'admin'
-      ? '<td style="white-space:nowrap">'
-        + '<button onclick="openEdit(\'' + row._id + '\')" style="padding:3px 10px;font-size:12px;margin-right:4px">Edit</button>'
-        + (currentPage === 'books' && row._validFromDateTime == null
-            ? '<button class="primary" onclick="approveBook(\'' + row._id + '\')" style="padding:3px 10px;font-size:12px;margin-right:4px">Approve</button>'
-            : '')
-        + '<button class="danger" onclick="deleteRecord(\'' + row._id + '\')" style="padding:3px 10px;font-size:12px">Delete</button>'
-        + '</td>'
-      : '<td></td>';
-
-    return '<tr>' + cells + actions + '</tr>';
-  }).join('');
+  filtered.forEach(b => grid.appendChild(makeBookCard(b, true)));
 }
 
-function buildHeaders() {
-  const cols = PAGES[currentPage].cols;
-  const isAdmin = currentUser === 'admin';
-  return cols.map(c => '<th>' + c + '</th>').join('') + (isAdmin ? '<th>Actions</th>' : '<th></th>');
+function makeBookCard(book, wide = false) {
+  const cs = coverStyle(book.cover);
+  const isPending = !book._validFromDateTime;
+  const card = document.createElement('div');
+  card.className = 'book-card';
+  card.onclick = () => openBookDetail(book._id);
+  card.innerHTML = `
+    <div class="book-card-cover" style="${cs}">
+      ${isPending ? '<span class="pending-badge" style="position:absolute;top:8px;left:8px">Pending</span>' : ''}
+      <span style="position:relative;z-index:2">${esc(book._name)}</span>
+    </div>
+    <div class="book-card-title">${esc(book._name)}</div>
+    <div class="book-card-genre">${esc(book.genre || '')}</div>`;
+  return card;
 }
 
-/* ------------------------------------------------------------------ */
-/* Create / Edit modal                                                  */
-/* ------------------------------------------------------------------ */
-const FORMS = {
-  books: [
-    { name: '_name',         label: 'Title *',         type: 'text',   required: true },
-    { name: 'genre',         label: 'Genre',           type: 'text' },
-    { name: 'publishedYear', label: 'Published year',  type: 'number' },
-    { name: 'pageCount',     label: 'Page count',      type: 'number' },
-    { name: 'synopsis',      label: 'Synopsis',        type: 'textarea' }
-  ],
-  bookshelves: [
-    { name: '_name',       label: 'Name *',       type: 'text', required: true },
-    { name: 'description', label: 'Description',  type: 'textarea' },
-    { name: 'genre',       label: 'Genre',         type: 'text' }
-  ],
-  contains: [
-    { name: '_listId',   label: 'Bookshelf ID *', type: 'text', required: true },
-    { name: '_entityId', label: 'Book ID *',      type: 'text', required: true },
-    { name: 'order',     label: 'Order *',        type: 'number', required: true },
-    { name: 'note',      label: 'Note',           type: 'text' }
-  ],
-  likes: [
-    { name: '_entityId', label: 'Book ID *', type: 'text', required: true }
-  ]
-};
-
-function openCreate() {
-  editingId = null;
-  document.getElementById('modal-title').textContent = 'Create ' + PAGES[currentPage].title.slice(0,-1);
-  buildForm(null);
-  document.getElementById('modal').classList.add('open');
-}
-
-async function openEdit(id) {
-  editingId = id;
-  document.getElementById('modal-title').textContent = 'Edit record';
-  setStatus('Loading record…');
-  try {
-    const rec = await api('GET', endpoint(id));
-    buildForm(rec);
-    document.getElementById('modal').classList.add('open');
-    setStatus('');
-  } catch(e) {
-    setStatus(e.message, true);
-  }
-}
-
-function buildForm(rec) {
-  const fields = FORMS[currentPage] || [];
-  document.getElementById('form-fields').innerHTML = fields.map(f => {
-    const val = rec ? (rec[f.name] ?? '') : '';
-    const id  = 'field-' + f.name;
-    const input = f.type === 'textarea'
-      ? '<textarea id="' + id + '" name="' + f.name + '">' + val + '</textarea>'
-      : '<input id="' + id + '" name="' + f.name + '" type="' + f.type + '" value="' + val + '"'
-        + (f.required ? ' required' : '') + '/>';
-    return '<div class="form-row"><label for="' + id + '">' + f.label + '</label>' + input + '</div>';
-  }).join('');
-}
-
-function closeModal() {
-  document.getElementById('modal').classList.remove('open');
-  editingId = null;
-}
-
-async function saveRecord() {
-  const fields = FORMS[currentPage] || [];
-  const body = {};
-  for (const f of fields) {
-    const el = document.getElementById('field-' + f.name);
-    if (!el) continue;
-    const val = el.value.trim();
-    if (!val) { if (f.required) { setStatus('Field "' + f.label + '" is required.', true); return; } continue; }
-    body[f.name] = f.type === 'number' ? Number(val) : val;
-  }
+// ── Book Detail ───────────────────────────────────────────────────
+async function openBookDetail(bookId) {
+  currentBookId = bookId;
+  navigate('book-detail');
+  const content = document.getElementById('book-detail-content');
+  content.innerHTML = '<div class="loader"><div class="spinner"></div> Loading book…</div>';
 
   try {
-    if (editingId) {
-      await api('PATCH', endpoint(editingId), body);
-      setStatus('Record updated.');
-    } else {
-      await api('POST', endpoint(), body);
-      setStatus('Record created.');
-    }
-    closeModal();
-    loadPage();
-  } catch(e) {
-    setStatus(e.message, true);
-  }
-}
+    const [book, likes, dislikes, comments] = await Promise.all([
+      api('GET', `/catalog/books/${bookId}`),
+      api('GET', `/catalog/books/${bookId}/reactions/likes`),
+      api('GET', `/catalog/books/${bookId}/reactions/dislikes`),
+      api('GET', `/catalog/books/${bookId}/reactions/comments?limit=200`)
+    ]);
 
-/* ------------------------------------------------------------------ */
-/* Book approval (admin only — sets _validFromDateTime to now)         */
-/* ------------------------------------------------------------------ */
-async function approveBook(id) {
-  try {
-    await api('PATCH', PAGES.books.endpoint + '/' + id, { _validFromDateTime: new Date().toISOString() });
-    setStatus('Book approved.');
-    loadPage();
-  } catch(e) {
-    setStatus(e.message, true);
-  }
-}
+    const cs = coverStyle(book.cover);
+    const myLike    = likes.find(l => l._ownerUsers?.includes(userSub()));
+    const myDislike = dislikes.find(d => d._ownerUsers?.includes(userSub()));
+    const isPending = !book._validFromDateTime;
 
-/* ------------------------------------------------------------------ */
-/* Delete                                                               */
-/* ------------------------------------------------------------------ */
-async function deleteRecord(id) {
-  if (!confirm('Delete this record?')) return;
-  try {
-    await api('DELETE', endpoint(id));
-    setStatus('Record deleted.');
-    loadPage();
-  } catch(e) {
-    setStatus(e.message, true);
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* User switcher                                                        */
-/* ------------------------------------------------------------------ */
-function switchUser(u) {
-  currentUser = u;
-  document.getElementById('user-label').textContent = u + ' (' + { admin:'admin', alice:'editor', bob:'member', carol:'member' }[u] + ')';
-  loadPage();
-}
-
-/* ------------------------------------------------------------------ */
-/* Boot                                                                 */
-/* ------------------------------------------------------------------ */
-window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('user-select').value = currentUser;
-  navigate('books');
-});
-</script>
-
-<!-- ================================================================ -->
-<!-- Shell                                                              -->
-<!-- ================================================================ -->
-<header>
-  <h1>Books</h1>
-  <span>tarcinapp example · entity-persistence-gateway</span>
-</header>
-
-<div class="layout">
-
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-section">Resources</div>
-    <nav>
-      <a href="#" data-page="books"       onclick="navigate('books');       return false;">Books</a>
-      <a href="#" data-page="bookshelves" onclick="navigate('bookshelves'); return false;">Bookshelves</a>
-      <a href="#" data-page="contains"    onclick="navigate('contains');    return false;">Contains</a>
-      <a href="#" data-page="likes"       onclick="navigate('likes');       return false;">Likes</a>
-    </nav>
-
-    <div class="sidebar-section user-section">Active user</div>
-    <select id="user-select" class="user-select" onchange="switchUser(this.value)">
-      <option value="admin">admin (admin)</option>
-      <option value="alice">alice (editor)</option>
-      <option value="bob">bob (member)</option>
-      <option value="carol">carol (member)</option>
-    </select>
-    <div style="padding:6px 16px 0;font-size:11px;color:#57606a" id="user-label">admin (admin)</div>
-  </aside>
-
-  <!-- Main content -->
-  <main class="main">
-    <div class="page-header">
-      <h2 id="page-title">Books</h2>
-      <div class="toolbar">
-        <button onclick="loadPage()">↻ Refresh</button>
-        <button class="primary" onclick="openCreate()">+ Create</button>
+    content.innerHTML = `
+      <div class="book-detail-layout">
+        <div class="book-detail-cover-wrap">
+          <div class="book-detail-cover" style="${cs}">
+            <span style="position:relative;z-index:2">${esc(book._name)}</span>
+          </div>
+        </div>
+        <div class="book-detail-info">
+          <div class="book-detail-title">${esc(book._name)}</div>
+          <div class="book-detail-meta">
+            ${book.genre ? `<span class="detail-badge genre">${esc(book.genre)}</span>` : ''}
+            ${book.publishedYear ? `<span class="detail-badge">📅 ${book.publishedYear}</span>` : ''}
+            ${book.pageCount ? `<span class="detail-badge">📄 ${book.pageCount} pages</span>` : ''}
+            ${isPending ? `<span class="pending-badge">Pending approval</span>` : ''}
+          </div>
+          ${book.isbnk ? `<div class="book-detail-isbn">ISBN: ${esc(book.isbnk)}</div>` : ''}
+          <div class="book-detail-actions">
+            <button class="btn-like ${myLike ? 'liked' : ''}" onclick="toggleLike('${bookId}', '${myLike?._id||''}')">
+              ${myLike ? '♥' : '♡'} <span class="like-count">${likes.length} ${likes.length === 1 ? 'like' : 'likes'}</span>
+            </button>
+            <button class="btn-dislike ${myDislike ? 'disliked' : ''}" onclick="toggleDislike('${bookId}', '${myDislike?._id||''}')">
+              ${myDislike ? '👎' : '👎'} <span class="dislike-count">${dislikes.length} ${dislikes.length === 1 ? 'dislike' : 'dislikes'}</span>
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div id="status" class="status-bar"></div>
+      <div class="comments-section">
+        <div class="comments-title">💬 Discussion (${countTopLevel(comments)})</div>
+        <div class="comment-compose">
+          <div class="comment-compose-avatar" style="background:${userColor(userSub())}">
+            ${userInitial(userSub())}
+          </div>
+          <textarea class="comment-textarea" id="new-comment-${bookId}" placeholder="Share your thoughts about this book…"></textarea>
+          <button class="comment-submit" onclick="postComment('${bookId}')">Post</button>
+        </div>
+        <div class="comment-tree" id="comment-tree-${bookId}">
+          ${renderCommentTree(comments, bookId)}
+        </div>
+      </div>`;
+  } catch(e) {
+    content.innerHTML = `<div class="loader">Failed to load book: ${esc(e.message)}</div>`;
+  }
+}
 
-    <div class="table-wrap">
-      <table>
-        <thead id="table-head"><tr></tr></thead>
-        <tbody id="table-body"></tbody>
-      </table>
-    </div>
-  </main>
-</div>
+function countTopLevel(comments) {
+  return comments.filter(c => !c._parents || c._parents.length === 0).length;
+}
 
-<!-- ================================================================ -->
-<!-- Create / Edit modal                                                -->
-<!-- ================================================================ -->
-<div id="modal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
-  <div class="modal">
-    <h3 id="modal-title">Create</h3>
-    <div id="form-fields"></div>
-    <div class="modal-actions">
-      <button onclick="closeModal()">Cancel</button>
-      <button class="primary" onclick="saveRecord()">Save</button>
-    </div>
-  </div>
-</div>
+// Build comment tree: returns HTML string
+// EPS returns ALL comments (top-level + replies) in one flat list.
+// Parents have _children refs (tapp:// URIs), replies have _parents refs.
+// Extract ID from tapp:// URI: last path segment.
+function tappId(uri) {
+  return uri.split('/').pop();
+}
 
-<!-- Re-render table headers whenever the page changes -->
-<script>
-const _origNavigate = navigate;
-// patch table headers on each navigate call
-(function() {
-  const orig = navigate;
-  window.navigate = function(page) {
-    orig(page);
-    document.getElementById('table-head').querySelector('tr').innerHTML = buildHeaders();
-  };
-})();
+function renderCommentTree(allComments, bookId) {
+  if (!allComments.length) {
+    return '<div class="empty-state"><div class="empty-state-icon">💭</div><div class="empty-state-text">No comments yet. Be the first!</div></div>';
+  }
+
+  const byId = {};
+  allComments.forEach(c => { byId[c._id] = c; });
+
+  const topLevel = allComments.filter(c => !c._parents || c._parents.length === 0);
+
+  return topLevel.map(c => renderComment(c, byId, bookId, false)).join('');
+}
+
+function renderComment(comment, byId, bookId, isReply) {
+  const owner = comment._ownerUsers?.[0] || '';
+  const color = userColor(owner);
+  const label = userLabel(owner);
+  const initials = userInitial(owner);
+  const date = formatDate(comment._createdDateTime);
+  const childIds = (comment._children || []).map(tappId);
+  const childComments = childIds.map(id => byId[id]).filter(Boolean);
+
+  const repliesHtml = childComments.length
+    ? `<div class="comment-replies">${childComments.map(r => renderComment(r, byId, bookId, true)).join('')}</div>`
+    : '';
+
+  return `
+    <div class="comment-item" id="comment-${comment._id}">
+      <div class="comment-header">
+        <div class="comment-avatar" style="background:${color}">${initials}</div>
+        <div>
+          <div class="comment-author">${esc(label)}</div>
+          <div class="comment-date">${date}</div>
+        </div>
+      </div>
+      <div class="comment-body">${esc(comment.content)}</div>
+      <div class="comment-actions">
+        ${!isReply ? `<button class="comment-action-btn" onclick="toggleReplyBox('${comment._id}', '${bookId}')">↩ Reply</button>` : ''}
+      </div>
+      ${repliesHtml}
+      ${!isReply ? `
+      <div class="comment-replies" id="reply-box-${comment._id}" style="display:none;margin-top:10px">
+        <div class="reply-compose">
+          <div class="comment-avatar" style="background:${userColor(userSub())};width:28px;height:28px;font-size:11px">${userInitial(userSub())}</div>
+          <textarea class="reply-textarea" id="reply-text-${comment._id}" placeholder="Write a reply…"></textarea>
+          <button class="comment-submit" style="font-size:12px;padding:6px 14px" onclick="postReply('${bookId}', '${comment._id}')">Reply</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+}
+
+function toggleReplyBox(commentId, bookId) {
+  const box = document.getElementById('reply-box-' + commentId);
+  if (!box) return;
+  const wasHidden = box.style.display === 'none';
+  box.style.display = wasHidden ? 'block' : 'none';
+  if (wasHidden) document.getElementById('reply-text-' + commentId)?.focus();
+}
+
+async function toggleLike(bookId, existingLikeId) {
+  try {
+    if (existingLikeId) {
+      await api('PATCH', '/book-reactions/likes/' + existingLikeId, { _validFromDateTime: new Date().toISOString() });
+      toast('Like removed');
+    } else {
+      await api('POST', '/book-reactions/likes', { _entityId: bookId });
+      toast('Book liked! ♥');
+    }
+    await openBookDetail(bookId);
+  } catch(e) {
+    toast(e.message, true);
+  }
+}
+
+async function toggleDislike(bookId, existingDislikeId) {
+  try {
+    if (existingDislikeId) {
+      await api('PATCH', '/book-reactions/dislikes/' + existingDislikeId, { _validFromDateTime: new Date().toISOString() });
+      toast('Dislike removed');
+    } else {
+      await api('POST', '/book-reactions/dislikes', { _entityId: bookId });
+      toast('Dislike recorded');
+    }
+    await openBookDetail(bookId);
+  } catch(e) {
+    toast(e.message, true);
+  }
+}
+
+async function postComment(bookId) {
+  const ta = document.getElementById('new-comment-' + bookId);
+  const content = ta?.value?.trim();
+  if (!content) { toast('Please write a comment first', true); return; }
+  try {
+    await api('POST', '/book-reactions/comments', { _entityId: bookId, content });
+    ta.value = '';
+    toast('Comment posted!');
+    await openBookDetail(bookId);
+  } catch(e) {
+    toast(e.message, true);
+  }
+}
+
+async function postReply(bookId, commentId) {
+  const ta = document.getElementById('reply-text-' + commentId);
+  const content = ta?.value?.trim();
+  if (!content) { toast('Please write a reply first', true); return; }
+  try {
+    await api('POST', `/book-reactions/comments/${commentId}/replies`, { _entityId: bookId, content });
+    ta.value = '';
+    toast('Reply posted!');
+    await openBookDetail(bookId);
+  } catch(e) {
+    toast(e.message, true);
+  }
+}
+
+// ── Bookshelves ───────────────────────────────────────────────────
+async function loadShelves() {
+  const grid = document.getElementById('shelves-grid');
+  grid.innerHTML = '<div class="loader"><div class="spinner"></div> Loading…</div>';
+  try {
+    const [shelves, books] = await Promise.all([
+      api('GET', '/lists/bookshelves?limit=100'),
+      ensureBooks()
+    ]);
+    const bookMap = {};
+    books.forEach(b => { bookMap[b._id] = b; });
+
+    // Get contains relations to preview books on shelves
+    const contains = await api('GET', '/relations/contains?limit=1000').catch(() => []);
+    const shelfBooks = {};
+    contains.forEach(c => {
+      if (!shelfBooks[c._listId]) shelfBooks[c._listId] = [];
+      shelfBooks[c._listId].push(c._entityId);
+    });
+
+    grid.innerHTML = '';
+    if (!shelves.length) {
+      grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📚</div><div class="empty-state-text">No bookshelves yet</div></div>';
+      return;
+    }
+
+    shelves.forEach(shelf => {
+      const owner = shelf._ownerUsers?.[0] || '';
+      const color = userColor(owner);
+      const label = userLabel(owner);
+      const bookIds = shelfBooks[shelf._id] || [];
+      const previewBooks = bookIds.slice(0, 4).map(id => bookMap[id]).filter(Boolean);
+
+      let previewsHtml = '';
+      previewBooks.forEach(b => {
+        const cs = coverStyle(b?.cover);
+        previewsHtml += `<div class="shelf-preview-cover" style="${cs};display:flex;align-items:center;justify-content:center"></div>`;
+      });
+      if (bookIds.length > 4) {
+        previewsHtml += `<div class="shelf-more">+${bookIds.length - 4}</div>`;
+      }
+
+      const card = document.createElement('div');
+      card.className = 'shelf-card';
+      card.onclick = () => openShelfDetail(shelf._id);
+      card.innerHTML = `
+        <div class="shelf-card-header">
+          <div>
+            <div class="shelf-card-title">${esc(shelf._name)}</div>
+            <div class="shelf-card-owner">by ${esc(label)}</div>
+          </div>
+        </div>
+        ${shelf.description ? `<div class="shelf-card-desc">${esc(shelf.description)}</div>` : ''}
+        <div class="shelf-card-footer">
+          ${shelf.genre ? `<span class="shelf-genre-badge">${esc(shelf.genre)}</span>` : ''}
+          <span style="font-size:12px;color:var(--text-light)">${bookIds.length} book${bookIds.length !== 1 ? 's' : ''}</span>
+        </div>
+        ${previewsHtml ? `<div class="shelf-book-previews">${previewsHtml}</div>` : ''}`;
+      grid.appendChild(card);
+    });
+  } catch(e) {
+    grid.innerHTML = `<div class="loader">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+async function openShelfDetail(shelfId) {
+  navigate('shelf-detail');
+  const content = document.getElementById('shelf-detail-content');
+  content.innerHTML = '<div class="loader"><div class="spinner"></div> Loading…</div>';
+  try {
+    const [shelf, books] = await Promise.all([
+      api('GET', `/lists/bookshelves/${shelfId}`),
+      api('GET', `/lists/bookshelves/${shelfId}/catalog/books`)
+    ]);
+    const owner = shelf._ownerUsers?.[0] || '';
+    const color = userColor(owner);
+    const label = userLabel(owner);
+
+    content.innerHTML = `
+      <div class="shelf-detail-header">
+        <div class="shelf-icon" style="background:${color}">📚</div>
+        <div>
+          <div class="shelf-detail-title">${esc(shelf._name)}</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px">
+            by ${esc(label)}${shelf.genre ? ' · ' + esc(shelf.genre) : ''} · ${books.length} books
+          </div>
+          ${shelf.description ? `<div class="shelf-detail-desc">${esc(shelf.description)}</div>` : ''}
+        </div>
+      </div>
+      <div class="shelf-detail-books">
+        ${books.map(b => `
+          <div class="book-card" onclick="openBookDetail('${b._id}')">
+            <div class="book-card-cover" style="${coverStyle(b.cover)}">
+              <span style="position:relative;z-index:2">${esc(b._name)}</span>
+            </div>
+            <div class="book-card-title">${esc(b._name)}</div>
+            <div class="book-card-genre">${esc(b.genre || '')}</div>
+          </div>`).join('')}
+      </div>`;
+  } catch(e) {
+    content.innerHTML = `<div class="loader">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────
+function esc(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const now = new Date();
+  const diff = (now - d) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+  if (diff < 2592000) return Math.floor(diff / 86400) + 'd ago';
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+loadHome();
 </script>
-
 </body>
 </html>

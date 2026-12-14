@@ -70,6 +70,8 @@ app:
             kind: book
             description: "Books in the catalog"
             validationEnabled: true
+            children: []  # books have no child books
+            parents: []   # books have no parent books
             schema: |
               {
                 "type": "object",
@@ -143,6 +145,8 @@ app:
             kind: bookshelf
             description: "Curated reading lists"
             validationEnabled: true
+            children: []  # bookshelves have no child bookshelves
+            parents: []   # bookshelves have no parent bookshelves
             schema: |
               {
                 "type": "object",
@@ -181,6 +185,8 @@ app:
             kind: home-slider
             description: "Editorial hero banner list (admin-approved, at most one active public)"
             validationEnabled: true
+            children: []  # home-sliders have no child home-sliders
+            parents: []   # home-sliders have no parent home-sliders
             schema: |
               {
                 "type": "object",
@@ -205,6 +211,8 @@ app:
             kind: top-seller
             description: "Editorial top-seller list (admin-approved, at most one active public)"
             validationEnabled: true
+            children: []  # top-sellers have no child top-sellers
+            parents: []   # top-sellers have no parent top-sellers
             schema: |
               {
                 "type": "object",
@@ -233,6 +241,8 @@ app:
             kind: contains
             description: "Membership of a book in a bookshelf"
             validationEnabled: true
+            children: []  # contains relations are flat (no child relations)
+            parents: []   # contains relations are flat (no parent relations)
             schema: |
               {
                 "type": "object",

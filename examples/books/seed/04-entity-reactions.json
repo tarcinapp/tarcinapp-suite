@@ -1,0 +1,366 @@
+[
+  {
+    "_comment": "============================================================",
+    "_comment2": "ENTITY REACTIONS — likes, dislikes, comments on books.",
+    "_comment3": "Routes:",
+    "_comment4": "  POST /book-reactions/likes    (_entityId required)",
+    "_comment5": "  POST /book-reactions/dislikes  (_entityId required)",
+    "_comment6": "  POST /book-reactions/comments  (_entityId + content required)",
+    "_comment7": "  POST /book-reactions/comments/{id}/replies  (for threaded comments)",
+    "_comment8": "Uniqueness: one active public like per user per book;",
+    "_comment9": "            one active public dislike per user per book.",
+    "_comment10": "ENTITY_REACTION_AUTO_APPROVE=true so _validFromDateTime is injected.",
+    "_comment11": "admin supplies _createdDateTime to give reactions a history.",
+    "_comment12": "============================================================",
+
+    "route": "/book-reactions/likes",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "entity-like:admin-hobbit",
+        "body": {
+          "_entityId": "$ref:book:hobbit",
+          "_ownerUsers": ["user-admin-001"],
+          "_createdDateTime": "2023-01-20T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:admin-dune",
+        "body": {
+          "_entityId": "$ref:book:dune",
+          "_ownerUsers": ["user-admin-001"],
+          "_createdDateTime": "2023-02-05T12:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:admin-foundation",
+        "body": {
+          "_entityId": "$ref:book:foundation",
+          "_ownerUsers": ["user-admin-001"],
+          "_createdDateTime": "2023-02-15T12:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:admin-hitchhiker",
+        "body": {
+          "_entityId": "$ref:book:hitchhikers-guide",
+          "_ownerUsers": ["user-admin-001"],
+          "_createdDateTime": "2023-05-01T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:admin-atomic",
+        "body": {
+          "_entityId": "$ref:book:atomic-habits",
+          "_ownerUsers": ["user-admin-001"],
+          "_createdDateTime": "2023-08-05T10:00:00.000Z"
+        }
+      }
+    ]
+  },
+  {
+    "route": "/book-reactions/likes",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "entity-like:alice-hobbit",
+        "body": {
+          "_entityId": "$ref:book:hobbit",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-01-20T14:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:alice-lotr",
+        "body": {
+          "_entityId": "$ref:book:lotr-fellowship",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-01-21T14:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:alice-dune",
+        "body": {
+          "_entityId": "$ref:book:dune",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-02-10T12:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:alice-neuromancer",
+        "body": {
+          "_entityId": "$ref:book:neuromancer",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-03-10T12:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:alice-hitchhiker",
+        "body": {
+          "_entityId": "$ref:book:hitchhikers-guide",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-05-01T12:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:alice-way-of-kings",
+        "body": {
+          "_entityId": "$ref:book:way-of-kings",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-06-15T12:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:alice-clean-code",
+        "body": {
+          "_entityId": "$ref:book:clean-code",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-09-25T12:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:alice-pragmatic",
+        "body": {
+          "_entityId": "$ref:book:pragmatic-programmer",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-11-25T12:00:00.000Z"
+        }
+      }
+    ]
+  },
+  {
+    "route": "/book-reactions/likes",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "entity-like:bob-hobbit",
+        "body": {
+          "_entityId": "$ref:book:hobbit",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-06-05T12:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:bob-dune",
+        "body": {
+          "_entityId": "$ref:book:dune",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-06-05T12:01:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:bob-hitchhiker",
+        "body": {
+          "_entityId": "$ref:book:hitchhikers-guide",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-06-06T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:bob-atomic",
+        "body": {
+          "_entityId": "$ref:book:atomic-habits",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-09-15T10:00:00.000Z"
+        }
+      }
+    ]
+  },
+  {
+    "route": "/book-reactions/likes",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "entity-like:carol-sapiens",
+        "body": {
+          "_entityId": "$ref:book:sapiens",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-08-28T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:carol-atomic",
+        "body": {
+          "_entityId": "$ref:book:atomic-habits",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-08-28T10:01:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:carol-1984",
+        "body": {
+          "_entityId": "$ref:book:1984",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-11-10T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-like:carol-thinking",
+        "body": {
+          "_entityId": "$ref:book:thinking-fast-slow",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-09-10T10:00:00.000Z"
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "DISLIKES — demonstrates per-user uniqueness (one active dislike per user per book).",
+    "_comment2": "A user cannot like AND dislike the same book simultaneously (separate uniqueness scopes).",
+
+    "route": "/book-reactions/dislikes",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "entity-dislike:bob-blood-meridian",
+        "body": {
+          "_entityId": "$ref:book:blood-meridian",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-10-20T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-dislike:carol-blood-meridian",
+        "body": {
+          "_entityId": "$ref:book:blood-meridian",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-10-21T10:00:00.000Z"
+        }
+      },
+      {
+        "ref": "entity-dislike:bob-crime-punishment",
+        "body": {
+          "_entityId": "$ref:book:crime-and-punishment",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-10-22T10:00:00.000Z"
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "COMMENTS — threaded discussion.",
+    "_comment2": "admin creates comments on behalf of users via _ownerUsers.",
+    "_comment3": "Top-level comments go to POST /book-reactions/comments.",
+    "_comment4": "Replies go to POST /book-reactions/comments/{id}/replies.",
+
+    "route": "/book-reactions/comments",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "comment:alice-on-hobbit",
+        "body": {
+          "_entityId": "$ref:book:hobbit",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-01-22T10:00:00.000Z",
+          "content": "Tolkien's world-building is unmatched. The Hobbit is a perfect entry point into Middle-earth — cozy, adventurous, and full of heart."
+        }
+      },
+      {
+        "ref": "comment:bob-on-hobbit",
+        "body": {
+          "_entityId": "$ref:book:hobbit",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-06-10T12:00:00.000Z",
+          "content": "Re-reading this after 15 years and it still holds up. Bilbo's transformation from homebody to adventurer is wonderfully written."
+        }
+      },
+      {
+        "ref": "comment:alice-on-dune",
+        "body": {
+          "_entityId": "$ref:book:dune",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-02-12T12:00:00.000Z",
+          "content": "Dense but rewarding. Herbert created an entire ecology and political system that feels completely real. Essential reading."
+        }
+      },
+      {
+        "ref": "comment:carol-on-1984",
+        "body": {
+          "_entityId": "$ref:book:1984",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-11-12T10:00:00.000Z",
+          "content": "More relevant now than when it was written. Orwell's insight into the mechanics of totalitarianism is chilling."
+        }
+      },
+      {
+        "ref": "comment:bob-on-hitchhiker",
+        "body": {
+          "_entityId": "$ref:book:hitchhikers-guide",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-06-08T10:00:00.000Z",
+          "content": "42. That's all you need to know. Adams wrote the funniest book about existential dread ever committed to paper."
+        }
+      },
+      {
+        "ref": "comment:alice-on-clean-code",
+        "body": {
+          "_entityId": "$ref:book:clean-code",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-09-28T10:00:00.000Z",
+          "content": "Every developer should read this early in their career. Some advice is dated but the fundamentals of readable code are timeless."
+        }
+      },
+      {
+        "ref": "comment:carol-on-atomic-habits",
+        "body": {
+          "_entityId": "$ref:book:atomic-habits",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-09-01T10:00:00.000Z",
+          "content": "Practical and science-backed. Clear's system of 1% improvements has genuinely changed how I approach my daily routine."
+        }
+      },
+      {
+        "ref": "comment:bob-on-atomic-habits",
+        "body": {
+          "_entityId": "$ref:book:atomic-habits",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-09-16T10:00:00.000Z",
+          "content": "Good framework, but some examples feel over-simplified. Still worth it for the habit-stacking and identity-based habit concepts."
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "COMMENT REPLIES — demonstrates threaded reactions.",
+    "_comment2": "Route: POST /book-reactions/comments/{id}/replies",
+    "_comment3": "Reply body must still include _entityId (same as parent comment).",
+
+    "route": "/book-reactions/comments/{comment:alice-on-hobbit}/replies",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "reply:bob-to-alice-hobbit",
+        "body": {
+          "_entityId": "$ref:book:hobbit",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-06-11T10:00:00.000Z",
+          "content": "Totally agree! The tone is lighter than LOTR but that's what makes it special."
+        }
+      },
+      {
+        "ref": "reply:carol-to-alice-hobbit",
+        "body": {
+          "_entityId": "$ref:book:hobbit",
+          "_ownerUsers": ["user-carol-004"],
+          "_createdDateTime": "2023-07-01T10:00:00.000Z",
+          "content": "Agreed — it's what made me fall in love with fantasy as a genre."
+        }
+      }
+    ]
+  },
+  {
+    "route": "/book-reactions/comments/{comment:carol-on-atomic-habits}/replies",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "reply:bob-to-carol-atomic",
+        "body": {
+          "_entityId": "$ref:book:atomic-habits",
+          "_ownerUsers": ["user-bob-003"],
+          "_createdDateTime": "2023-09-17T10:00:00.000Z",
+          "content": "Yes, the two-minute rule alone was worth the read for me."
+        }
+      }
+    ]
+  }
+]

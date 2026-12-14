@@ -1,0 +1,354 @@
+{
+  "_comment": "Books catalog — seeded by admin, owned by real users.",
+  "_comment2": "Books require manual approval: admin supplies _validFromDateTime to publish.",
+  "_comment3": "admin backdates _createdDateTime to give the catalog a sense of history.",
+  "_comment4": "cover: hex string = solid, hex array = gradient (2–5 stops).",
+
+  "route": "/catalog/books",
+  "as": "admin",
+  "items": [
+    {
+      "ref": "book:hobbit",
+      "body": {
+        "_name": "The Hobbit",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-01-15T09:00:00.000Z",
+        "_validFromDateTime": "2023-01-15T09:30:00.000Z",
+        "genre": "Fantasy",
+        "publishedYear": 1937,
+        "pageCount": 310,
+        "isbnk": "978-0-261-10221-7",
+        "cover": ["#4a7c59", "#2d4e37"]
+      }
+    },
+    {
+      "ref": "book:lotr-fellowship",
+      "body": {
+        "_name": "The Lord of the Rings: The Fellowship of the Ring",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-01-20T10:00:00.000Z",
+        "_validFromDateTime": "2023-01-20T10:30:00.000Z",
+        "genre": "Fantasy",
+        "publishedYear": 1954,
+        "pageCount": 423,
+        "isbnk": "978-0-261-10235-4",
+        "cover": ["#1a1a2e", "#16213e", "#0f3460"]
+      }
+    },
+    {
+      "ref": "book:dune",
+      "body": {
+        "_name": "Dune",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-02-01T08:00:00.000Z",
+        "_validFromDateTime": "2023-02-01T08:30:00.000Z",
+        "genre": "Science Fiction",
+        "publishedYear": 1965,
+        "pageCount": 688,
+        "isbnk": "978-0-340-96033-4",
+        "cover": ["#c9a84c", "#a07840"]
+      }
+    },
+    {
+      "ref": "book:foundation",
+      "body": {
+        "_name": "Foundation",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-02-10T11:00:00.000Z",
+        "_validFromDateTime": "2023-02-10T11:30:00.000Z",
+        "genre": "Science Fiction",
+        "publishedYear": 1951,
+        "pageCount": 244,
+        "isbnk": "978-0-553-29335-7",
+        "cover": "#2c3e50"
+      }
+    },
+    {
+      "ref": "book:neuromancer",
+      "body": {
+        "_name": "Neuromancer",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-03-05T14:00:00.000Z",
+        "_validFromDateTime": "2023-03-05T14:30:00.000Z",
+        "genre": "Cyberpunk",
+        "publishedYear": 1984,
+        "pageCount": 271,
+        "isbnk": "978-0-441-56959-5",
+        "cover": ["#0a0a0a", "#1a1a2e", "#7209b7"]
+      }
+    },
+    {
+      "ref": "book:1984",
+      "body": {
+        "_name": "Nineteen Eighty-Four",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-03-15T09:00:00.000Z",
+        "_validFromDateTime": "2023-03-15T09:30:00.000Z",
+        "genre": "Dystopian Fiction",
+        "publishedYear": 1949,
+        "pageCount": 328,
+        "isbnk": "978-0-141-18776-1",
+        "cover": "#1c1c1c"
+      }
+    },
+    {
+      "ref": "book:brave-new-world",
+      "body": {
+        "_name": "Brave New World",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-04-01T10:00:00.000Z",
+        "_validFromDateTime": "2023-04-01T10:30:00.000Z",
+        "genre": "Dystopian Fiction",
+        "publishedYear": 1932,
+        "pageCount": 311,
+        "isbnk": "978-0-060-85052-4",
+        "cover": ["#f5f5f5", "#e0e0e0"]
+      }
+    },
+    {
+      "ref": "book:hitchhikers-guide",
+      "body": {
+        "_name": "The Hitchhiker's Guide to the Galaxy",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-04-20T12:00:00.000Z",
+        "_validFromDateTime": "2023-04-20T12:30:00.000Z",
+        "genre": "Comic Science Fiction",
+        "publishedYear": 1979,
+        "pageCount": 193,
+        "isbnk": "978-0-330-25864-7",
+        "cover": ["#4fc3f7", "#0288d1"]
+      }
+    },
+    {
+      "ref": "book:enders-game",
+      "body": {
+        "_name": "Ender's Game",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-05-10T08:00:00.000Z",
+        "_validFromDateTime": "2023-05-10T08:30:00.000Z",
+        "genre": "Science Fiction",
+        "publishedYear": 1985,
+        "pageCount": 352,
+        "isbnk": "978-0-765-37527-5",
+        "cover": ["#1b4332", "#2d6a4f"]
+      }
+    },
+    {
+      "ref": "book:name-of-the-wind",
+      "body": {
+        "_name": "The Name of the Wind",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-05-25T15:00:00.000Z",
+        "_validFromDateTime": "2023-05-25T15:30:00.000Z",
+        "genre": "Fantasy",
+        "publishedYear": 2007,
+        "pageCount": 662,
+        "isbnk": "978-0-756-40407-1",
+        "cover": ["#8b1a1a", "#6b1414"]
+      }
+    },
+    {
+      "ref": "book:way-of-kings",
+      "body": {
+        "_name": "The Way of Kings",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-06-10T09:00:00.000Z",
+        "_validFromDateTime": "2023-06-10T09:30:00.000Z",
+        "genre": "Fantasy",
+        "publishedYear": 2010,
+        "pageCount": 1007,
+        "isbnk": "978-0-765-32637-9",
+        "cover": ["#1565c0", "#0d47a1", "#0a2a6e"]
+      }
+    },
+    {
+      "ref": "book:blood-meridian",
+      "body": {
+        "_name": "Blood Meridian",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-07-01T10:00:00.000Z",
+        "_validFromDateTime": "2023-07-01T10:30:00.000Z",
+        "genre": "Western",
+        "publishedYear": 1985,
+        "pageCount": 351,
+        "isbnk": "978-0-679-72875-5",
+        "cover": ["#8b0000", "#5d0000"]
+      }
+    },
+    {
+      "ref": "book:crime-and-punishment",
+      "body": {
+        "_name": "Crime and Punishment",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-07-15T11:00:00.000Z",
+        "_validFromDateTime": "2023-07-15T11:30:00.000Z",
+        "genre": "Classic Literature",
+        "publishedYear": 1866,
+        "pageCount": 671,
+        "isbnk": "978-0-140-44913-6",
+        "cover": "#2e2e2e"
+      }
+    },
+    {
+      "ref": "book:atomic-habits",
+      "body": {
+        "_name": "Atomic Habits",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-08-01T08:00:00.000Z",
+        "_validFromDateTime": "2023-08-01T08:30:00.000Z",
+        "genre": "Self-Help",
+        "publishedYear": 2018,
+        "pageCount": 319,
+        "isbnk": "978-0-735-21129-2",
+        "cover": ["#f4d03f", "#f39c12"]
+      }
+    },
+    {
+      "ref": "book:sapiens",
+      "body": {
+        "_name": "Sapiens: A Brief History of Humankind",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-08-20T14:00:00.000Z",
+        "_validFromDateTime": "2023-08-20T14:30:00.000Z",
+        "genre": "Non-Fiction",
+        "publishedYear": 2011,
+        "pageCount": 443,
+        "isbnk": "978-0-062-31609-7",
+        "cover": ["#34495e", "#2c3e50"]
+      }
+    },
+    {
+      "ref": "book:thinking-fast-slow",
+      "body": {
+        "_name": "Thinking, Fast and Slow",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-09-05T10:00:00.000Z",
+        "_validFromDateTime": "2023-09-05T10:30:00.000Z",
+        "genre": "Psychology",
+        "publishedYear": 2011,
+        "pageCount": 499,
+        "isbnk": "978-0-374-27563-1",
+        "cover": "#4a4a6a"
+      }
+    },
+    {
+      "ref": "book:clean-code",
+      "body": {
+        "_name": "Clean Code: A Handbook of Agile Software Craftsmanship",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-09-20T09:00:00.000Z",
+        "_validFromDateTime": "2023-09-20T09:30:00.000Z",
+        "genre": "Technology",
+        "publishedYear": 2008,
+        "pageCount": 431,
+        "isbnk": "978-0-132-35088-4",
+        "cover": ["#f0f0f0", "#d0d0d0"]
+      }
+    },
+    {
+      "ref": "book:design-patterns",
+      "body": {
+        "_name": "Design Patterns: Elements of Reusable Object-Oriented Software",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-10-01T11:00:00.000Z",
+        "_validFromDateTime": "2023-10-01T11:30:00.000Z",
+        "genre": "Technology",
+        "publishedYear": 1994,
+        "pageCount": 395,
+        "isbnk": "978-0-201-63361-0",
+        "cover": ["#b8860b", "#996633"]
+      }
+    },
+    {
+      "ref": "book:the-road",
+      "body": {
+        "_name": "The Road",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-10-15T08:00:00.000Z",
+        "_validFromDateTime": "2023-10-15T08:30:00.000Z",
+        "genre": "Post-Apocalyptic",
+        "publishedYear": 2006,
+        "pageCount": 287,
+        "isbnk": "978-0-307-26543-2",
+        "cover": "#808080"
+      }
+    },
+    {
+      "ref": "book:to-kill-a-mockingbird",
+      "body": {
+        "_name": "To Kill a Mockingbird",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-11-01T10:00:00.000Z",
+        "_validFromDateTime": "2023-11-01T10:30:00.000Z",
+        "genre": "Classic Literature",
+        "publishedYear": 1960,
+        "pageCount": 281,
+        "isbnk": "978-0-061-93564-0",
+        "cover": ["#8fbc8f", "#5a8a5a"]
+      }
+    },
+    {
+      "ref": "book:great-gatsby",
+      "body": {
+        "_name": "The Great Gatsby",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-11-10T09:00:00.000Z",
+        "_validFromDateTime": "2023-11-10T09:30:00.000Z",
+        "genre": "Classic Literature",
+        "publishedYear": 1925,
+        "pageCount": 180,
+        "isbnk": "978-0-743-27356-5",
+        "cover": ["#daa520", "#b8860b"]
+      }
+    },
+    {
+      "ref": "book:pragmatic-programmer",
+      "body": {
+        "_name": "The Pragmatic Programmer: Your Journey to Mastery",
+        "_ownerUsers": ["user-alice-002"],
+        "_visibility": "public",
+        "_createdDateTime": "2023-11-20T14:00:00.000Z",
+        "_validFromDateTime": "2023-11-20T14:30:00.000Z",
+        "genre": "Technology",
+        "publishedYear": 2019,
+        "pageCount": 352,
+        "isbnk": "978-0-135-95705-9",
+        "cover": ["#d35400", "#c0392b"]
+      }
+    },
+    {
+      "ref": "book:book-pending",
+      "body": {
+        "_name": "A Book Pending Approval",
+        "_ownerUsers": ["user-bob-003"],
+        "_visibility": "public",
+        "_createdDateTime": "$nowMinus30d",
+        "genre": "Fantasy",
+        "pageCount": 200,
+        "isbnk": "978-0-000-00001-0",
+        "cover": "#cccccc"
+      }
+    }
+  ]
+}

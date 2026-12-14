@@ -2,7 +2,8 @@
 # Books Example — Compose entrypoint
 #
 # A simple books catalog built on the tarcinapp suite.
-# Domain: books (entity), bookshelves (list), contains (relation), like (reaction)
+# Domain: books (entity), bookshelves/home-sliders/top-sellers (lists),
+#         contains (relation), likes/dislikes/comments (reactions)
 #
 # This file sets the Compose project name and includes the suite base,
 # then overrides only what differs for this example.
@@ -27,6 +28,20 @@
 #     --profile full \
 #     up -d
 #
+# To also run the seeder (idempotent — safe to run any time):
+#   docker compose \
+#     -f examples/books/docker-compose.yml \
+#     ... (all --env-file flags above) \
+#     --profile full --profile seed \
+#     up -d
+#
+# Or run it standalone against a running stack:
+#   docker compose \
+#     -f examples/books/docker-compose.yml \
+#     ... (all --env-file flags above) \
+#     --env-file examples/books/.env \
+#     run --rm seed
+#
 # The examples/books/ env.d files are layered after the suite defaults so
 # they override only the variables they need to change.
 #
@@ -34,12 +49,14 @@
 #   full  — infra + core services + TIP + UI          (default for demos)
 #   core  — infra + core services only (no TIP/UI)    (headless / CI)
 #   tip   — TIP only (combine with a running core)
+#   seed  — seed one-shot container (combine with full or run standalone)
 # =============================================================================
 
 name: books
 
 include:
   - path: ../../deploy/compose/docker-compose.yml
+  - path: ../../deploy/compose/tools/seed.yml
 
 services:
 
@@ -93,3 +110,28 @@ services:
         source: ./ui/index.html
         target: /usr/share/nginx/html/index.html
         read_only: true
+
+  # ---------------------------------------------------------------------------
+  # seed — one-shot data seeder (profile: seed)
+  #
+  # Mounts the books seed data directory at /seed so the shared runner
+  # (deploy/compose/configs/tools/seed/seed.mjs) can find the numbered JSON
+  # files.  Actor tokens are injected from examples/books/.env where
+  # SEED_TOKENS_* variables are defined.
+  #
+  # The seed service is defined in deploy/compose/tools/seed.yml (included
+  # above); this block only supplies the books-specific overrides.
+  # ---------------------------------------------------------------------------
+  seed:
+    volumes:
+      - type: bind
+        source: ./seed
+        target: /seed
+        read_only: true
+    environment:
+      SEED_EPG_BASE_URL: "http://epg:8081"
+      SEED_DIR: "/seed"
+      SEED_TOKENS_ADMIN:  "${SEED_TOKENS_ADMIN}"
+      SEED_TOKENS_ALICE:  "${SEED_TOKENS_ALICE}"
+      SEED_TOKENS_BOB:    "${SEED_TOKENS_BOB}"
+      SEED_TOKENS_CAROL:  "${SEED_TOKENS_CAROL}"

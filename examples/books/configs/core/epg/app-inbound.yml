@@ -32,3 +32,4 @@ app:
     controllerBasePaths:
       entities:        catalog
       entityReactions: book-reactions
+      lists: bookshelves
