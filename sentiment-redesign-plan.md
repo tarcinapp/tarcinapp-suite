@@ -76,11 +76,6 @@ The URL prefix for each controller type is set in `app-inbound.yml`
 | `listReactions` | `list-reactions` | Suite default — **not** overridden in books |
 | `relations` | `relations` | Suite default — **not** overridden in books |
 
-This means list-reaction direct routes use the prefix **`list-reactions`** (e.g.
-`POST /list-reactions/sentiments`), **not** `shelf-reactions`. Any reference to
-`shelf-reactions` in this plan or in the codebase is incorrect and should use
-`list-reactions` instead.
-
 ### Role pattern for EPGP
 
 Roles in JWT tokens follow:
@@ -141,12 +136,19 @@ and keeps the database tidy.
 > **say so explicitly before making changes** — propose the better approach and proceed
 > with it. The goal is a correct, coherent result; the todo list is there to orient
 > you, not to constrain your judgment.
+>
+> **Workflow rules:**
+> - **Do not make any git commits.** Leave all changes uncommitted so the user can
+>   review the diff before anything is recorded in history.
+> - **Stop after each sub-task is complete.** Update the sub-task status to `[x] done`
+>   in this plan file, summarize what was changed and why, then wait for the user to
+>   review and explicitly approve before proceeding to the next sub-task.
 
 ---
 
 ### Sub-Task 1 — OAS: replace `likes`/`dislikes` aliases with `sentiment` on entity reactions and list reactions
 
-**Status:** [ ] pending
+**Status:** [x] done
 
 **Intent:**
 Remove the `likes` and `dislikes` aliases from both `entityReactions` and
@@ -199,7 +201,7 @@ right drives all downstream routes.
 
 ### Sub-Task 2 — EPS env: update kinds, uniqueness, and record limits for `sentiment`
 
-**Status:** [ ] pending
+**Status:** [x] done
 
 **Intent:**
 Update the EPS configuration so only `sentiment` (not `like`/`dislike`) is accepted
@@ -249,7 +251,7 @@ with a single set keyed on `sentiment`.
 
 ### Sub-Task 3 — Auth: mint new tokens for alice, bob, and carol with the delete role
 
-**Status:** [ ] pending
+**Status:** [x] done
 
 **Intent:**
 Add the role `books.reactions.sentiment.delete.admin` to alice's, bob's, and carol's
@@ -293,7 +295,7 @@ any other permission.
 
 ### Sub-Task 4 — Entity-reaction seed data: replace like/dislike with sentiment records
 
-**Status:** [ ] pending
+**Status:** [x] done
 
 **Intent:**
 Rewrite `seed/04-entity-reactions.json` so all book sentiment records use
@@ -328,7 +330,7 @@ Rewrite `seed/04-entity-reactions.json` so all book sentiment records use
 
 ### Sub-Task 5 — List-reaction seed data: replace like/dislike with sentiment records
 
-**Status:** [ ] pending
+**Status:** [x] done
 
 **Intent:**
 Rewrite the likes and dislikes sections of `seed/05-list-reactions.json` so
@@ -366,7 +368,7 @@ and is **not** overridden in `app-inbound.yml` (which only overrides `entities`,
 
 ### Sub-Task 6 — UI: replace book like/dislike with unified sentiment on the book detail page
 
-**Status:** [ ] pending
+**Status:** [x] done
 
 **Intent:**
 Update `index.html` so the book-detail page loads and manages sentiments via the
@@ -422,7 +424,7 @@ single `sentiments` endpoint. Replace the two separate toggle functions with one
 
 ### Sub-Task 7 — UI: add sentiment buttons to the shelf detail page
 
-**Status:** [ ] pending
+**Status:** [x] done
 
 **Intent:**
 The shelf detail page (`openShelfDetail`) currently shows no reaction UI. Add a
@@ -463,7 +465,7 @@ book detail page but using the list-reaction sentiments endpoint.
 
 ### Sub-Task 8 — Seed README: update route documentation
 
-**Status:** [ ] pending
+**Status:** [x] done
 
 **Intent:**
 Keep `examples/books/seed/README.md` consistent with the renamed routes and new
@@ -512,16 +514,43 @@ and 7 (UI) depend on 1–3. Sub-Task 8 is documentation cleanup and can go last.
 
 ## Truncate and Re-seed Instructions
 
-After all sub-tasks are complete:
-1. Stop the running stack (`docker compose down`).
-2. Drop the `entityReactions` and `listReactions` collections in MongoDB to remove all
-   old `like` and `dislike` records. Comment records can be preserved if desired by
-   filtering the drop to only `_kind: like` and `_kind: dislike` documents.
-3. Restart the stack (`docker compose up -d --profile full`).
-4. Run the seeder (`docker compose up --profile seed`).
+After all sub-tasks are complete, drop **all** MongoDB data and re-seed from scratch:
+
+1. Stop the running stack:
+   ```sh
+   docker compose -f examples/books/docker-compose.yml ... down
+   ```
+
+2. Drop the entire MongoDB data directory (all collections — books, lists, relations,
+   reactions, etc.):
+   ```sh
+   sudo rm -rf deploy/compose/storage/books-mongo-data
+   # (or wherever MONGODB_DATA_DIR points in your environment)
+   ```
+
+   Alternatively, connect to the running mongo container and drop the database:
+   ```sh
+   docker exec -it <mongo-container> mongosh
+   > use tarcinapp          # or whichever DB_NAME is configured
+   > db.dropDatabase()
+   > exit
+   ```
+
+3. Restart the full stack:
+   ```sh
+   docker compose -f examples/books/docker-compose.yml ... --profile full up -d
+   ```
+
+4. Run the seeder (waits for EPG health, then posts all seed files):
+   ```sh
+   docker compose -f examples/books/docker-compose.yml ... --profile full --profile seed up -d
+   ```
+
 5. Verify:
+   - `GET /catalog/books` returns 23 books.
    - `GET /catalog/books/{id}/reactions/sentiments` returns entity sentiment records.
    - `GET /bookshelves/community/{id}/reactions/sentiments` returns list sentiment
      records.
-   - All records have a `sentiment` field set to `"like"` or `"dislike"`.
+   - All sentiment records have a `sentiment` field set to `"like"` or `"dislike"`.
+   - No records with `_kind: like` or `_kind: dislike` exist in any collection.
 

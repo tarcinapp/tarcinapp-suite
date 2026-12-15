@@ -2,8 +2,9 @@
 
 This directory contains the seed data files for the books example.
 Running the seeder populates a fresh deployment with a realistic catalog of books,
-community lists, editorial lists, to-read queues, memberships, likes, dislikes,
-and comments — giving the demo application meaningful data from the moment it starts.
+community lists, editorial lists, to-read queues, memberships, sentiments (likes and
+dislikes), and comments — giving the demo application meaningful data from the moment
+it starts.
 
 ---
 
@@ -64,14 +65,22 @@ Three list kinds are defined:
 
 ### Reactions
 
-| Kind | Alias | Limit |
-|---|---|---|
-| `like` | `/book-reactions/likes` | 1 active like per user per book |
-| `dislike` | `/book-reactions/dislikes` | 1 active dislike per user per book |
-| `comment` | `/book-reactions/comments` | Unlimited |
+#### Entity reactions (books) — base path `/book-reactions`
 
-Likes and dislikes are **soft-deleted** by PATCHing `_validUntilDateTime = now`
-(the record is preserved; it becomes inactive). Re-liking creates a new record.
+| Kind | Alias | Required fields | Limit |
+|---|---|---|---|
+| `sentiment` | `/book-reactions/sentiments` | `_entityId`, `sentiment` (`"like"` \| `"dislike"`) | 1 active sentiment per user per book |
+| `comment` | `/book-reactions/comments` | `_entityId`, `content` | Unlimited |
+
+#### List reactions (shelves) — base path `/list-reactions`
+
+| Kind | Alias | Required fields | Limit |
+|---|---|---|---|
+| `sentiment` | `/list-reactions/sentiments` | `_listId`, `sentiment` (`"like"` \| `"dislike"`) | 1 active sentiment per user per list |
+| `comment` | `/list-reactions/comments` | `_listId`, `content` | Unlimited |
+
+Sentiments are **hard-deleted** via `DELETE /book-reactions/sentiments/{id}` (or the list equivalent).
+Switching a sentiment (like → dislike or vice versa) uses `PATCH` with `{ sentiment: "like"|"dislike" }`.
 
 ---
 
@@ -82,8 +91,8 @@ Likes and dislikes are **soft-deleted** by PATCHing `_validUntilDateTime = now`
 | `01-books.json` | 23 books | 22 approved + 1 pending (no `_validFromDateTime`) |
 | `02-lists.json` | 15 lists | 10 community + 3 to-reads + 1 home-slider + 1 top-seller |
 | `03-contains.json` | 56 relations | Books on community shelves, to-reads, slider, top-sellers |
-| `04-entity-reactions.json` | 35 reactions | 17 likes + 5 dislikes + 8 comments + 5 replies on books |
-| `05-list-reactions.json` | 20 reactions | 12 likes + 1 dislike + 5 comments + 2 replies on shelves |
+| `04-entity-reactions.json` | 35 reactions | 21 like-sentiments + 3 dislike-sentiments + 8 comments + 5 replies on books |
+| `05-list-reactions.json` | 20 reactions | 12 like-sentiments + 1 dislike-sentiment + 5 comments + 2 replies on shelves |
 | **Total** | **149 records** | |
 
 ### Community lists seeded (10)
@@ -122,13 +131,16 @@ Themed community collections (also community kind):
 
 - **Approval workflow:** `book:book-pending` has no `_validFromDateTime` — it sits in the
   pending state until an admin PATCHes it. Use it to test approval UX.
-- **Per-user uniqueness:** Alice, Bob, and Carol each have exactly one like per book
-  (and one dislike where seeded). Posting a second like as the same user returns `409`
-  (uniqueness) or `429` (record limit — at most 1 active like per user per book).
-- **Undoing a like/dislike:** PATCH `_validUntilDateTime = now` to deactivate the
-  reaction (the record is preserved). Members need the field-level role
-  `books.fields.reactions._validUntilDateTime.update` — Bob and Carol carry this role
-  in their seeded tokens. See [`auth/README.md`](../auth/README.md).
+- **Per-user uniqueness:** Alice, Bob, and Carol each have exactly one sentiment per book
+  (and one dislike where seeded). Posting a second sentiment as the same user on the
+  same book returns `409` (uniqueness) or `429` (record limit — at most 1 active
+  sentiment per user per book).
+- **Removing a sentiment:** `DELETE /book-reactions/sentiments/{id}` hard-deletes the record.
+  Users need the `books.reactions.sentiment.delete.admin` role — alice, bob, and carol
+  carry this role in their seeded tokens. See [`auth/README.md`](../auth/README.md).
+- **Switching a sentiment:** `PATCH /book-reactions/sentiments/{id}` with
+  `{ "sentiment": "like" | "dislike" }` switches an existing sentiment in-place
+  without creating a new record.
 - **To-read queue:** Each user gets exactly one to-read list (enforced by `LIST_RECORD_LIMITS`
   with `enforceSerialisation:true`). Attempting to create a second returns `429`.
   Users can add books via the UI (**📌 Add to To-Read** button in book detail).

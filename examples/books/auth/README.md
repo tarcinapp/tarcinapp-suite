@@ -30,6 +30,12 @@ Each policy checks the highest matching level only (editor check skips if admin,
 | `member` | Create/read/update/delete own records, email verified required, group ownership restricted to own groups |
 | `visitor` | Read-only |
 
+Narrow operation-scoped roles can be granted without widening other permissions:
+
+| Role | Scope |
+|---|---|
+| `books.reactions.sentiment.delete.admin` | Grants `DELETE` on `sentiment`-kind entity and list reactions only. Satisfies `is_user_admin("delete", {_kind:"sentiment"})` in EPGP. Does **not** match any other operation or kind. Assigned to alice, bob, and carol so they can remove their own sentiments. |
+
 ---
 
 ### admin — Platform administrator
@@ -51,13 +57,13 @@ eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFkbWluLTAwMSIsImlzcyI6ImJ
 
 - **sub**: `user-alice-002`
 - **email**: `alice@books.example.com`
-- **roles**: `books.entities.editor`, `books.lists.editor`, `books.relations.editor`, `books.listReactions.editor`, `books.entityReactions.editor`
+- **roles**: `books.entities.editor`, `books.lists.editor`, `books.relations.editor`, `books.listReactions.editor`, `books.entityReactions.editor`, `books.reactions.sentiment.delete.admin`
 - **groups**: `cataloguers`
 
-Can create and edit all books, bookshelves, memberships and likes. Cannot approve books (_validFromDateTime requires admin). Member of the `cataloguers` group — can assign `_ownerGroups: ["cataloguers"]` to records.
+Can create and edit all books, bookshelves, memberships and sentiments. Cannot approve books (_validFromDateTime requires admin). Member of the `cataloguers` group — can assign `_ownerGroups: ["cataloguers"]` to records.
 
 ```
-eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFsaWNlLTAwMiIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImFsaWNlQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLmVudGl0aWVzLmVkaXRvciIsImJvb2tzLmxpc3RzLmVkaXRvciIsImJvb2tzLnJlbGF0aW9ucy5lZGl0b3IiLCJib29rcy5saXN0UmVhY3Rpb25zLmVkaXRvciIsImJvb2tzLmVudGl0eVJlYWN0aW9ucy5lZGl0b3IiXSwiZ3JvdXBzIjpbImNhdGFsb2d1ZXJzIl19.V2tMV_9IWRYuPSb5mDikgmoF5lQLyiZ1-5q4j6javIbkFwl10HweUgV2CCGi7d7J2sz5VEYtcMyjZ6R5ecqhw1Gefo5Q_Uo3XQrxiISoErEyRXrdUwptTN5OK0n9TQjoBSoCZ_3gVLgKfRJipK1TuT6KCFBXeArjhA9QIuIs4zZGyFwz_DcOx4I6QIPKHtzTfZiFYmXhEITrvd7sfjoO2kQqomrpo-wMwW3GLlk-b-L0KC_tRzlZchzpGyOFGXZr5mlW48h5Z2_nUGJeq9yeugxXEcULvY8shB5_4nLb-jzqmkGJx3SKwFXA96TopTzI5Nz78QWDIcnD2-bP6L-lkg
+eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFsaWNlLTAwMiIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImFsaWNlQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLmVudGl0aWVzLmVkaXRvciIsImJvb2tzLmxpc3RzLmVkaXRvciIsImJvb2tzLnJlbGF0aW9ucy5lZGl0b3IiLCJib29rcy5saXN0UmVhY3Rpb25zLmVkaXRvciIsImJvb2tzLmVudGl0eVJlYWN0aW9ucy5lZGl0b3IiLCJib29rcy5yZWFjdGlvbnMuc2VudGltZW50LmRlbGV0ZS5hZG1pbiJdLCJncm91cHMiOlsiY2F0YWxvZ3VlcnMiXX0.hJ61Uci-84laTpoQqtM7G8CpywF_8RXNcW_pqyarVYoyXmfhotNZx6rbGrNEwZUbffdTp29neAu3EhYP47RD8ReBnGIpEee3L4ihBIebmHV6NUt4SD0T6YJOa2kZa7zRiZ7TWMq9TLcwGY9dPPkOTRu5DwhM0-pWOk7UPOS52Wy0BlampRgTfcypnZR2yf4d4FIlTN10OkZDd3Uo5rZ1jl959CfR-JtAkDXO09vNFWkvNh2bXoGbaWNbiey2AjFNXWy-t3Xd_9TCwU3W27omfAGBHWe-ZlnBPON84XfMfbEK3i38g3CxU1uCfTvB86Oni0LqgQfuwm3JFk9cTZQI6w
 ```
 
 ---
@@ -66,15 +72,15 @@ eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFsaWNlLTAwMiIsImlzcyI6ImJ
 
 - **sub**: `user-bob-003`
 - **email**: `bob@books.example.com`
-- **roles**: `books.member`, `books.fields.reactions._validUntilDateTime.update`
+- **roles**: `books.member`, `books.fields.reactions._validUntilDateTime.update`, `books.reactions.sentiment.delete.admin`
 - **groups**: `readers`
 
-Can create community lists, add books to lists (contains), like books and lists, and undo likes/dislikes (PATCH `_validUntilDateTime`). Cannot edit or approve books. Member of the `readers` group.
+Can create community lists, add books to lists (contains), post sentiments on books and lists, and delete their own sentiments. Cannot edit or approve books. Member of the `readers` group.
 
-The `books.fields.reactions._validUntilDateTime.update` field-level role removes `_validUntilDateTime` from the update forbidden list for entity/list reactions, allowing members to deactivate their own votes.
+The `books.fields.reactions._validUntilDateTime.update` field-level role removes `_validUntilDateTime` from the update forbidden list for entity/list reactions, allowing members to deactivate their own records via PATCH.
 
 ```
-eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWJvYi0wMDMiLCJpc3MiOiJib29rcy1pZHAiLCJpYXQiOjE3OTY3NTM0NTAsImV4cCI6MTgyODI4OTQ1MCwiZW1haWwiOiJib2JAYm9va3MuZXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwicm9sZXMiOlsiYm9va3MubWVtYmVyIiwiYm9va3MuZmllbGRzLnJlYWN0aW9ucy5fdmFsaWRVbnRpbERhdGVUaW1lLnVwZGF0ZSJdLCJncm91cHMiOlsicmVhZGVycyJdfQ.Cmof7BaeS6KUpkjoO7mii-kzL47rDPvi-b7oh_Uw3BQVncgeWC-CEbp0sqbqY7AfPoAIQIN10GfPDhP9GAI3hYGm8RjNk38ru-q8Vn3hFQ_TKMokG7RIbCltAAduudKwTYI_OODi3yiU2ZjhrER4Dghj6A5sJM3HMGh8Yx-z6-wdbDok-ElKAcZhYPFXHuttUejAkYswKEN9DVuvyjoZoebndSgY_jpmctPgHWT-6JhE5QGKkMuDm9SeBS0tl9_Aw5-Lb-99EOE5tiAYBFWUA-TAVitVwSp-_eDB6chDoxWg-ez4MngoOfhbMmgAfimPTjJrVdJYy4IYXjsJ7AyxUQ
+eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWJvYi0wMDMiLCJpc3MiOiJib29rcy1pZHAiLCJpYXQiOjE3OTY3NTM0NTAsImV4cCI6MTgyODI4OTQ1MCwiZW1haWwiOiJib2JAYm9va3MuZXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwicm9sZXMiOlsiYm9va3MubWVtYmVyIiwiYm9va3MuZmllbGRzLnJlYWN0aW9ucy5fdmFsaWRVbnRpbERhdGVUaW1lLnVwZGF0ZSIsImJvb2tzLnJlYWN0aW9ucy5zZW50aW1lbnQuZGVsZXRlLmFkbWluIl0sImdyb3VwcyI6WyJyZWFkZXJzIl19.T25ZzVRl1cwosqoEyEWz555uKLjg_Iq-tWYcGeZYKVRqhVdVBHx1sIogb02xP8WzlTtsN-ZmS95fL2Y8WIV-7zxbI42htca0l8SxsrfCGoO5p5-Ok-if2eKV2MrpBjhRJiPIbYCTa2rcyWx0C2mvK_LvHm8ayJAWy4ikUxMPnzzRUH6S101zosZPv2PG1UZosprWNqf1rjWN7OEzX2da10ftH9B2YT4pC9pRKoodbDUQPvNkq1XOEadYb-hpPKrml3sq8kC2iacFKcJLZ771SQYo2fZCMJh3B-VStVrHF-aNf_YjCrzzduM_kyG9cv3MRHRHFO0he02TMhme4vbTfw
 ```
 
 ---
@@ -83,13 +89,13 @@ eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWJvYi0wMDMiLCJpc3MiOiJib29
 
 - **sub**: `user-carol-004`
 - **email**: `carol@books.example.com`
-- **roles**: `books.member`, `books.fields.reactions._validUntilDateTime.update`
+- **roles**: `books.member`, `books.fields.reactions._validUntilDateTime.update`, `books.reactions.sentiment.delete.admin`
 - **groups**: `readers`
 
-Same permissions as bob. Use carol alongside bob to test per-user uniqueness — e.g. both can like the same book independently (one like per user per book).
+Same permissions as bob. Use carol alongside bob to test per-user uniqueness — e.g. both can post a sentiment on the same book independently (one sentiment per user per book).
 
 ```
-eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWNhcm9sLTAwNCIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImNhcm9sQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLm1lbWJlciIsImJvb2tzLmZpZWxkcy5yZWFjdGlvbnMuX3ZhbGlkVW50aWxEYXRlVGltZS51cGRhdGUiXSwiZ3JvdXBzIjpbInJlYWRlcnMiXX0.aMGt5DIIj4658W1coVLv4CPRdlmPb1zXAOmpwtR1pbeYSb5JYTTGm8c_GFbDU-aBh-bTC9w_qLljxzygTVThKX3TdfDy4_cN6VFiM0peLdVjzeN0OTc1quq2iefq-nQKuzUGkNm4ju3qNDZ-hKWRAJNMf0gPgCX9_g1iuWU6ex6af_uF6i7EZLRC9Zp7s5ZrGsEMDVUBK7TI6v1pAkpc0TaG2wrocllAoFHUCpUaFcGUDSAuoES4e0KFpPSqZmecvAZkHIvE16QKhRHC1yq9FM7U-WNk18ksH6wpNKwFhNEdynFzcIGwl5KoCYUCof98AwKiA0TwcJJXMFjRX8NlVA
+eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWNhcm9sLTAwNCIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImNhcm9sQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLm1lbWJlciIsImJvb2tzLmZpZWxkcy5yZWFjdGlvbnMuX3ZhbGlkVW50aWxEYXRlVGltZS51cGRhdGUiLCJib29rcy5yZWFjdGlvbnMuc2VudGltZW50LmRlbGV0ZS5hZG1pbiJdLCJncm91cHMiOlsicmVhZGVycyJdfQ.hEGYAcuHNfzIJdIpo0nOxwh4fU21TGEOlApvVFfWIIw22JhRJ6ErI5rRBm30k-lzjFIY7AHfahqHow2k0qlKuaU49quT8ZsBLgcBqnTBZCb4GHx0N2AZpHM9w7I8TeGQVpw_6f6ezZvIkVsHu0qiD6ldVF_sqqJHbH94rmsJkOD3oJS7e-q0lc8UMHVL7fZph7Rq_6AzvpG41g9MppSgfdfN62gJJrNWqo73EbH2sIVE1DE1dhxHbQXdsiTjovsc_9LDeN6KjvMyPsbnjMGTQzhg1GrhBa2ahUpfVjgl726t-HJvKP47CjFLzruac1ndyWYLwCJqYvQJqBOOVXmRHw
 ```
 
 ---

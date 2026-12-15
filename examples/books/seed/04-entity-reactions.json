@@ -1,238 +1,241 @@
 [
   {
     "_comment": "============================================================",
-    "_comment2": "ENTITY REACTIONS — likes, dislikes, comments on books.",
+    "_comment2": "ENTITY REACTIONS — sentiments (likes/dislikes), comments on books.",
     "_comment3": "Routes:",
-    "_comment4": "  POST /book-reactions/likes    (_entityId required)",
-    "_comment5": "  POST /book-reactions/dislikes  (_entityId required)",
-    "_comment6": "  POST /book-reactions/comments  (_entityId + content required)",
-    "_comment7": "  POST /book-reactions/comments/{id}/replies  (for threaded comments)",
-    "_comment8": "Uniqueness: one active public like per user per book;",
-    "_comment9": "            one active public dislike per user per book.",
-    "_comment10": "ENTITY_REACTION_AUTO_APPROVE=true so _validFromDateTime is injected.",
-    "_comment11": "admin supplies _createdDateTime to give reactions a history.",
-    "_comment12": "============================================================",
+    "_comment4": "  POST /book-reactions/sentiments  (_entityId + sentiment required)",
+    "_comment5": "  POST /book-reactions/comments    (_entityId + content required)",
+    "_comment6": "  POST /book-reactions/comments/{id}/replies  (for threaded comments)",
+    "_comment7": "Uniqueness: one active public sentiment per user per book.",
+    "_comment8": "ENTITY_REACTION_AUTO_APPROVE=true so _validFromDateTime is injected.",
+    "_comment9": "admin supplies _createdDateTime to give reactions a history.",
+    "_comment10": "============================================================",
 
-    "route": "/book-reactions/likes",
+    "route": "/book-reactions/sentiments",
     "as": "admin",
     "items": [
       {
-        "ref": "entity-like:admin-hobbit",
+        "ref": "entity-sentiment-like:admin-hobbit",
         "body": {
           "_entityId": "$ref:book:hobbit",
           "_ownerUsers": ["user-admin-001"],
-          "_createdDateTime": "2023-01-20T10:00:00.000Z"
+          "_createdDateTime": "2023-01-20T10:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:admin-dune",
+        "ref": "entity-sentiment-like:admin-dune",
         "body": {
           "_entityId": "$ref:book:dune",
           "_ownerUsers": ["user-admin-001"],
-          "_createdDateTime": "2023-02-05T12:00:00.000Z"
+          "_createdDateTime": "2023-02-05T12:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:admin-foundation",
+        "ref": "entity-sentiment-like:admin-foundation",
         "body": {
           "_entityId": "$ref:book:foundation",
           "_ownerUsers": ["user-admin-001"],
-          "_createdDateTime": "2023-02-15T12:00:00.000Z"
+          "_createdDateTime": "2023-02-15T12:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:admin-hitchhiker",
+        "ref": "entity-sentiment-like:admin-hitchhiker",
         "body": {
           "_entityId": "$ref:book:hitchhikers-guide",
           "_ownerUsers": ["user-admin-001"],
-          "_createdDateTime": "2023-05-01T10:00:00.000Z"
+          "_createdDateTime": "2023-05-01T10:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:admin-atomic",
+        "ref": "entity-sentiment-like:admin-atomic",
         "body": {
           "_entityId": "$ref:book:atomic-habits",
           "_ownerUsers": ["user-admin-001"],
-          "_createdDateTime": "2023-08-05T10:00:00.000Z"
-        }
-      }
-    ]
-  },
-  {
-    "route": "/book-reactions/likes",
-    "as": "admin",
-    "items": [
-      {
-        "ref": "entity-like:alice-hobbit",
-        "body": {
-          "_entityId": "$ref:book:hobbit",
-          "_ownerUsers": ["user-alice-002"],
-          "_createdDateTime": "2023-01-20T14:00:00.000Z"
+          "_createdDateTime": "2023-08-05T10:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:alice-lotr",
+        "ref": "entity-sentiment-like:alice-hobbit",
+        "body": {
+          "_entityId": "$ref:book:hobbit",
+          "_ownerUsers": ["user-alice-002"],
+          "_createdDateTime": "2023-01-20T14:00:00.000Z",
+          "sentiment": "like"
+        }
+      },
+      {
+        "ref": "entity-sentiment-like:alice-lotr",
         "body": {
           "_entityId": "$ref:book:lotr-fellowship",
           "_ownerUsers": ["user-alice-002"],
-          "_createdDateTime": "2023-01-21T14:00:00.000Z"
+          "_createdDateTime": "2023-01-21T14:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:alice-dune",
+        "ref": "entity-sentiment-like:alice-dune",
         "body": {
           "_entityId": "$ref:book:dune",
           "_ownerUsers": ["user-alice-002"],
-          "_createdDateTime": "2023-02-10T12:00:00.000Z"
+          "_createdDateTime": "2023-02-10T12:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:alice-neuromancer",
+        "ref": "entity-sentiment-like:alice-neuromancer",
         "body": {
           "_entityId": "$ref:book:neuromancer",
           "_ownerUsers": ["user-alice-002"],
-          "_createdDateTime": "2023-03-10T12:00:00.000Z"
+          "_createdDateTime": "2023-03-10T12:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:alice-hitchhiker",
+        "ref": "entity-sentiment-like:alice-hitchhiker",
         "body": {
           "_entityId": "$ref:book:hitchhikers-guide",
           "_ownerUsers": ["user-alice-002"],
-          "_createdDateTime": "2023-05-01T12:00:00.000Z"
+          "_createdDateTime": "2023-05-01T12:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:alice-way-of-kings",
+        "ref": "entity-sentiment-like:alice-way-of-kings",
         "body": {
           "_entityId": "$ref:book:way-of-kings",
           "_ownerUsers": ["user-alice-002"],
-          "_createdDateTime": "2023-06-15T12:00:00.000Z"
+          "_createdDateTime": "2023-06-15T12:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:alice-clean-code",
+        "ref": "entity-sentiment-like:alice-clean-code",
         "body": {
           "_entityId": "$ref:book:clean-code",
           "_ownerUsers": ["user-alice-002"],
-          "_createdDateTime": "2023-09-25T12:00:00.000Z"
+          "_createdDateTime": "2023-09-25T12:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:alice-pragmatic",
+        "ref": "entity-sentiment-like:alice-pragmatic",
         "body": {
           "_entityId": "$ref:book:pragmatic-programmer",
           "_ownerUsers": ["user-alice-002"],
-          "_createdDateTime": "2023-11-25T12:00:00.000Z"
+          "_createdDateTime": "2023-11-25T12:00:00.000Z",
+          "sentiment": "like"
         }
-      }
-    ]
-  },
-  {
-    "route": "/book-reactions/likes",
-    "as": "admin",
-    "items": [
+      },
       {
-        "ref": "entity-like:bob-hobbit",
+        "ref": "entity-sentiment-like:bob-hobbit",
         "body": {
           "_entityId": "$ref:book:hobbit",
           "_ownerUsers": ["user-bob-003"],
-          "_createdDateTime": "2023-06-05T12:00:00.000Z"
+          "_createdDateTime": "2023-06-05T12:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:bob-dune",
+        "ref": "entity-sentiment-like:bob-dune",
         "body": {
           "_entityId": "$ref:book:dune",
           "_ownerUsers": ["user-bob-003"],
-          "_createdDateTime": "2023-06-05T12:01:00.000Z"
+          "_createdDateTime": "2023-06-05T12:01:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:bob-hitchhiker",
+        "ref": "entity-sentiment-like:bob-hitchhiker",
         "body": {
           "_entityId": "$ref:book:hitchhikers-guide",
           "_ownerUsers": ["user-bob-003"],
-          "_createdDateTime": "2023-06-06T10:00:00.000Z"
+          "_createdDateTime": "2023-06-06T10:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:bob-atomic",
+        "ref": "entity-sentiment-like:bob-atomic",
         "body": {
           "_entityId": "$ref:book:atomic-habits",
           "_ownerUsers": ["user-bob-003"],
-          "_createdDateTime": "2023-09-15T10:00:00.000Z"
+          "_createdDateTime": "2023-09-15T10:00:00.000Z",
+          "sentiment": "like"
         }
-      }
-    ]
-  },
-  {
-    "route": "/book-reactions/likes",
-    "as": "admin",
-    "items": [
+      },
       {
-        "ref": "entity-like:carol-sapiens",
+        "ref": "entity-sentiment-like:carol-sapiens",
         "body": {
           "_entityId": "$ref:book:sapiens",
           "_ownerUsers": ["user-carol-004"],
-          "_createdDateTime": "2023-08-28T10:00:00.000Z"
+          "_createdDateTime": "2023-08-28T10:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:carol-atomic",
+        "ref": "entity-sentiment-like:carol-atomic",
         "body": {
           "_entityId": "$ref:book:atomic-habits",
           "_ownerUsers": ["user-carol-004"],
-          "_createdDateTime": "2023-08-28T10:01:00.000Z"
+          "_createdDateTime": "2023-08-28T10:01:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:carol-1984",
+        "ref": "entity-sentiment-like:carol-1984",
         "body": {
           "_entityId": "$ref:book:1984",
           "_ownerUsers": ["user-carol-004"],
-          "_createdDateTime": "2023-11-10T10:00:00.000Z"
+          "_createdDateTime": "2023-11-10T10:00:00.000Z",
+          "sentiment": "like"
         }
       },
       {
-        "ref": "entity-like:carol-thinking",
+        "ref": "entity-sentiment-like:carol-thinking",
         "body": {
           "_entityId": "$ref:book:thinking-fast-slow",
           "_ownerUsers": ["user-carol-004"],
-          "_createdDateTime": "2023-09-10T10:00:00.000Z"
+          "_createdDateTime": "2023-09-10T10:00:00.000Z",
+          "sentiment": "like"
         }
       }
     ]
   },
   {
-    "_comment": "DISLIKES — demonstrates per-user uniqueness (one active dislike per user per book).",
-    "_comment2": "A user cannot like AND dislike the same book simultaneously (separate uniqueness scopes).",
+    "_comment": "DISLIKES — demonstrates per-user uniqueness (one active sentiment per user per book).",
 
-    "route": "/book-reactions/dislikes",
+    "route": "/book-reactions/sentiments",
     "as": "admin",
     "items": [
       {
-        "ref": "entity-dislike:bob-blood-meridian",
+        "ref": "entity-sentiment-dislike:bob-blood-meridian",
         "body": {
           "_entityId": "$ref:book:blood-meridian",
           "_ownerUsers": ["user-bob-003"],
-          "_createdDateTime": "2023-10-20T10:00:00.000Z"
+          "_createdDateTime": "2023-10-20T10:00:00.000Z",
+          "sentiment": "dislike"
         }
       },
       {
-        "ref": "entity-dislike:carol-blood-meridian",
+        "ref": "entity-sentiment-dislike:carol-blood-meridian",
         "body": {
           "_entityId": "$ref:book:blood-meridian",
           "_ownerUsers": ["user-carol-004"],
-          "_createdDateTime": "2023-10-21T10:00:00.000Z"
+          "_createdDateTime": "2023-10-21T10:00:00.000Z",
+          "sentiment": "dislike"
         }
       },
       {
-        "ref": "entity-dislike:bob-crime-punishment",
+        "ref": "entity-sentiment-dislike:bob-crime-punishment",
         "body": {
           "_entityId": "$ref:book:crime-and-punishment",
           "_ownerUsers": ["user-bob-003"],
-          "_createdDateTime": "2023-10-22T10:00:00.000Z"
+          "_createdDateTime": "2023-10-22T10:00:00.000Z",
+          "sentiment": "dislike"
         }
       }
     ]

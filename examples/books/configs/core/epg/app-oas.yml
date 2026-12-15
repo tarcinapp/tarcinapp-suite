@@ -14,10 +14,8 @@
 #   lists           → home-sliders (kind: home-slider) editorial hero banner (admin-approved, max 1 active public)
 #   lists           → top-sellers  (kind: top-seller)  editorial bestseller  (admin-approved, max 1 active public)
 #   relations       → contains     (kind: contains)
-#   entityReactions → likes        (kind: like)        at most 1 active per user per book
-#   entityReactions → dislikes     (kind: dislike)     at most 1 active per user per book
-#   listReactions   → likes        (kind: like)
-#   listReactions   → dislikes     (kind: dislike)
+#   entityReactions → sentiments   (kind: sentiment)   at most 1 active per user per book
+#   listReactions   → sentiments   (kind: sentiment)
 # =============================================================================
 
 app:
@@ -30,7 +28,7 @@ app:
       A books catalog API.
       Manage books, personal to-read queues, community lists (personal shelves and
       themed collections), editorial lists (home-slider, top-seller),
-      memberships, likes, and dislikes.
+      memberships, and sentiments (likes and dislikes).
 
     contact:
       name: "Books Team"
@@ -122,13 +120,9 @@ app:
                   description: "Top-seller lists this book appears in (read-only)"
 
               reactions:
-                - alias: likes
-                  kind: like
-                  description: "Likes on this book"
-
-                - alias: dislikes
-                  kind: dislike
-                  description: "Dislikes on this book"
+                - alias: sentiments
+                  kind: sentiment
+                  description: "Sentiments (likes and dislikes) on this book"
 
                 - alias: comments
                   kind: comment
@@ -178,13 +172,9 @@ app:
                   description: "Books in this to-read queue"
 
               reactions:
-                - alias: likes
-                  kind: like
-                  description: "Likes on this to-read list"
-
-                - alias: dislikes
-                  kind: dislike
-                  description: "Dislikes on this to-read list"
+                - alias: sentiments
+                  kind: sentiment
+                  description: "Sentiments (likes and dislikes) on this to-read list"
 
                 - alias: comments
                   kind: comment
@@ -220,13 +210,9 @@ app:
                   description: "Books in this community list"
 
               reactions:
-                - alias: likes
-                  kind: like
-                  description: "Likes on this community list"
-
-                - alias: dislikes
-                  kind: dislike
-                  description: "Dislikes on this community list"
+                - alias: sentiments
+                  kind: sentiment
+                  description: "Sentiments (likes and dislikes) on this community list"
 
                 - alias: comments
                   kind: comment
@@ -309,15 +295,15 @@ app:
               }
 
       # -----------------------------------------------------------------------
-      # ENTITY REACTIONS — likes, dislikes
-      # Schema-lite: only _entityId required (managed field, no custom fields).
-      # Uniqueness enforced by EPS: one active public like/dislike per user per book.
+      # ENTITY REACTIONS — sentiments, comments
+      # sentiment carries a required "sentiment" field: "like" | "dislike".
+      # Uniqueness enforced by EPS: one active public sentiment per user per book.
       # -----------------------------------------------------------------------
       entityReactions:
         aliases:
-          - alias: likes
-            kind: like
-            description: "Likes on books"
+          - alias: sentiments
+            kind: sentiment
+            description: "Sentiments (likes and dislikes) on books"
             validationEnabled: true
             children: []
             parents: []
@@ -325,24 +311,10 @@ app:
               {
                 "type": "object",
                 "properties": {
-                  "_entityId": { "type": "string" }
+                  "_entityId": { "type": "string" },
+                  "sentiment": { "type": "string", "enum": ["like", "dislike"] }
                 },
-                "required": ["_entityId"]
-              }
-
-          - alias: dislikes
-            kind: dislike
-            description: "Dislikes on books"
-            validationEnabled: true
-            children: []
-            parents: []
-            schema: |
-              {
-                "type": "object",
-                "properties": {
-                  "_entityId": { "type": "string" }
-                },
-                "required": ["_entityId"]
+                "required": ["_entityId", "sentiment"]
               }
 
           - alias: comments
@@ -374,14 +346,15 @@ app:
                   }
 
       # -----------------------------------------------------------------------
-      # LIST REACTIONS — likes, dislikes and comments on bookshelves
-      # Uniqueness enforced by EPS: one active public like/dislike per user per list.
+      # LIST REACTIONS — sentiments and comments on bookshelves
+      # sentiment carries a required "sentiment" field: "like" | "dislike".
+      # Uniqueness enforced by EPS: one active public sentiment per user per list.
       # -----------------------------------------------------------------------
       listReactions:
         aliases:
-          - alias: likes
-            kind: like
-            description: "Likes on bookshelves"
+          - alias: sentiments
+            kind: sentiment
+            description: "Sentiments (likes and dislikes) on bookshelves"
             validationEnabled: true
             children: []
             parents: []
@@ -389,24 +362,10 @@ app:
               {
                 "type": "object",
                 "properties": {
-                  "_listId": { "type": "string" }
+                  "_listId": { "type": "string" },
+                  "sentiment": { "type": "string", "enum": ["like", "dislike"] }
                 },
-                "required": ["_listId"]
-              }
-
-          - alias: dislikes
-            kind: dislike
-            description: "Dislikes on bookshelves"
-            validationEnabled: true
-            children: []
-            parents: []
-            schema: |
-              {
-                "type": "object",
-                "properties": {
-                  "_listId": { "type": "string" }
-                },
-                "required": ["_listId"]
+                "required": ["_listId", "sentiment"]
               }
 
           - alias: comments

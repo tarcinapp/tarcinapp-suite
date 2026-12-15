@@ -833,25 +833,23 @@ async function openBookDetail(bookId) {
   content.innerHTML = '<div class="loader"><div class="spinner"></div> Loading book…</div>';
 
   try {
-    // Fetch book, all active likes/dislikes (for counts), active reactions for
-    // THIS user (to know whether they have an active like/dislike), comments, and to-read state.
+    // Fetch book, all active sentiments (for counts), current user's active sentiment,
+    // comments, and to-read state.
     // set[actives] filters: _validFromDateTime <= now AND (_validUntilDateTime IS NULL OR > now)
     // set[owners][userIds] filters to only the current user's reactions.
     const uid = encodeURIComponent(userSub());
-    const [book, activeLikes, activeDislikes, myActiveLikes, myActiveDislikes, comments, trData] = await Promise.all([
+    const [book, activeSentiments, myActiveSentiments, comments, trData] = await Promise.all([
       api('GET', `/catalog/books/${bookId}`),
-      api('GET', `/catalog/books/${bookId}/reactions/likes?set[actives]`),
-      api('GET', `/catalog/books/${bookId}/reactions/dislikes?set[actives]`),
-      api('GET', `/catalog/books/${bookId}/reactions/likes?set[actives]&set[owners][userIds]=${uid}`),
-      api('GET', `/catalog/books/${bookId}/reactions/dislikes?set[actives]&set[owners][userIds]=${uid}`),
+      api('GET', `/catalog/books/${bookId}/reactions/sentiments?set[actives]`),
+      api('GET', `/catalog/books/${bookId}/reactions/sentiments?set[actives]&set[owners][userIds]=${uid}`),
       api('GET', `/catalog/books/${bookId}/reactions/comments?limit=200&filter[lookup][0][prop]=_children`),
       fetchToReadData(currentUser)
     ]);
 
     const cs = coverStyle(book.cover);
-    // User has an active reaction if the filtered query returns at least one record
-    const myLike    = myActiveLikes.length    > 0 ? myActiveLikes[0]    : null;
-    const myDislike = myActiveDislikes.length > 0 ? myActiveDislikes[0] : null;
+    const likeCount    = activeSentiments.filter(s => s.sentiment === 'like').length;
+    const dislikeCount = activeSentiments.filter(s => s.sentiment === 'dislike').length;
+    const mySentiment  = myActiveSentiments.length > 0 ? myActiveSentiments[0] : null;
     const isPending = !book._validFromDateTime;
     const inToRead  = !!trData.containsMap[bookId];
     const toReadContainsId = trData.containsMap[bookId] || '';
@@ -874,11 +872,11 @@ async function openBookDetail(bookId) {
           ${book.isbnk ? `<div class="book-detail-isbn">ISBN: ${esc(book.isbnk)}</div>` : ''}
           <div class="book-detail-actions">
             <div class="reaction-btn-group">
-              <button class="btn-like ${myLike ? 'liked' : ''}" onclick="toggleLike('${bookId}', '${myLike?._id||''}')">
-                👍 <span class="like-count">${activeLikes.length} ${activeLikes.length === 1 ? 'like' : 'likes'}</span>
+              <button class="btn-like ${mySentiment?.sentiment === 'like' ? 'liked' : ''}" onclick="toggleSentiment('${bookId}', 'like', '${mySentiment?._id||''}', '${mySentiment?.sentiment||''}')">
+                👍 <span class="like-count">${likeCount} ${likeCount === 1 ? 'like' : 'likes'}</span>
               </button>
-              <button class="btn-dislike ${myDislike ? 'disliked' : ''}" onclick="toggleDislike('${bookId}', '${myDislike?._id||''}')">
-                👎 <span class="dislike-count">${activeDislikes.length} ${activeDislikes.length === 1 ? 'dislike' : 'dislikes'}</span>
+              <button class="btn-dislike ${mySentiment?.sentiment === 'dislike' ? 'disliked' : ''}" onclick="toggleSentiment('${bookId}', 'dislike', '${mySentiment?._id||''}', '${mySentiment?.sentiment||''}')">
+                👎 <span class="dislike-count">${dislikeCount} ${dislikeCount === 1 ? 'dislike' : 'dislikes'}</span>
               </button>
             </div>
             <button class="btn-to-read ${inToRead ? 'in-to-read' : ''}" onclick="toggleToRead('${bookId}', '${toReadContainsId}')">
@@ -1016,46 +1014,23 @@ function toggleReplyBox(commentId, bookId) {
   if (wasHidden) document.getElementById('reply-text-' + commentId)?.focus();
 }
 
-async function toggleLike(bookId, existingLikeId) {
+async function toggleSentiment(bookId, value, existingId, existingSentiment) {
   try {
-    if (existingLikeId) {
-      // Undo like: set _validUntilDateTime = now so the record becomes inactive.
-      // The record is preserved; EPS uniqueness only blocks active-public duplicates,
-      // so once this record is inactive the user can like again (new POST).
-      await api('PATCH', '/book-reactions/likes/' + existingLikeId, {
-        _validUntilDateTime: new Date().toISOString()
-      });
-      toast('Like removed');
-    } else {
-      // Like: create with explicit _validFromDateTime in the past (1 s ago) so the
-      // record is immediately active.  EPBO also injects _validFromDateTime=now,
-      // but setting it explicitly makes intent clear and avoids any clock skew.
-      await api('POST', '/book-reactions/likes', {
+    if (!existingId) {
+      // No existing sentiment — create a new one.
+      await api('POST', '/book-reactions/sentiments', {
         _entityId: bookId,
-        _validFromDateTime: new Date(Date.now() - 1000).toISOString()
+        sentiment: value
       });
-      toast('Book liked! ♥');
-    }
-    await openBookDetail(bookId);
-  } catch(e) {
-    toast(e.message, true);
-  }
-}
-
-async function toggleDislike(bookId, existingDislikeId) {
-  try {
-    if (existingDislikeId) {
-      // Undo dislike: deactivate by setting _validUntilDateTime = now.
-      await api('PATCH', '/book-reactions/dislikes/' + existingDislikeId, {
-        _validUntilDateTime: new Date().toISOString()
-      });
-      toast('Dislike removed');
+      toast(value === 'like' ? 'Book liked! ♥' : 'Dislike recorded');
+    } else if (existingSentiment === value) {
+      // Clicking the same button again — delete the sentiment.
+      await api('DELETE', '/book-reactions/sentiments/' + existingId);
+      toast(value === 'like' ? 'Like removed' : 'Dislike removed');
     } else {
-      await api('POST', '/book-reactions/dislikes', {
-        _entityId: bookId,
-        _validFromDateTime: new Date(Date.now() - 1000).toISOString()
-      });
-      toast('Dislike recorded');
+      // Clicking the other button — switch sentiment via PATCH.
+      await api('PATCH', '/book-reactions/sentiments/' + existingId, { sentiment: value });
+      toast(value === 'like' ? 'Switched to like ♥' : 'Switched to dislike');
     }
     await openBookDetail(bookId);
   } catch(e) {
@@ -1199,22 +1174,32 @@ async function openShelfDetail(shelfId) {
   const content = document.getElementById('shelf-detail-content');
   content.innerHTML = '<div class="loader"><div class="spinner"></div> Loading…</div>';
   try {
-    // Try community first, then to-reads (bookshelves alias removed)
-    let shelf, books;
+    // Try community first, then to-reads; track which alias succeeded.
+    let shelf, books, shelfAlias;
     for (const alias of ['community', 'to-reads']) {
       try {
         [shelf, books] = await Promise.all([
           api('GET', `/bookshelves/${alias}/${shelfId}`),
           api('GET', `/bookshelves/${alias}/${shelfId}/catalog/books`)
         ]);
+        shelfAlias = alias;
         break;
       } catch(_) { /* try next alias */ }
     }
     if (!shelf) throw new Error('List not found');
 
+    const uid = encodeURIComponent(userSub());
+    const [activeSentiments, myActiveSentiments] = await Promise.all([
+      api('GET', `/bookshelves/${shelfAlias}/${shelfId}/reactions/sentiments?set[actives]`),
+      api('GET', `/bookshelves/${shelfAlias}/${shelfId}/reactions/sentiments?set[actives]&set[owners][userIds]=${uid}`)
+    ]);
+
     const owner = shelf._ownerUsers?.[0] || '';
     const color = userColor(owner);
     const label = userLabel(owner);
+    const likeCount    = activeSentiments.filter(s => s.sentiment === 'like').length;
+    const dislikeCount = activeSentiments.filter(s => s.sentiment === 'dislike').length;
+    const mySentiment  = myActiveSentiments.length > 0 ? myActiveSentiments[0] : null;
 
     content.innerHTML = `
       <div class="shelf-detail-header">
@@ -1225,6 +1210,14 @@ async function openShelfDetail(shelfId) {
             by ${esc(label)}${shelf.genre ? ' · ' + esc(shelf.genre) : ''} · ${books.length} books
           </div>
           ${shelf.description ? `<div class="shelf-detail-desc">${esc(shelf.description)}</div>` : ''}
+          <div class="reaction-btn-group" style="margin-top:8px">
+            <button class="btn-like ${mySentiment?.sentiment === 'like' ? 'liked' : ''}" onclick="toggleShelfSentiment('${shelfAlias}', '${shelfId}', 'like', '${mySentiment?._id||''}', '${mySentiment?.sentiment||''}')">
+              👍 <span class="like-count">${likeCount} ${likeCount === 1 ? 'like' : 'likes'}</span>
+            </button>
+            <button class="btn-dislike ${mySentiment?.sentiment === 'dislike' ? 'disliked' : ''}" onclick="toggleShelfSentiment('${shelfAlias}', '${shelfId}', 'dislike', '${mySentiment?._id||''}', '${mySentiment?.sentiment||''}')">
+              👎 <span class="dislike-count">${dislikeCount} ${dislikeCount === 1 ? 'dislike' : 'dislikes'}</span>
+            </button>
+          </div>
         </div>
       </div>
       <div class="shelf-detail-books">
@@ -1239,6 +1232,31 @@ async function openShelfDetail(shelfId) {
       </div>`;
   } catch(e) {
     content.innerHTML = `<div class="loader">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+// ── Shelf sentiment toggle ─────────────────────────────────────────
+async function toggleShelfSentiment(shelfAlias, shelfId, value, existingId, existingSentiment) {
+  try {
+    if (!existingId) {
+      // No existing sentiment — create a new one.
+      await api('POST', '/list-reactions/sentiments', {
+        _listId: shelfId,
+        sentiment: value
+      });
+      toast(value === 'like' ? 'Shelf liked! ♥' : 'Dislike recorded');
+    } else if (existingSentiment === value) {
+      // Clicking the same button again — delete the sentiment.
+      await api('DELETE', '/list-reactions/sentiments/' + existingId);
+      toast(value === 'like' ? 'Like removed' : 'Dislike removed');
+    } else {
+      // Clicking the other button — switch sentiment via PATCH.
+      await api('PATCH', '/list-reactions/sentiments/' + existingId, { sentiment: value });
+      toast(value === 'like' ? 'Switched to like ♥' : 'Switched to dislike');
+    }
+    await openShelfDetail(shelfId);
+  } catch(e) {
+    toast(e.message, true);
   }
 }
 
