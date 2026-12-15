@@ -122,7 +122,7 @@
       {
         "ref": "list-dislike:carol-dislikes-bob-toread",
         "body": {
-          "_listId": "$ref:shelf:bob-to-read",
+          "_listId": "$ref:to-read:bob",
           "_ownerUsers": ["user-carol-004"],
           "_createdDateTime": "2023-10-01T10:00:00.000Z"
         }

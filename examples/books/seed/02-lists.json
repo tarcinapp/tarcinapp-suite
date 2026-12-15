@@ -1,24 +1,28 @@
 [
   {
     "_comment": "============================================================",
-    "_comment2": "BOOKSHELVES — user-created reading lists.",
-    "_comment3": "Lists with auto-approve=true get _validFromDateTime injected",
-    "_comment4": "by EPBO automatically; no need to supply it here.",
-    "_comment5": "admin creates all shelves with explicit _ownerUsers so that",
-    "_comment6": "the records are owned by the right user, and admin can supply",
-    "_comment7": "_createdDateTime to give the catalog a realistic history.",
-    "_comment8": "============================================================",
+    "_comment2": "COMMUNITY LISTS — all user-created lists.",
+    "_comment3": "This is the single list kind for user content: personal",
+    "_comment4": "shelves (Alice's classics, Bob's favourites) and themed",
+    "_comment5": "community collections are all kind=community.",
+    "_comment6": "admin creates with explicit _ownerUsers + _kind so the seed",
+    "_comment7": "is deterministic regardless of EPBO defaults.",
+    "_comment8": "auto-approve=true so _validFromDateTime is set explicitly here",
+    "_comment9": "to give a realistic history spanning 2023.",
+    "_comment10": "============================================================",
 
-    "route": "/lists/bookshelves",
+    "route": "/bookshelves/community",
     "as": "admin",
     "items": [
       {
         "ref": "shelf:alice-classics",
         "body": {
           "_name": "Essential Classics",
+          "_kind": "community",
           "_ownerUsers": ["user-alice-002"],
           "_visibility": "public",
           "_createdDateTime": "2023-01-18T10:00:00.000Z",
+          "_validFromDateTime": "2023-01-18T10:00:00.000Z",
           "description": "The literary works every reader should experience at least once.",
           "genre": "Classic Literature"
         }
@@ -27,54 +31,51 @@
         "ref": "shelf:alice-scifi",
         "body": {
           "_name": "Best of Sci-Fi",
+          "_kind": "community",
           "_ownerUsers": ["user-alice-002"],
           "_visibility": "public",
           "_createdDateTime": "2023-02-05T11:00:00.000Z",
+          "_validFromDateTime": "2023-02-05T11:00:00.000Z",
           "description": "Landmark science-fiction novels that defined the genre.",
           "genre": "Science Fiction"
+        }
+      },
+      {
+        "ref": "community:must-read-classics",
+        "body": {
+          "_name": "Must-Read Classics of the 20th Century",
+          "_kind": "community",
+          "_ownerUsers": ["user-alice-002"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-03-01T10:00:00.000Z",
+          "_validFromDateTime": "2023-03-01T10:00:00.000Z",
+          "description": "A crowd-sourced list of the most influential novels from the last century.",
+          "genre": "Classic Literature"
         }
       },
       {
         "ref": "shelf:alice-fantasy",
         "body": {
           "_name": "Fantasy Essentials",
+          "_kind": "community",
           "_ownerUsers": ["user-alice-002"],
           "_visibility": "public",
           "_createdDateTime": "2023-05-30T09:00:00.000Z",
+          "_validFromDateTime": "2023-05-30T09:00:00.000Z",
           "description": "From Middle-earth to the Stormlight Archive — the fantasy canon.",
           "genre": "Fantasy"
-        }
-      },
-      {
-        "ref": "shelf:alice-tech",
-        "body": {
-          "_name": "Developer Bookshelf",
-          "_ownerUsers": ["user-alice-002"],
-          "_visibility": "public",
-          "_createdDateTime": "2023-10-05T08:00:00.000Z",
-          "description": "Timeless books for software engineers and architects.",
-          "genre": "Technology"
         }
       },
       {
         "ref": "shelf:bob-favourites",
         "body": {
           "_name": "Bob's All-Time Favourites",
+          "_kind": "community",
           "_ownerUsers": ["user-bob-003"],
           "_visibility": "public",
           "_createdDateTime": "2023-06-01T12:00:00.000Z",
+          "_validFromDateTime": "2023-06-01T12:00:00.000Z",
           "description": "The books I keep coming back to.",
-          "genre": "Mixed"
-        }
-      },
-      {
-        "ref": "shelf:bob-to-read",
-        "body": {
-          "_name": "Bob's To-Read List",
-          "_ownerUsers": ["user-bob-003"],
-          "_visibility": "protected",
-          "_createdDateTime": "2023-09-10T15:00:00.000Z",
-          "description": "My reading queue — work in progress.",
           "genre": "Mixed"
         }
       },
@@ -82,22 +83,114 @@
         "ref": "shelf:carol-nonfiction",
         "body": {
           "_name": "Carol's Non-Fiction Picks",
+          "_kind": "community",
           "_ownerUsers": ["user-carol-004"],
           "_visibility": "public",
           "_createdDateTime": "2023-08-25T14:00:00.000Z",
+          "_validFromDateTime": "2023-08-25T14:00:00.000Z",
           "description": "Understanding the real world through great writing.",
           "genre": "Non-Fiction"
+        }
+      },
+      {
+        "ref": "shelf:alice-tech",
+        "body": {
+          "_name": "Developer Bookshelf",
+          "_kind": "community",
+          "_ownerUsers": ["user-alice-002"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-10-05T08:00:00.000Z",
+          "_validFromDateTime": "2023-10-05T08:00:00.000Z",
+          "description": "Timeless books for software engineers and architects.",
+          "genre": "Technology"
+        }
+      },
+      {
+        "ref": "community:dark-futures",
+        "body": {
+          "_name": "Dark Futures: Dystopian & Post-Apocalyptic",
+          "_kind": "community",
+          "_ownerUsers": ["user-carol-004"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-11-01T10:00:00.000Z",
+          "_validFromDateTime": "2023-11-01T10:00:00.000Z",
+          "description": "Stories that imagine what happens when civilisation breaks down.",
+          "genre": "Dystopian Fiction"
         }
       },
       {
         "ref": "shelf:carol-dystopia",
         "body": {
           "_name": "Carol's Dystopia Corner",
+          "_kind": "community",
           "_ownerUsers": ["user-carol-004"],
           "_visibility": "public",
           "_createdDateTime": "2023-11-05T10:00:00.000Z",
+          "_validFromDateTime": "2023-11-05T10:00:00.000Z",
           "description": "Dark visions of the future. Recommended with caution.",
           "genre": "Dystopian Fiction"
+        }
+      },
+      {
+        "ref": "community:tech-reading",
+        "body": {
+          "_name": "Essential Tech Reading for 2024",
+          "_kind": "community",
+          "_ownerUsers": ["user-bob-003"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-12-01T09:00:00.000Z",
+          "_validFromDateTime": "2023-12-01T09:00:00.000Z",
+          "description": "A collaborative list of must-read books for developers and tech enthusiasts.",
+          "genre": "Technology"
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "============================================================",
+    "_comment2": "TO-READ LISTS — personal reading queues.",
+    "_comment3": "Each user gets exactly ONE to-read list (enforced by EPS",
+    "_comment4": "LIST_RECORD_LIMITS: at-most 1 active to-read per user).",
+    "_comment5": "_validFromDateTime set explicitly for a realistic history.",
+    "_comment6": "============================================================",
+
+    "route": "/bookshelves/to-reads",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "to-read:alice",
+        "body": {
+          "_name": "Alice's To-Read",
+          "_kind": "to-read",
+          "_ownerUsers": ["user-alice-002"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-02-10T09:00:00.000Z",
+          "_validFromDateTime": "2023-02-10T09:00:00.000Z",
+          "description": "Books on my radar — next up on the reading pile."
+        }
+      },
+      {
+        "ref": "to-read:bob",
+        "body": {
+          "_name": "Bob's To-Read",
+          "_kind": "to-read",
+          "_ownerUsers": ["user-bob-003"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-09-10T15:00:00.000Z",
+          "_validFromDateTime": "2023-09-10T15:00:00.000Z",
+          "description": "My reading queue — work in progress."
+        }
+      },
+      {
+        "ref": "to-read:carol",
+        "body": {
+          "_name": "Carol's To-Read",
+          "_kind": "to-read",
+          "_ownerUsers": ["user-carol-004"],
+          "_visibility": "public",
+          "_createdDateTime": "2023-09-15T10:00:00.000Z",
+          "_validFromDateTime": "2023-09-15T10:00:00.000Z",
+          "description": "Titles I've been meaning to pick up."
         }
       }
     ]
@@ -110,7 +203,7 @@
     "_comment5": "admin creates AND approves by supplying _validFromDateTime.",
     "_comment6": "============================================================",
 
-    "route": "/lists/home-sliders",
+    "route": "/bookshelves/home-sliders",
     "as": "admin",
     "items": [
       {
@@ -133,7 +226,7 @@
     "_comment4": "Max 1 active public at a time.",
     "_comment5": "============================================================",
 
-    "route": "/lists/top-sellers",
+    "route": "/bookshelves/top-sellers",
     "as": "admin",
     "items": [
       {

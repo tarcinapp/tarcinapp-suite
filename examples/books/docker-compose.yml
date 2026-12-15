@@ -61,6 +61,25 @@ include:
 services:
 
   # ---------------------------------------------------------------------------
+  # EPBO — per-kind auto-approve overrides for the books domain.
+  #
+  # The suite base (deploy/compose/core/epbo.yml) only maps the generic
+  # LIST_AUTO_APPROVE variable.  Books adds per-kind variants which the base
+  # file does not know about, so we surface them here directly.
+  #
+  # to-read  : auto-approve=true  — reader's reading queue is live immediately
+  # community: auto-approve=true  — user-created community lists are live immediately
+  # bookshelf: auto-approve=true  — personal bookshelves are live immediately
+  # home-slider/top-seller: false  — editorial lists require admin approval
+  # ---------------------------------------------------------------------------
+  epbo:
+    environment:
+      LIST_AUTO_APPROVE_FOR_TO_READ:      "${LIST_AUTO_APPROVE_FOR_TO_READ:-true}"
+      LIST_AUTO_APPROVE_FOR_COMMUNITY:    "${LIST_AUTO_APPROVE_FOR_COMMUNITY:-true}"
+      LIST_AUTO_APPROVE_FOR_HOME_SLIDER:  "${LIST_AUTO_APPROVE_FOR_HOME_SLIDER:-false}"
+      LIST_AUTO_APPROVE_FOR_TOP_SELLER:   "${LIST_AUTO_APPROVE_FOR_TOP_SELLER:-false}"
+
+  # ---------------------------------------------------------------------------
   # EPG — point the Spring config volume at the books-specific config directory.
   # CORS is set in that directory's app-inbound.yml (kept for direct browser
   # access to EPG; TIP is the normal single origin).

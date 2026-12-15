@@ -2,8 +2,8 @@
 
 This directory contains the seed data files for the books example.
 Running the seeder populates a fresh deployment with a realistic catalog of books,
-bookshelves, editorial lists, memberships, likes, dislikes, and comments —
-giving the demo application meaningful data from the moment it starts.
+community lists, editorial lists, to-read queues, memberships, likes, dislikes,
+and comments — giving the demo application meaningful data from the moment it starts.
 
 ---
 
@@ -47,28 +47,99 @@ docker compose \
 
 ---
 
+## Domain model
+
+### Lists → `bookshelves` (HTTP base path)
+
+Lists in the books example all live under the `/bookshelves` base path
+(configured via `controllerBasePaths.lists = bookshelves` in `app-oas.yml`).
+Three list kinds are defined:
+
+| Kind | Alias | Purpose |
+|---|---|---|
+| `community` | `/bookshelves/community` | User-created lists — both personal shelves and themed collections |
+| `to-read` | `/bookshelves/to-reads` | Personal reading queue; **at most 1 active per user** |
+| `home-slider` | `/bookshelves/home-sliders` | Editorial featured slider; admin-approved, max 1 active public |
+| `top-seller` | `/bookshelves/top-sellers` | Editorial top-sellers list; admin-approved, max 1 active public |
+
+### Reactions
+
+| Kind | Alias | Limit |
+|---|---|---|
+| `like` | `/book-reactions/likes` | 1 active like per user per book |
+| `dislike` | `/book-reactions/dislikes` | 1 active dislike per user per book |
+| `comment` | `/book-reactions/comments` | Unlimited |
+
+Likes and dislikes are **soft-deleted** by PATCHing `_validUntilDateTime = now`
+(the record is preserved; it becomes inactive). Re-liking creates a new record.
+
+---
+
 ## What gets created
 
 | File | Records | Notes |
 |---|---|---|
 | `01-books.json` | 23 books | 22 approved + 1 pending (no `_validFromDateTime`) |
-| `02-lists.json` | 8 lists | 6 bookshelves + 1 home-slider + 1 top-seller |
-| `03-contains.json` | 32 relations | Books placed on shelves, slider, and top-sellers |
-| `04-entity-reactions.json` | ~35 reactions | Likes, dislikes, comments + replies on books |
-| `05-list-reactions.json` | ~20 reactions | Likes, dislikes, comments + replies on shelves |
-| **Total** | **~118 records** | |
+| `02-lists.json` | 15 lists | 10 community + 3 to-reads + 1 home-slider + 1 top-seller |
+| `03-contains.json` | 56 relations | Books on community shelves, to-reads, slider, top-sellers |
+| `04-entity-reactions.json` | 35 reactions | 17 likes + 5 dislikes + 8 comments + 5 replies on books |
+| `05-list-reactions.json` | 20 reactions | 12 likes + 1 dislike + 5 comments + 2 replies on shelves |
+| **Total** | **149 records** | |
+
+### Community lists seeded (10)
+
+Personal shelves owned by named users:
+
+| Ref | Name | Owner |
+|---|---|---|
+| `community:alice-classics` | Alice's Classics | alice |
+| `community:alice-tech` | Alice's Tech Reads | alice |
+| `community:bob-favorites` | Bob's Favorites | bob |
+| `community:bob-sci-fi` | Bob's Sci-Fi Shelf | bob |
+| `community:carol-philosophy` | Carol's Philosophy Corner | carol |
+| `community:carol-nonfiction` | Carol's Non-Fiction Picks | carol |
+
+Themed community collections (also community kind):
+
+| Ref | Name | Owner |
+|---|---|---|
+| `community:must-read-classics` | Must-Read Classics | admin |
+| `community:dark-futures` | Dark Futures | admin |
+| `community:tech-reading` | Tech Reading for Engineers | admin |
+| `community:mindful-reads` | Mindful Reads | admin |
+
+### To-read lists seeded (3)
+
+| Ref | Name | Owner |
+|---|---|---|
+| `to-read:alice-to-read` | Alice's Reading Queue | alice |
+| `to-read:bob-to-read` | Bob's Reading Queue | bob |
+| `to-read:carol-to-read` | Carol's Reading Queue | carol |
+
+---
 
 ### Interesting scenarios demonstrated
 
 - **Approval workflow:** `book:book-pending` has no `_validFromDateTime` — it sits in the
   pending state until an admin PATCHes it. Use it to test approval UX.
 - **Per-user uniqueness:** Alice, Bob, and Carol each have exactly one like per book
-  (and one dislike where seeded). Posting a second like as the same user returns `409`.
+  (and one dislike where seeded). Posting a second like as the same user returns `409`
+  (uniqueness) or `429` (record limit — at most 1 active like per user per book).
+- **Undoing a like/dislike:** PATCH `_validUntilDateTime = now` to deactivate the
+  reaction (the record is preserved). Members need the field-level role
+  `books.fields.reactions._validUntilDateTime.update` — Bob and Carol carry this role
+  in their seeded tokens. See [`auth/README.md`](../auth/README.md).
+- **To-read queue:** Each user gets exactly one to-read list (enforced by `LIST_RECORD_LIMITS`
+  with `enforceSerialisation:true`). Attempting to create a second returns `429`.
+  Users can add books via the UI (**📌 Add to To-Read** button in book detail).
+- **Community lists:** Both personal shelves (`community:alice-classics`, etc.) and themed
+  collections (`community:must-read-classics`, etc.) share the same `community` kind and
+  the same `/bookshelves/community` route. All are discoverable in the Community tab.
 - **Threaded reactions:** `04-entity-reactions.json` seeds two replies to a top-level
   comment on *The Hobbit*, and one reply on *Atomic Habits*.
-- **Multi-kind lists:** The `home-slider:featured` and `top-seller:current` editorial
-  lists each require admin approval and are capped at 1 active public list (enforced by
-  `LIST_RECORD_LIMITS`). Attempting to create a second returns `409`.
+- **Multi-kind editorial lists:** The `home-slider:featured` and `top-seller:current`
+  editorial lists each require admin approval and are capped at 1 active public list
+  (enforced by `LIST_RECORD_LIMITS`). Attempting to create a second returns `429`.
 - **Backdated history:** `admin` supplies `_createdDateTime` on all records to give
   the catalog a realistic history spanning 2023.
 - **Cover gradients:** Book cover fields use the `cover` schema — either a single hex

@@ -66,13 +66,15 @@ eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWFsaWNlLTAwMiIsImlzcyI6ImJ
 
 - **sub**: `user-bob-003`
 - **email**: `bob@books.example.com`
-- **roles**: `books.member`
+- **roles**: `books.member`, `books.fields.reactions._validUntilDateTime.update`
 - **groups**: `readers`
 
-Can create bookshelves, add books to shelves (contains), like books and bookshelves. Cannot edit or approve books. Member of the `readers` group.
+Can create community lists, add books to lists (contains), like books and lists, and undo likes/dislikes (PATCH `_validUntilDateTime`). Cannot edit or approve books. Member of the `readers` group.
+
+The `books.fields.reactions._validUntilDateTime.update` field-level role removes `_validUntilDateTime` from the update forbidden list for entity/list reactions, allowing members to deactivate their own votes.
 
 ```
-eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWJvYi0wMDMiLCJpc3MiOiJib29rcy1pZHAiLCJpYXQiOjE3OTY3NTM0NTAsImV4cCI6MTgyODI4OTQ1MCwiZW1haWwiOiJib2JAYm9va3MuZXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwicm9sZXMiOlsiYm9va3MubWVtYmVyIl0sImdyb3VwcyI6WyJyZWFkZXJzIl19.NbarV9qwuuQahJXEzi99ndi2nn2YUnEWNJ5uWp8nQXuyf6tIp79IdhTgUJHXP1Hg5GIWTo8brNKvS7cJ-0vv6MLmKhl6r0MOdwf6vAyldg4cxj8RY5YjeeHV9nRSMEzHoT5AxgZbLPVbMDG9QofILW6PihCefFbmZuD9etaCbjgtcgQ7qwueBt0b3MZwPV5MBr8RRjfbzbZlK-yLmWyQUkif57mbseRhsLIC4GfVuAODWpPLm2afVag42VHpQ6NKAsnVbL27ZWnNgBQDgjLiYTbj3SPZqFevHYQFge9Bmx2YE-0DISZMpS3IWiVZ30DoTsLfCjVclU0CciL98gCVcw
+eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWJvYi0wMDMiLCJpc3MiOiJib29rcy1pZHAiLCJpYXQiOjE3OTY3NTM0NTAsImV4cCI6MTgyODI4OTQ1MCwiZW1haWwiOiJib2JAYm9va3MuZXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwicm9sZXMiOlsiYm9va3MubWVtYmVyIiwiYm9va3MuZmllbGRzLnJlYWN0aW9ucy5fdmFsaWRVbnRpbERhdGVUaW1lLnVwZGF0ZSJdLCJncm91cHMiOlsicmVhZGVycyJdfQ.Cmof7BaeS6KUpkjoO7mii-kzL47rDPvi-b7oh_Uw3BQVncgeWC-CEbp0sqbqY7AfPoAIQIN10GfPDhP9GAI3hYGm8RjNk38ru-q8Vn3hFQ_TKMokG7RIbCltAAduudKwTYI_OODi3yiU2ZjhrER4Dghj6A5sJM3HMGh8Yx-z6-wdbDok-ElKAcZhYPFXHuttUejAkYswKEN9DVuvyjoZoebndSgY_jpmctPgHWT-6JhE5QGKkMuDm9SeBS0tl9_Aw5-Lb-99EOE5tiAYBFWUA-TAVitVwSp-_eDB6chDoxWg-ez4MngoOfhbMmgAfimPTjJrVdJYy4IYXjsJ7AyxUQ
 ```
 
 ---
@@ -81,13 +83,13 @@ eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWJvYi0wMDMiLCJpc3MiOiJib29
 
 - **sub**: `user-carol-004`
 - **email**: `carol@books.example.com`
-- **roles**: `books.member`
+- **roles**: `books.member`, `books.fields.reactions._validUntilDateTime.update`
 - **groups**: `readers`
 
 Same permissions as bob. Use carol alongside bob to test per-user uniqueness — e.g. both can like the same book independently (one like per user per book).
 
 ```
-eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWNhcm9sLTAwNCIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImNhcm9sQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLm1lbWJlciJdLCJncm91cHMiOlsicmVhZGVycyJdfQ.eFOuWwnx4tagQzkEoTctfBMcCYnmfNns-FrgvGOZakGm5se-fNkf-zVuNRkFx4hczKcO4nZUEG54krlh_NT_WhIgL6Rre_WKd5wCQnUAylmrHgDRZ5Pt7_17a14e89XBNpAbu42We7jjA2hpGorr-HgxjIgSXSiVtuZRJPtVrQGjOIAQPMx3gM5SFTg3kdRyxXQZYMfux0JXriB0JPaEyRfOvDo0cFyFtbIjGiEaVPaZhGAifUyiFKzYRAW7mLJPZTjhXAF3Ud2wJLOMI0kjgBkVesI6BY7IR41cljSNd9HdEa1t4PhNJt6Oom1REqIsBeJW3HyRyRikZlxRqd5ngg
+eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLWNhcm9sLTAwNCIsImlzcyI6ImJvb2tzLWlkcCIsImlhdCI6MTc5Njc1MzQ1MCwiZXhwIjoxODI4Mjg5NDUwLCJlbWFpbCI6ImNhcm9sQGJvb2tzLmV4YW1wbGUuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInJvbGVzIjpbImJvb2tzLm1lbWJlciIsImJvb2tzLmZpZWxkcy5yZWFjdGlvbnMuX3ZhbGlkVW50aWxEYXRlVGltZS51cGRhdGUiXSwiZ3JvdXBzIjpbInJlYWRlcnMiXX0.aMGt5DIIj4658W1coVLv4CPRdlmPb1zXAOmpwtR1pbeYSb5JYTTGm8c_GFbDU-aBh-bTC9w_qLljxzygTVThKX3TdfDy4_cN6VFiM0peLdVjzeN0OTc1quq2iefq-nQKuzUGkNm4ju3qNDZ-hKWRAJNMf0gPgCX9_g1iuWU6ex6af_uF6i7EZLRC9Zp7s5ZrGsEMDVUBK7TI6v1pAkpc0TaG2wrocllAoFHUCpUaFcGUDSAuoES4e0KFpPSqZmecvAZkHIvE16QKhRHC1yq9FM7U-WNk18ksH6wpNKwFhNEdynFzcIGwl5KoCYUCof98AwKiA0TwcJJXMFjRX8NlVA
 ```
 
 ---

@@ -233,11 +233,46 @@
           "_createdDateTime": "2023-06-04T12:00:00.000Z",
           "order": 3
         }
+      }
+    ]
+  },
+  {
+    "_comment": "TO-READ memberships — books queued for reading by each user.",
+    "_comment2": "Uses the new to-read kind list; replaces the old shelf:bob-to-read.",
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:alice-toread-lotr",
+        "body": {
+          "_listId": "$ref:to-read:alice",
+          "_entityId": "$ref:book:lotr-fellowship",
+          "_createdDateTime": "2023-02-11T09:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:alice-toread-blood-meridian",
+        "body": {
+          "_listId": "$ref:to-read:alice",
+          "_entityId": "$ref:book:blood-meridian",
+          "_createdDateTime": "2023-07-02T09:00:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:alice-toread-thinking",
+        "body": {
+          "_listId": "$ref:to-read:alice",
+          "_entityId": "$ref:book:thinking-fast-slow",
+          "_createdDateTime": "2023-09-06T09:00:00.000Z",
+          "order": 3
+        }
       },
       {
         "ref": "contains:bob-toread-way",
         "body": {
-          "_listId": "$ref:shelf:bob-to-read",
+          "_listId": "$ref:to-read:bob",
           "_entityId": "$ref:book:way-of-kings",
           "_createdDateTime": "2023-09-11T15:00:00.000Z",
           "order": 1
@@ -246,10 +281,46 @@
       {
         "ref": "contains:bob-toread-sapiens",
         "body": {
-          "_listId": "$ref:shelf:bob-to-read",
+          "_listId": "$ref:to-read:bob",
           "_entityId": "$ref:book:sapiens",
           "_createdDateTime": "2023-09-11T15:01:00.000Z",
           "order": 2
+        }
+      },
+      {
+        "ref": "contains:bob-toread-name-of-wind",
+        "body": {
+          "_listId": "$ref:to-read:bob",
+          "_entityId": "$ref:book:name-of-the-wind",
+          "_createdDateTime": "2023-09-12T10:00:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:carol-toread-foundation",
+        "body": {
+          "_listId": "$ref:to-read:carol",
+          "_entityId": "$ref:book:foundation",
+          "_createdDateTime": "2023-09-16T10:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:carol-toread-neuromancer",
+        "body": {
+          "_listId": "$ref:to-read:carol",
+          "_entityId": "$ref:book:neuromancer",
+          "_createdDateTime": "2023-09-16T10:01:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:carol-toread-way-of-kings",
+        "body": {
+          "_listId": "$ref:to-read:carol",
+          "_entityId": "$ref:book:way-of-kings",
+          "_createdDateTime": "2023-10-01T10:00:00.000Z",
+          "order": 3
         }
       }
     ]
@@ -309,6 +380,115 @@
           "_listId": "$ref:shelf:carol-dystopia",
           "_entityId": "$ref:book:the-road",
           "_createdDateTime": "2023-11-06T10:02:00.000Z",
+          "order": 3
+        }
+      }
+    ]
+  },
+  {
+    "_comment": "COMMUNITY list memberships.",
+    "_comment2": "community:must-read-classics: 20th-century classics by Alice",
+    "_comment3": "community:dark-futures: dystopian picks by Carol",
+    "_comment4": "community:tech-reading: tech books by Bob",
+    "route": "/relations/contains",
+    "as": "admin",
+    "items": [
+      {
+        "ref": "contains:classics-community-1984",
+        "body": {
+          "_listId": "$ref:community:must-read-classics",
+          "_entityId": "$ref:book:1984",
+          "_createdDateTime": "2023-03-02T10:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:classics-community-brave",
+        "body": {
+          "_listId": "$ref:community:must-read-classics",
+          "_entityId": "$ref:book:brave-new-world",
+          "_createdDateTime": "2023-03-02T10:01:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:classics-community-great-gatsby",
+        "body": {
+          "_listId": "$ref:community:must-read-classics",
+          "_entityId": "$ref:book:great-gatsby",
+          "_createdDateTime": "2023-03-02T10:02:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:classics-community-to-kill",
+        "body": {
+          "_listId": "$ref:community:must-read-classics",
+          "_entityId": "$ref:book:to-kill-a-mockingbird",
+          "_createdDateTime": "2023-03-02T10:03:00.000Z",
+          "order": 4
+        }
+      },
+      {
+        "ref": "contains:dark-futures-1984",
+        "body": {
+          "_listId": "$ref:community:dark-futures",
+          "_entityId": "$ref:book:1984",
+          "_createdDateTime": "2023-11-02T10:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:dark-futures-brave",
+        "body": {
+          "_listId": "$ref:community:dark-futures",
+          "_entityId": "$ref:book:brave-new-world",
+          "_createdDateTime": "2023-11-02T10:01:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:dark-futures-road",
+        "body": {
+          "_listId": "$ref:community:dark-futures",
+          "_entityId": "$ref:book:the-road",
+          "_createdDateTime": "2023-11-02T10:02:00.000Z",
+          "order": 3
+        }
+      },
+      {
+        "ref": "contains:dark-futures-neuromancer",
+        "body": {
+          "_listId": "$ref:community:dark-futures",
+          "_entityId": "$ref:book:neuromancer",
+          "_createdDateTime": "2023-11-02T10:03:00.000Z",
+          "order": 4
+        }
+      },
+      {
+        "ref": "contains:tech-community-clean-code",
+        "body": {
+          "_listId": "$ref:community:tech-reading",
+          "_entityId": "$ref:book:clean-code",
+          "_createdDateTime": "2023-12-02T09:00:00.000Z",
+          "order": 1
+        }
+      },
+      {
+        "ref": "contains:tech-community-pragmatic",
+        "body": {
+          "_listId": "$ref:community:tech-reading",
+          "_entityId": "$ref:book:pragmatic-programmer",
+          "_createdDateTime": "2023-12-02T09:01:00.000Z",
+          "order": 2
+        }
+      },
+      {
+        "ref": "contains:tech-community-design-patterns",
+        "body": {
+          "_listId": "$ref:community:tech-reading",
+          "_entityId": "$ref:book:design-patterns",
+          "_createdDateTime": "2023-12-02T09:02:00.000Z",
           "order": 3
         }
       }

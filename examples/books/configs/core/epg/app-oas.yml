@@ -9,12 +9,13 @@
 #
 # Domain model:
 #   entities        → books        (kind: book)
-#   lists           → bookshelves  (kind: bookshelf)
-#   lists           → home-sliders (kind: home-slider)
-#   lists           → top-sellers  (kind: top-seller)
+#   lists           → community    (kind: community)   user-created named lists (personal shelves + shared themed lists)
+#   lists           → to-reads     (kind: to-read)     per-user to-read queue (at most 1 active per user)
+#   lists           → home-sliders (kind: home-slider) editorial hero banner (admin-approved, max 1 active public)
+#   lists           → top-sellers  (kind: top-seller)  editorial bestseller  (admin-approved, max 1 active public)
 #   relations       → contains     (kind: contains)
-#   entityReactions → likes        (kind: like)
-#   entityReactions → dislikes     (kind: dislike)
+#   entityReactions → likes        (kind: like)        at most 1 active per user per book
+#   entityReactions → dislikes     (kind: dislike)     at most 1 active per user per book
 #   listReactions   → likes        (kind: like)
 #   listReactions   → dislikes     (kind: dislike)
 # =============================================================================
@@ -26,8 +27,9 @@ app:
     title: "Books API"
     version: "1.0.0"
     description: |
-      A simple books catalog API.
-      Manage books, bookshelves, editorial lists (home-slider, top-seller),
+      A books catalog API.
+      Manage books, personal to-read queues, community lists (personal shelves and
+      themed collections), editorial lists (home-slider, top-seller),
       memberships, likes, and dislikes.
 
     contact:
@@ -107,9 +109,9 @@ app:
 
             through:
               lists:
-                - alias: bookshelves
-                  kind: bookshelf
-                  description: "Bookshelves containing this book (read-only)"
+                - alias: community
+                  kind: community
+                  description: "Community lists containing this book (read-only)"
 
                 - alias: home-sliders
                   kind: home-slider
@@ -133,20 +135,73 @@ app:
                   description: "Comments on this book"
 
       # -----------------------------------------------------------------------
-      # LISTS — bookshelves, home-sliders, top-sellers
-      # bookshelves: user-created reading lists (_name, description, genre)
+      # LISTS — community, to-reads, home-sliders, top-sellers
+      #
+      # community:    all user-created lists — personal shelves, themed collections,
+      #               anything a user wants to organise their reading into
+      #               (_name, description, genre)
+      # to-reads:     personal to-read queue — owned by one user, active & public,
+      #               at most one per user (enforced by EPS LIST_RECORD_LIMITS)
       # home-sliders: editorial hero banner lists (_name, subtitle) — admin-approved
       # top-sellers:  editorial top-seller lists  (_name, subtitle) — admin-approved
+      #
       # No redundant fields: public → _visibility (managed field)
       # -----------------------------------------------------------------------
       lists:
         aliases:
-          - alias: bookshelves
-            kind: bookshelf
-            description: "Curated reading lists"
+          # -----------------------------------------------------------------------
+          # TO-READS — personal reading queue
+          # Owned by a single user, active and public.
+          # At most ONE per user (enforced by LIST_RECORD_LIMITS + enforceSerialisation).
+          # Users add books to their to-read queue via POST /bookshelves/to-reads/{id}/catalog/books
+          # -----------------------------------------------------------------------
+          - alias: to-reads
+            kind: to-read
+            description: "Personal to-read queue — one per user, active and public"
             validationEnabled: true
-            children: []  # bookshelves have no child bookshelves
-            parents: []   # bookshelves have no parent bookshelves
+            children: []
+            parents: []
+            schema: |
+              {
+                "type": "object",
+                "properties": {
+                  "_name":       { "type": "string", "minLength": 1 },
+                  "description": { "type": "string" }
+                },
+                "required": ["_name"]
+              }
+
+            through:
+              entities:
+                - alias: books
+                  kind: book
+                  description: "Books in this to-read queue"
+
+              reactions:
+                - alias: likes
+                  kind: like
+                  description: "Likes on this to-read list"
+
+                - alias: dislikes
+                  kind: dislike
+                  description: "Dislikes on this to-read list"
+
+                - alias: comments
+                  kind: comment
+                  description: "Comments on this to-read list"
+
+          # -----------------------------------------------------------------------
+          # COMMUNITY — all user-created lists
+          # Covers both personal shelves (Alice's classics, Bob's favourites) and
+          # shareable themed collections.  The kind "community" is the single bucket
+          # for every user-managed list outside the to-read queue.
+          # -----------------------------------------------------------------------
+          - alias: community
+            kind: community
+            description: "User-created book lists — personal shelves and themed collections"
+            validationEnabled: true
+            children: []
+            parents: []
             schema: |
               {
                 "type": "object",
@@ -162,20 +217,20 @@ app:
               entities:
                 - alias: books
                   kind: book
-                  description: "Books on this bookshelf"
+                  description: "Books in this community list"
 
               reactions:
                 - alias: likes
                   kind: like
-                  description: "Likes on this bookshelf"
+                  description: "Likes on this community list"
 
                 - alias: dislikes
                   kind: dislike
-                  description: "Dislikes on this bookshelf"
+                  description: "Dislikes on this community list"
 
                 - alias: comments
                   kind: comment
-                  description: "Comments on this bookshelf"
+                  description: "Comments on this community list"
 
           # -----------------------------------------------------------------------
           # HOME-SLIDER — editorial hero banner list (admin-approved, max 1 active public)
@@ -185,8 +240,8 @@ app:
             kind: home-slider
             description: "Editorial hero banner list (admin-approved, at most one active public)"
             validationEnabled: true
-            children: []  # home-sliders have no child home-sliders
-            parents: []   # home-sliders have no parent home-sliders
+            children: []
+            parents: []
             schema: |
               {
                 "type": "object",
@@ -211,8 +266,8 @@ app:
             kind: top-seller
             description: "Editorial top-seller list (admin-approved, at most one active public)"
             validationEnabled: true
-            children: []  # top-sellers have no child top-sellers
-            parents: []   # top-sellers have no parent top-sellers
+            children: []
+            parents: []
             schema: |
               {
                 "type": "object",
