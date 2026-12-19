@@ -1609,12 +1609,10 @@ async function openBookDetail(bookId) {
   content.innerHTML = '<div class="loader"><div class="spinner"></div> Loading book…</div>';
 
   try {
-    const uid = encodeURIComponent(userSub());
     const encBookId = encodeURIComponent(bookId);
-    const [book, activeSentiments, myActiveSentiments, comments, trData] = await Promise.all([
+    const [book, activeSentiments, comments, trData] = await Promise.all([
       api('GET', `/catalog/books/${encBookId}`),
       api('GET', `/catalog/books/${encBookId}/reactions/sentiments?set[actives]`),
-      api('GET', `/catalog/books/${encBookId}/reactions/sentiments?set[actives]&set[owners][userIds]=${uid}`),
       api('GET', `/catalog/books/${encBookId}/reactions/comments?limit=200&filter[lookup][0][prop]=_children`),
       fetchToReadData(currentUser)
     ]);
@@ -1622,7 +1620,7 @@ async function openBookDetail(bookId) {
     const cs = coverStyle(book.cover);
     const likeCount    = activeSentiments.filter(s => s.sentiment === 'like').length;
     const dislikeCount = activeSentiments.filter(s => s.sentiment === 'dislike').length;
-    const mySentiment  = myActiveSentiments.length > 0 ? myActiveSentiments[0] : null;
+    const mySentiment  = activeSentiments.find(s => (s._ownerUsers || []).includes(userSub())) || null;
     const isPending = !book._validFromDateTime;
     const toReadEntry = trData.containsMap[bookId] || null;
 
@@ -1699,15 +1697,11 @@ function renderBookReactionButtons(bookId, likeCount, dislikeCount, mySentiment)
 async function refreshBookReactionsInPlace(bookId) {
   const group = document.getElementById('book-reaction-group');
   if (!group) return;
-  const uid = encodeURIComponent(userSub());
   const encBookId = encodeURIComponent(bookId);
-  const [activeSentiments, myActiveSentiments] = await Promise.all([
-    api('GET', `/catalog/books/${encBookId}/reactions/sentiments?set[actives]`),
-    api('GET', `/catalog/books/${encBookId}/reactions/sentiments?set[actives]&set[owners][userIds]=${uid}`)
-  ]);
+  const activeSentiments = await api('GET', `/catalog/books/${encBookId}/reactions/sentiments?set[actives]`);
   const likeCount = activeSentiments.filter(s => s.sentiment === 'like').length;
   const dislikeCount = activeSentiments.filter(s => s.sentiment === 'dislike').length;
-  const mySentiment = myActiveSentiments.length > 0 ? myActiveSentiments[0] : null;
+  const mySentiment = activeSentiments.find(s => (s._ownerUsers || []).includes(userSub())) || null;
   group.innerHTML = renderBookReactionButtons(bookId, likeCount, dislikeCount, mySentiment);
 }
 
@@ -1992,10 +1986,8 @@ async function openShelfDetail(shelfId) {
     }
     if (!shelf) throw new Error('List not found');
 
-    const uid = encodeURIComponent(userSub());
-    const [activeSentiments, myActiveSentiments, relations] = await Promise.all([
+    const [activeSentiments, relations] = await Promise.all([
       api('GET', `/bookshelves/${shelfAlias}/${encodeURIComponent(shelfId)}/reactions/sentiments?set[actives]`),
-      api('GET', `/bookshelves/${shelfAlias}/${encodeURIComponent(shelfId)}/reactions/sentiments?set[actives]&set[owners][userIds]=${uid}`),
       api('GET', `/relations/contains?filter[where][_listId]=${encodeURIComponent(shelfId)}&limit=200`).catch(() => [])
     ]);
 
@@ -2010,7 +2002,7 @@ async function openShelfDetail(shelfId) {
     const label = userLabel(owner);
     const likeCount    = activeSentiments.filter(s => s.sentiment === 'like').length;
     const dislikeCount = activeSentiments.filter(s => s.sentiment === 'dislike').length;
-    const mySentiment  = myActiveSentiments.length > 0 ? myActiveSentiments[0] : null;
+    const mySentiment  = activeSentiments.find(s => (s._ownerUsers || []).includes(userSub())) || null;
 
     content.innerHTML = `
       <div class="shelf-detail-header">
