@@ -77,10 +77,10 @@ app:
                 "type": "object",
                 "properties": {
                   "_name":         { "type": "string", "minLength": 1 },
-                  "genre":         { "type": "string" },
+                  "genre":         { "type": "string", "pattern": "^[^<>]*$" },
                   "publishedYear": { "type": "integer", "minimum": 1000, "maximum": 2100 },
                   "pageCount":     { "type": "integer", "minimum": 1 },
-                  "isbnk":         { "type": "string" },
+                  "isbnk":         { "type": "string", "pattern": "^[^<>]*$" },
                   "cover": {
                     "description": "Book cover colour: a single hex colour string or an ordered array of 2–5 hex colours for a linear gradient.",
                     "oneOf": [
@@ -160,7 +160,7 @@ app:
                 "type": "object",
                 "properties": {
                   "_name":       { "type": "string", "minLength": 1 },
-                  "description": { "type": "string" }
+                  "description": { "type": "string", "pattern": "^[^<>]*$" }
                 },
                 "required": ["_name"]
               }
@@ -197,8 +197,8 @@ app:
                 "type": "object",
                 "properties": {
                   "_name":       { "type": "string", "minLength": 1 },
-                  "description": { "type": "string" },
-                  "genre":       { "type": "string" }
+                  "description": { "type": "string", "pattern": "^[^<>]*$" },
+                  "genre":       { "type": "string", "pattern": "^[^<>]*$" }
                 },
                 "required": ["_name"]
               }
@@ -233,7 +233,7 @@ app:
                 "type": "object",
                 "properties": {
                   "_name":    { "type": "string", "minLength": 1 },
-                  "subtitle": { "type": "string" }
+                  "subtitle": { "type": "string", "pattern": "^[^<>]*$" }
                 },
                 "required": ["_name"]
               }
@@ -259,7 +259,7 @@ app:
                 "type": "object",
                 "properties": {
                   "_name":    { "type": "string", "minLength": 1 },
-                  "subtitle": { "type": "string" }
+                  "subtitle": { "type": "string", "pattern": "^[^<>]*$" }
                 },
                 "required": ["_name"]
               }
@@ -289,7 +289,7 @@ app:
                 "type": "object",
                 "properties": {
                   "order": { "type": "integer", "minimum": 0 },
-                  "note":  { "type": "string" }
+                  "note":  { "type": "string", "pattern": "^[^<>]*$" }
                 },
                 "required": ["order"]
               }
@@ -326,7 +326,7 @@ app:
                 "type": "object",
                 "properties": {
                   "_entityId": { "type": "string" },
-                  "content":   { "type": "string", "minLength": 1 }
+                  "content":   { "type": "string", "minLength": 1, "pattern": "^[^<>]*$" }
                 },
                 "required": ["_entityId", "content"]
               }
@@ -340,7 +340,7 @@ app:
                     "type": "object",
                     "properties": {
                       "_entityId": { "type": "string" },
-                      "content":   { "type": "string", "minLength": 1 }
+                      "content":   { "type": "string", "minLength": 1, "pattern": "^[^<>]*$" }
                     },
                     "required": ["_entityId", "content"]
                   }
@@ -377,7 +377,7 @@ app:
                 "type": "object",
                 "properties": {
                   "_listId": { "type": "string" },
-                  "content": { "type": "string", "minLength": 1 }
+                  "content": { "type": "string", "minLength": 1, "pattern": "^[^<>]*$" }
                 },
                 "required": ["_listId", "content"]
               }
@@ -391,7 +391,7 @@ app:
                     "type": "object",
                     "properties": {
                       "_listId": { "type": "string" },
-                      "content": { "type": "string", "minLength": 1 }
+                      "content": { "type": "string", "minLength": 1, "pattern": "^[^<>]*$" }
                     },
                     "required": ["_listId", "content"]
                   }
